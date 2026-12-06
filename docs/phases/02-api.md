@@ -1,6 +1,6 @@
 # Phase 02 — API (`apps/api`)
 
-Status: in-progress
+Status: done
 
 ## Goal
 
@@ -54,23 +54,23 @@ All approved by the owner as recommended, and recorded in `docs/decisions.md` as
 
 From `docs/acceptance.md`, milestone 2:
 
-- [ ] D1 migrations for the five tables in the spec (plus E if approved), applied with `wrangler d1 migrations apply` locally and in CI.
-- [ ] All 18 endpoints from the spec, under `/v1`, with request and response schemas validated on the server.
-- [ ] `POST /auth/prelogin` returns the same shape and timing for known and unknown emails (fake salt from `FAKE_SALT_SECRET`).
-- [ ] `POST /accounts/email-code`: 10-minute codes, 5 tries, 60-second resend, stored as HMAC only, same response for new and existing emails.
-- [ ] Login rate limits: 3 wrong tries per email, then a 1-minute wait that doubles, plus a per-IP limit. Error responses never say which of email or passphrase was wrong.
-- [ ] Access tokens last 15 minutes; `POST /auth/token` checks the Ed25519 challenge signature; a removed device gets 401 forever.
-- [ ] `PUT /items/:id` returns 409 when `baseVersion` is stale; the per-account `version` counter only goes up; `GET /items?since=` returns tombstones.
-- [ ] `POST /devices/:id/approve` rejects a seal whose approval signature doesn't verify.
-- [ ] `POST /vault/rotate` is all or nothing: a failure leaves every item at the old `vk_version`.
-- [ ] Pending device requests expire after 5 minutes.
-- [ ] Integration tests run against a local D1 in the workerd runtime (decision N).
+- [x] D1 migrations for the five tables in the spec (plus E if approved), applied with `wrangler d1 migrations apply` locally and in CI.
+- [x] All 18 endpoints from the spec, under `/v1`, with request and response schemas validated on the server.
+- [x] `POST /auth/prelogin` returns the same shape and timing for known and unknown emails (fake salt from `FAKE_SALT_SECRET`). Shape is tested; timing holds by construction (both paths compute both fake salts and run the same query), not measured.
+- [x] `POST /accounts/email-code`: 10-minute codes, 5 tries, 60-second resend, stored as HMAC only, same response for new and existing emails.
+- [x] Login rate limits: 3 wrong tries per email, then a 1-minute wait that doubles, plus a per-IP limit. Error responses never say which of email or passphrase was wrong.
+- [x] Access tokens last 15 minutes; `POST /auth/token` checks the Ed25519 challenge signature; a removed device gets 401 forever.
+- [x] `PUT /items/:id` returns 409 when `baseVersion` is stale; the per-account `version` counter only goes up; `GET /items?since=` returns tombstones.
+- [x] `POST /devices/:id/approve` rejects a seal whose approval signature doesn't verify.
+- [x] `POST /vault/rotate` is all or nothing: a failure leaves every item at the old `vk_version`.
+- [x] Pending device requests expire after 5 minutes.
+- [x] Integration tests run against a local D1 in the workerd runtime (decision N).
 
 Standing rules that apply to this phase:
 
-- [ ] No plaintext entry content, passphrase, key, recovery key or code in logs. A test captures every log line of the full integration run and finds none of the sample entry text, `authKey`, recovery auth key or email code.
-- [ ] The API never logs request bodies.
-- [ ] Types check and lint pass in every package.
+- [x] No plaintext entry content, passphrase, key, recovery key or code in logs. A test captures every log line of the full integration run and finds none of the sample entry text, `authKey`, recovery auth key or email code.
+- [x] The API never logs request bodies.
+- [x] Types check and lint pass in every package.
 
 ## Steps
 
@@ -85,4 +85,4 @@ One commit each, pushed after each:
 - [x] 02.7 `feat(api): add device list, status, approve, deny and remove`
 - [x] 02.8 `feat(api): add item sync with version cursor and tombstones`
 - [x] 02.9 `feat(api): add vault rotation, passphrase change, recovery and account deletion`
-- [ ] 02.10 `test(api): add end-to-end run with log scan and run api tests in ci` (sets `Status: done`)
+- [x] 02.10 `test(api): add end-to-end run with log scan and run api tests in ci` (sets `Status: done`)

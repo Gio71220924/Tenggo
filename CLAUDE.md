@@ -64,10 +64,10 @@ One phase = one milestone from `docs/acceptance.md`. Each phase has a contract a
 
 Flow:
 
-1. Write the contract (acceptance criteria copied from the milestone in `docs/acceptance.md`) → owner approves.
-2. Implement only what is in scope.
+1. Write the contract (acceptance criteria copied from the milestone in `docs/acceptance.md`, split into numbered steps) → owner approves.
+2. Implement only what is in scope, one step at a time. Each step ends with one commit and a push (see Git).
 3. Verify every acceptance criterion, plus `pnpm test`, `pnpm typecheck`, `pnpm lint`. Run them; don't assume.
-4. Set contract `Status: done`, commit code + contract together, push.
+4. Set contract `Status: done` in the last step's commit, push, and check CI is green.
 5. Stop and report. Do not start the next phase without approval.
 
 Scope change mid-phase: update the contract first, get approval, then continue.
@@ -93,8 +93,10 @@ One sentence: what exists after this phase that didn't before.
 ## Acceptance criteria
 - [ ] checkable item (command to run + expected result)
 
-## Commit
-`<type>(<scope>): <subject>`
+## Steps
+One commit each, in order:
+- [ ] NN.1 `<type>(<scope>): <subject>`
+- [ ] NN.2 `<type>(<scope>): <subject>`
 ```
 
 ## Git
@@ -118,8 +120,9 @@ chore: set up pnpm workspaces
 
 ### When to commit & push
 
-- One commit per phase, made only after every acceptance criterion in the phase contract passes.
-- Push right after the phase commit. No mid-phase WIP commits.
+- One commit per step from the phase contract. A step is one coherent change: its tests and its code go in the same commit.
+- Every commit is green: `pnpm test`, `pnpm typecheck` and `pnpm lint` pass before it is made. No WIP or deliberately failing commits (TDD's red run happens locally, not in history).
+- Push right after each step's commit, so CI runs on every one. Tick the step in the contract in that same commit.
 - Never commit secrets (`.dev.vars`, `.env`, keys, credentials).
 
 ## Links for the owner

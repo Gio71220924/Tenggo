@@ -123,14 +123,16 @@ export function authRoutes(deps: Deps) {
     const email = normalizeEmail(body.email);
     const now = deps.now();
     const emailKey = await hashKey(email);
-    const row = await c.env.DB.prepare('select code_hash, expires_at, tries from email_codes where email_hash = ?')
-      .bind(emailKey)
-      .first<{ code_hash: string; expires_at: number; tries: number }>();
-    if (!row || row.expires_at <= now || row.tries >= CODE_TRIES) throw fail(400, 'code_expired');
+    // Spend one try atomically before comparing, so parallel guesses cannot get past the 5 tries.
+    const row = await c.env.DB.prepare(
+      'update email_codes set tries = tries + 1 where email_hash = ? and tries < ? and expires_at > ? returning code_hash, tries',
+    )
+      .bind(emailKey, CODE_TRIES, now)
+      .first<{ code_hash: string; tries: number }>();
+    if (!row) throw fail(400, 'code_expired');
     const given = await emailCodeDigest(secret(c.env.EMAIL_CODE_SECRET), email, body.code);
     if (!constantTimeEqual(given, fromBase64Url(row.code_hash))) {
-      await c.env.DB.prepare('update email_codes set tries = tries + 1 where email_hash = ?').bind(emailKey).run();
-      const triesLeft = CODE_TRIES - row.tries - 1;
+      const triesLeft = CODE_TRIES - row.tries;
       throw triesLeft > 0 ? fail(400, 'invalid_code', { triesLeft }) : fail(400, 'code_expired');
     }
 

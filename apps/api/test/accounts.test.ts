@@ -130,6 +130,18 @@ describe('create account', () => {
     expect(errorOf(await h.call('POST', '/v1/accounts', await accountBody('gio@example.com', right))).error).toBe('code_expired');
   });
 
+  it('spends tries atomically, so parallel guesses get at most 5', async () => {
+    const h = harness();
+    await sendCode(h, 'gio@example.com');
+    const right = codeFrom(h.outbox[0]);
+    const wrong = right === '000000' ? '111111' : '000000';
+    const bodies = await Promise.all(Array.from({ length: 10 }, () => accountBody('gio@example.com', wrong)));
+    const replies = await Promise.all(bodies.map((b) => h.call('POST', '/v1/accounts', b)));
+    expect(replies.filter((r) => errorOf(r).error === 'invalid_code').length).toBeLessThanOrEqual(4);
+    expect((await env.DB.prepare('select tries from email_codes').first())?.tries).toBe(5);
+    expect(errorOf(await h.call('POST', '/v1/accounts', await accountBody('gio@example.com', right))).error).toBe('code_expired');
+  });
+
   it('expires codes after 10 minutes', async () => {
     const h = harness();
     await sendCode(h, 'gio@example.com');

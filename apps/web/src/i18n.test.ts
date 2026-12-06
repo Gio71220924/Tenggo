@@ -26,5 +26,7 @@ describe('tokens', () => {
     expect(css).toContain('--color-accent-ink:#A55C1A;');
     expect(css).toContain('--space-4:16px;');
     expect(css).toContain('--text-body-size:17px;');
+    expect(css).toContain('--shadow-thumb:0 3px 8px rgba(0,0,0,0.25);');
+    expect(css).toContain('--shadow-float:0 12px 32px rgba(0,0,0,0.12);');
   });
 });

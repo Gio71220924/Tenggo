@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo, new recovery key (light)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#F2F2F7;overflow:hidden;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+a{color:#000000;text-decoration:none}a:hover{color:#000000}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+input::placeholder{color:currentColor;opacity:0.6}
+input:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif; color: #000000">
+  <div style="height: 100%; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; padding: 54px 16px 34px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <div style="height: 44px; display: flex; align-items: center">
+        <a href="RecoveryKeyLight.dc.html" aria-label="Back to Recovery Key" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.72); border: 0.5px solid rgba(0,0,0,0.08); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8)">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+        </a>
+      </div>
+      <h1 style="margin: 0; padding: 0 4px; font-size: 34px; line-height: 41px; font-weight: 700">New Recovery Key</h1>
+    </div>
+    <sc-if value="{{confirm}}" hint-placeholder-val="{{ true }}">
+      <section style="display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0; padding: 0 16px; font-size: 13px; line-height: 18px; font-weight: 400; color: rgba(60,60,67,0.75)">What Happens</h2>
+        <ul style="margin: 0; padding: 14px 16px; list-style: none; display: flex; flex-direction: column; gap: 10px; border-radius: 22px; background: #FFFFFF; font-size: 17px; line-height: 22px">
+        <li style="display: flex; gap: 10px"><span aria-hidden="true" style="width: 6px; height: 6px; margin-top: 8px; flex-shrink: 0; border-radius: 3px; background: {{accent}}"></span>Your current key stops working right away, including any printed copy.</li>
+        <li style="display: flex; gap: 10px"><span aria-hidden="true" style="width: 6px; height: 6px; margin-top: 8px; flex-shrink: 0; border-radius: 3px; background: {{accent}}"></span>You see the new key once. Save it before you leave.</li>
+        <li style="display: flex; gap: 10px"><span aria-hidden="true" style="width: 6px; height: 6px; margin-top: 8px; flex-shrink: 0; border-radius: 3px; background: {{accent}}"></span>Your passphrase and devices don't change.</li>
+        </ul>
+        <p style="margin: 0; padding: 0 16px; font-size: 13px; line-height: 18px; color: rgba(60,60,67,0.75)">Needs an internet connection, so your other devices learn the old key is gone.</p>
+      </section>
+      <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+        <p role="alert" style="margin: 0; display: flex; gap: 8px; padding: 12px 14px; border-radius: 16px; background: #FFFFFF; font-size: 15px; line-height: 20px">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D70015" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><path d="M2 8.5a15 15 0 0 1 20 0"></path><path d="M5.5 12a10 10 0 0 1 13 0"></path><path d="M9 15.5a5 5 0 0 1 6 0"></path><path d="M3 3l18 18"></path></svg>
+          You're offline. Connect to the internet to create a new key.
+        </p>
+      </sc-if>
+      <div style="flex-grow: 1"></div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <button type="button" onClick="{{create}}" disabled="{{offline}}" style="{{createStyle}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M20 16v2a2 2 0 0 1-2 2h-2"></path><path d="M8 20H6a2 2 0 0 1-2-2v-2"></path><path d="M9 9.5v1"></path><path d="M15 9.5v1"></path><path d="M12 9.5V13h-1"></path><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"></path></svg> Create with Face ID</button>
+        <a href="RecoveryKeyLight.dc.html" style="height: 50px; display: flex; align-items: center; justify-content: center; color: {{accentText}}; font-size: 17px">Cancel</a>
+      </div>
+    </sc-if>
+    <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 22px; background: #FFFFFF">
+      <span aria-hidden="true" style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #34C759; color: #000000">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+      </span>
+      <span style="display: flex; flex-direction: column">
+        <span style="font-size: 17px; line-height: 22px; font-weight: 600">New key created</span>
+        <span style="font-size: 13px; line-height: 18px; color: rgba(60,60,67,0.75)">Your old key no longer works.</span>
+      </span>
+    </div>
+      <div style="padding: 18px 12px; border-radius: 22px; background: #FFFFFF; text-align: center; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 20px; line-height: 28px; letter-spacing: 1px; font-weight: 600">P4WN-7HQK-2ZRD<br>X9LC-M3TB-8FVJ</div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <button type="button" style="height: 64px; border: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #FFFFFF; color: {{accentText}}; font-size: 13px; font-weight: 600">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path></svg>
+          Save to Files
+        </button>
+        <button type="button" style="height: 64px; border: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #FFFFFF; color: {{accentText}}; font-size: 13px; font-weight: 600">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3.5h10V8"></path><rect x="3.5" y="8" width="17" height="8.5" rx="2"></rect><path d="M7 14h10v6.5H7z"></path></svg>
+          Print
+        </button>
+        <button type="button" style="height: 64px; border: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #FFFFFF; color: {{accentText}}; font-size: 13px; font-weight: 600">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"></rect><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"></path></svg>
+          Copy
+        </button>
+      </div>
+      <div style="flex-grow: 1"></div>
+      <label for="nk-saved" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 4px; font-size: 15px; line-height: 20px; cursor: pointer">
+        <input id="nk-saved" type="checkbox" checked="{{saved}}" onChange="{{toggleSaved}}" style="width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: {{accentText}}">
+        I've saved it somewhere outside this iPhone
+      </label>
+      <sc-if value="{{saved}}" hint-placeholder-val="{{ false }}">
+        <a href="SettingsLight.dc.html" style="height: 50px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 8px; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">Done</a>
+      </sc-if>
+      <sc-if value="{{notSaved}}" hint-placeholder-val="{{ true }}">
+        <button type="button" disabled="{{ true }}" style="height: 50px; border: 0; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 8px; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600; opacity: 0.4">Done</button>
+      </sc-if>
+      <p style="margin: -10px 0 0; text-align: center; font-size: 13px; line-height: 18px; color: rgba(60,60,67,0.75)">Lost this one before saving? Create another from Settings.</p>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF8D28","options":["#FF9230","#0091FF","#34C759","#6D7CFF"]},"stage":{"editor":"enum","options":["confirm","done"],"default":"confirm"},"offline":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { done: null, saved: false };
+  }
+  static txt(a) {
+    const n = parseInt(String(a).replace('#', ''), 16);
+    let c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const lum = (x) => 0.2126 * f(x[0]) + 0.7152 * f(x[1]) + 0.0722 * f(x[2]);
+    const g = lum([242, 242, 247]);
+    for (let i = 0; i < 24 && (g + 0.05) / (lum(c) + 0.05) < 4.5; i++) c = c.map((v) => Math.round(v * 0.88));
+    return 'rgb(' + c.join(',') + ')';
+  }
+  renderVals() {
+    const v = this._rv();
+    return Object.assign({}, v, { accentText: Component.txt(v.accent) });
+  }
+  _rv() {
+    const accent = this.props.accent ?? '#FF8D28';
+    const n = parseInt(accent.replace('#', ''), 16);
+    const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    const onAccent = (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? '#000000' : '#FFFFFF';
+    const s = this.state || {};
+    const extra = (() => {
+      const done = s.done ?? (this.props.stage === 'done');
+      const offline = !!this.props.offline;
+      return {
+        confirm: !done, done, offline, saved: s.saved, notSaved: !s.saved,
+        create: () => this.setState({ done: true }),
+        toggleSaved: () => this.setState({ saved: !s.saved }),
+        createStyle: 'height: 50px; border: 0; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 8px; background: ' + accent + '; color: ' + onAccent + '; font-size: 17px; font-weight: 600; opacity: ' + (offline ? '0.4' : '1') + ';'
+      };
+    })();
+    return Object.assign({ accent, onAccent }, extra);
+  }
+}
+</script>
+</body>
+</html>

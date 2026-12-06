@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo web, first-time setup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+input::placeholder{color:currentColor;opacity:0.6}
+input:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; justify-content: center; padding: 48px 20px; background: {{t.page}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+  <main style="width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding-bottom: 4px">
+      <div style="width: 64px; height: 64px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: {{t.card}}; border: 0.5px solid {{t.sep}}; color: {{t.label}}">
+        <svg aria-hidden="true" width="49" height="49" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none"><line x1="27" y1="26" x2="69" y2="26" stroke-width="12"></line><line x1="48" y1="26" x2="48" y2="73" stroke-width="14"></line></g><defs><linearGradient id="tg198sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB340"></stop><stop offset="1" stop-color="#FF5A36"></stop></linearGradient><mask id="tg198sm1" maskUnits="userSpaceOnUse" x="59.0" y="56.0" width="28.0" height="28.0"><rect x="59.0" y="56.0" width="28.0" height="24.0" fill="#fff"></rect><rect x="60.0" y="71.2" width="26.0" height="1.5" fill="#000"></rect><rect x="60.0" y="75.6" width="26.0" height="2.4" fill="#000"></rect></mask></defs><circle cx="73.0" cy="70.0" r="12.0" fill="url(#tg198sg1)" mask="url(#tg198sm1)"></circle></svg>
+      </div>
+      <h1 style="margin: 10px 0 0; font-size: 28px; line-height: 34px; font-weight: 700">Set up Tenggo</h1>
+      <p style="margin: 0; max-width: 420px; font-size: 15px; line-height: 20px; color: {{t.sec}}">Four steps. Your keys are created in this browser, and the server only ever stores encrypted data.</p>
+    </div>
+
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+      <li style="border-radius: 22px; background: {{t.card}}; overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px">
+          <span aria-hidden="true" style="{{s1.badge}}">
+            <sc-if value="{{s1.done}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+            <sc-if value="{{s1.notDone}}" hint-placeholder-val="{{ true }}">1</sc-if>
+          </span>
+          <h2 style="margin: 0; flex-grow: 1; font-size: 17px; line-height: 22px; font-weight: 600; color: {{s1.titleColor}}">Create your account</h2>
+          <sc-if value="{{s1.done}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{s1.edit}}" aria-label="Edit account step" style="height: 44px; padding: 0 4px; border: 0; background: transparent; color: {{accentText}}; font-size: 15px; font-weight: 600">Edit</button>
+          </sc-if>
+        </div>
+        <sc-if value="{{s1.active}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 14px; padding: 0 16px 20px 56px">
+            <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">Your email finds your diary when you open Tenggo on a new device. Your passphrase is the key to it: Tenggo never sees it and can't reset it.</p>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="su-email" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Email</label>
+              <input id="su-email" type="email" autocomplete="username" placeholder="you@example.com" aria-describedby="su-email-help" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px">
+              <span id="su-email-help" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">A personal address works best. It's also where security alerts go. It can't unlock or reset anything.</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="su-pass" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Passphrase</label>
+              <input id="su-pass" type="password" autocomplete="new-password" placeholder="At least 12 characters" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="su-pass2" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Confirm passphrase</label>
+              <input id="su-pass2" type="password" autocomplete="new-password" placeholder="Type it again" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px">
+            </div>
+            <p style="margin: 0; font-size: 13px; line-height: 18px; color: {{t.sec}}">Tip: four or more unrelated words are easier to remember than a short, complex password.</p>
+            <button type="button" onClick="{{next}}" style="height: 48px; border: 0; border-radius: 24px; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">Continue</button>
+          </div>
+        </sc-if>
+      </li>
+
+      <li style="border-radius: 22px; background: {{t.card}}; overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px">
+          <span aria-hidden="true" style="{{s2.badge}}">
+            <sc-if value="{{s2.done}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+            <sc-if value="{{s2.notDone}}" hint-placeholder-val="{{ true }}">2</sc-if>
+          </span>
+          <h2 style="margin: 0; flex-grow: 1; font-size: 17px; line-height: 22px; font-weight: 600; color: {{s2.titleColor}}">Confirm your email</h2>
+        </div>
+        <sc-if value="{{s2.active}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px; padding: 0 16px 20px 56px">
+            <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">Enter the 6-digit code we sent to <span style="color: {{t.label}}; font-weight: 600">gio@example.com</span>. Security alerts go to this address, so it has to be right.</p>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="su-code" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Verification code</label>
+              <input id="su-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{codeValue}}" aria-describedby="su-code-note" style="{{codeField}}">
+              <sc-if value="{{codeWrong}}" hint-placeholder-val="{{ false }}">
+                <span id="su-code-note" role="alert" style="font-size: 13px; line-height: 18px; color: {{t.red}}">That code isn't right. 4 tries left.</span>
+              </sc-if>
+              <sc-if value="{{codeExpired}}" hint-placeholder-val="{{ false }}">
+                <span id="su-code-note" role="alert" style="font-size: 13px; line-height: 18px; color: {{t.red}}">This code has expired. Send a new one.</span>
+              </sc-if>
+              <sc-if value="{{codeOk}}" hint-placeholder-val="{{ true }}">
+                <span id="su-code-note" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">The code works for 10 minutes. Not there? Check your spam folder.</span>
+              </sc-if>
+            </div>
+            <button type="button" onClick="{{next}}" disabled="{{codeLocked}}" style="{{verifyBtn}}">Verify</button>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px">
+              <button type="button" onClick="{{resend}}" disabled="{{resendWait}}" style="{{resendBtn}}">{{resendLabel}}</button>
+              <button type="button" onClick="{{s1.edit}}" style="height: 44px; padding: 0 4px; border: 0; background: transparent; color: {{accentText}}; font-size: 15px; font-weight: 600">Change email</button>
+            </div>
+          </div>
+        </sc-if>
+      </li>
+
+      <li style="border-radius: 22px; background: {{t.card}}; overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px">
+          <span aria-hidden="true" style="{{s3.badge}}">
+            <sc-if value="{{s3.done}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+            <sc-if value="{{s3.notDone}}" hint-placeholder-val="{{ true }}">3</sc-if>
+          </span>
+          <h2 style="margin: 0; flex-grow: 1; font-size: 17px; line-height: 22px; font-weight: 600; color: {{s3.titleColor}}">Save your recovery key</h2>
+          <sc-if value="{{s3.done}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{s3.edit}}" aria-label="Edit recovery key step" style="height: 44px; padding: 0 4px; border: 0; background: transparent; color: {{accentText}}; font-size: 15px; font-weight: 600">Edit</button>
+          </sc-if>
+        </div>
+        <sc-if value="{{s3.active}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px; padding: 0 16px 20px 56px">
+            <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">If you forget your passphrase, this key is the only way back in. Without both, nobody can open your entries, including us.</p>
+            <div style="padding: 16px; border-radius: 14px; background: {{t.field}}; text-align: center; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 19px; line-height: 26px; letter-spacing: 1px; font-weight: 600; overflow-wrap: anywhere">R7KQ-2M9X-D4PL-FW8R-TC3N-VH6J</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <button type="button" style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 6px; border: 0; border-radius: 20px; background: {{t.field}}; color: {{accentText}}; font-size: 15px; font-weight: 600">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"></path><path d="M7.5 10.5L12 15l4.5-4.5"></path><path d="M5 19.5h14"></path></svg>
+                Download
+              </button>
+              <button type="button" style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 6px; border: 0; border-radius: 20px; background: {{t.field}}; color: {{accentText}}; font-size: 15px; font-weight: 600">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3.5h10V8"></path><rect x="3.5" y="8" width="17" height="8.5" rx="2"></rect><path d="M7 14h10v6.5H7z"></path></svg>
+                Print
+              </button>
+              <button type="button" style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 6px; border: 0; border-radius: 20px; background: {{t.field}}; color: {{accentText}}; font-size: 15px; font-weight: 600">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"></rect><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"></path></svg>
+                Copy
+              </button>
+            </div>
+            <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 0.5px solid {{t.sep}}">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px; color: {{accentText}}"><path d="M12 3.5L22 20H2z"></path><path d="M12 10v4.5"></path><path d="M12 17.2v.3"></path></svg>
+              <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Keep it off your work laptop, work email and work drives. A printed copy at home or a personal password manager works well.</span>
+            </div>
+            <label for="su-saved" style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; font-size: 15px; line-height: 20px; cursor: pointer">
+              <input id="su-saved" type="checkbox" checked="{{saved}}" onChange="{{toggleSaved}}" style="width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: {{accent}}">
+              I've stored my recovery key somewhere safe, outside this computer
+            </label>
+            <button type="button" onClick="{{next}}" disabled="{{locked}}" style="{{continue2}}">Continue</button>
+          </div>
+        </sc-if>
+      </li>
+
+      <li style="border-radius: 22px; background: {{t.card}}; overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px">
+          <span aria-hidden="true" style="{{s4.badge}}">
+            <sc-if value="{{s4.done}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+            <sc-if value="{{s4.notDone}}" hint-placeholder-val="{{ true }}">4</sc-if>
+          </span>
+          <h2 style="margin: 0; flex-grow: 1; font-size: 17px; line-height: 22px; font-weight: 600; color: {{s4.titleColor}}">Add a passkey</h2>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Optional</span>
+        </div>
+        <sc-if value="{{s4.active}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px; padding: 0 16px 20px 56px">
+            <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">Unlock with Touch ID, Face ID or your iPhone instead of typing your passphrase every time.</p>
+            <sc-if value="{{noPasskey}}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{addPasskey}}" style="height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 24px; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2L20 3"></path><path d="M16 7l3 3"></path><path d="M18 5l2 2"></path></svg>
+                Add Passkey
+              </button>
+              <a href="WebToday.dc.html" style="height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{accentText}}; font-size: 17px; font-weight: 600">Skip, use passphrase only</a>
+            </sc-if>
+            <sc-if value="{{passkey}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: {{t.field}}">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{t.green}}"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                <div style="display: flex; flex-direction: column">
+                  <span style="font-size: 15px; line-height: 20px; font-weight: 600">Passkey added</span>
+                  <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Saved to iCloud Keychain · Safari on Mac</span>
+                </div>
+              </div>
+              <a href="WebToday.dc.html" style="height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">Open Tenggo</a>
+            </sc-if>
+            <p style="margin: 0; font-size: 13px; line-height: 18px; color: {{t.sec}}">Some browsers can't use a passkey to unlock encrypted entries. If yours can't, Tenggo will ask for your passphrase instead.</p>
+          </div>
+        </sc-if>
+      </li>
+    </ol>
+
+    <p style="margin: 0; text-align: center; font-size: 13px; line-height: 18px; color: {{t.sec}}">Already use Tenggo on another device? <a href="WebUnlock.dc.html" style="color: {{accentText}}; font-weight: 600">Unlock instead</a></p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"step":{"editor":"enum","options":["1","2","3","4"],"default":"1"},"code":{"editor":"enum","options":["empty","typed","wrong","expired"],"default":"typed"},"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: null, saved: false, passkey: false };
+  }
+  renderVals() {
+    const D = (this.props.theme ?? 'dark') !== 'light';
+    const t = D
+      ? { page: '#000000', card: '#1C1C1E', field: 'rgba(118,118,128,0.24)', label: '#FFFFFF', sec: 'rgba(235,235,245,0.6)', sep: 'rgba(84,84,88,0.6)', green: '#30D158', badgeGreen: '#30D158', red: '#FF6961' }
+      : { page: '#F2F2F7', card: '#FFFFFF', field: 'rgba(118,118,128,0.12)', label: '#000000', sec: 'rgba(60,60,67,0.75)', sep: 'rgba(60,60,67,0.29)', green: '#248A3D', badgeGreen: '#34C759', red: '#D70015' };
+    const accent = this.props.accent ?? (D ? '#FF9230' : '#FF8D28');
+    const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const acc = rgb(accent);
+    const onAccent = ratio(acc, [0, 0, 0]) >= ratio(acc, [255, 255, 255]) ? '#000000' : '#FFFFFF';
+    const ground = D ? [28, 28, 30] : [242, 242, 247];
+    const goal = D ? 255 : 0;
+    let txt = acc.slice();
+    for (let i = 0; i < 24 && ratio(txt, ground) < 4.5; i++) txt = txt.map((c) => Math.round(c + (goal - c) * 0.12));
+    const accentText = 'rgb(' + txt.join(',') + ')';
+
+    const s = this.state;
+    const step = s.step ?? (Number(this.props.step ?? '1') || 1);
+    const saved = s.saved || step > 3;
+    const code = this.props.code ?? 'typed';
+    const codeBad = code === 'wrong' || code === 'expired';
+    const canResend = code === 'expired' || s.resent;
+    const badgeBase = 'width: 28px; height: 28px; flex-shrink: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; ';
+    const mk = (n) => ({
+      active: step === n,
+      done: step > n,
+      notDone: step <= n,
+      titleColor: step < n ? t.sec : t.label,
+      badge: badgeBase + (step > n
+        ? 'background: ' + t.badgeGreen + '; color: #000000;'
+        : step === n
+          ? 'background: ' + accent + '; color: ' + onAccent + ';'
+          : 'background: ' + t.field + '; color: ' + t.sec + ';'),
+      edit: () => this.setState({ step: n })
+    });
+    const locked = !saved;
+
+    return {
+      t, accent, onAccent, accentText,
+      s1: mk(1), s2: mk(2), s3: mk(3), s4: mk(4),
+      codeValue: code === 'empty' ? '' : (code === 'typed' ? '482913' : '482931'),
+      codeWrong: code === 'wrong', codeExpired: code === 'expired', codeOk: !codeBad,
+      codeField: 'height: 56px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; background: ' + t.field + '; color: ' + t.label + '; font-family: ui-monospace, \'SF Mono\', Menlo, Consolas, monospace; font-size: 26px; font-weight: 600; letter-spacing: 10px; border: ' + (codeBad ? '1.5px solid ' + t.red : '0') + ';',
+      codeLocked: code === 'empty' || code === 'expired',
+      verifyBtn: 'height: 48px; border: 0; border-radius: 24px; background: ' + accent + '; color: ' + onAccent + '; font-size: 17px; font-weight: 600; opacity: ' + ((code === 'empty' || code === 'expired') ? '0.4' : '1') + ';',
+      resendWait: !canResend,
+      resendLabel: s.resent ? 'New code sent' : (canResend ? 'Send a new code' : 'Send a new code in 0:42'),
+      resendBtn: 'height: 44px; padding: 0 4px; border: 0; background: transparent; font-size: 15px; font-weight: 600; color: ' + (canResend ? accentText : t.sec) + ';',
+      resend: () => this.setState({ resent: true }),
+      next: () => this.setState({ step: Math.min(4, step + 1) }),
+      saved,
+      locked,
+      toggleSaved: () => this.setState({ saved: !saved }),
+      continue2: 'height: 48px; border: 0; border-radius: 24px; background: ' + accent + '; color: ' + onAccent + '; font-size: 17px; font-weight: 600; opacity: ' + (locked ? '0.4' : '1') + ';',
+      passkey: s.passkey,
+      noPasskey: !s.passkey,
+      addPasskey: () => this.setState({ passkey: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

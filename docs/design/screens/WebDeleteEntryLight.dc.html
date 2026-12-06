@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo web, delete entry (light)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+input::placeholder{color:currentColor;opacity:0.6}
+input:focus,select:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; position: relative; background: {{t.page}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+  <div aria-hidden="true" style="min-height: 100vh; display: flex; flex-wrap: wrap">
+    <div style="flex: 1 1 220px; background: {{t.side}}; border-right: 0.5px solid {{t.sep}}"></div>
+    <div style="flex: 999 1 560px; box-sizing: border-box; padding: 32px 40px; display: flex; flex-direction: column; gap: 24px">
+      <div style="width: 300px; height: 41px; border-radius: 22px; background: {{t.card}}"></div>
+      <div style="width: 100%; height: 160px; border-radius: 22px; background: {{t.card}}"></div>
+      <div style="width: 100%; height: 420px; border-radius: 22px; background: {{t.card}}"></div>
+    </div>
+  </div>
+  <div style="position: absolute; inset: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 24px; background: {{dimBg}}">
+    <sc-if value="{{confirm}}" hint-placeholder-val="{{ true }}">
+    <section role="dialog" aria-modal="true" aria-labelledby="wd-title" style="width: 100%; max-width: 440px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 24px; background: {{t.elev}}; box-shadow: 0 24px 64px rgba(0,0,0,0.45)">
+      <h1 id="wd-title" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Delete the entry for 30 November?</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">It's removed from this browser, your iPhone and the server.</p>
+      <sc-if value="{{hasOpen}}" hint-placeholder-val="{{ true }}">
+        <p style="margin: 0; display: flex; gap: 8px; padding: 12px 14px; border-radius: 14px; background: {{t.field}}; font-size: 15px; line-height: 20px">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px; color: {{accentText}}"><path d="M12 3.5L22 20H2z"></path><path d="M12 10v4.5"></path><path d="M12 17.2v.3"></path></svg>
+          1 open instruction from your Lead is in this entry and will be deleted too.
+        </p>
+      </sc-if>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px">
+        <a href="WebHistoryLight.dc.html" style="height: 44px; padding: 0 20px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{t.label}}; font-size: 17px; font-weight: 600">Cancel</a>
+        <button type="button" onClick="{{doDelete}}" style="height: 44px; padding: 0 20px; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{t.red}}; font-size: 17px; font-weight: 700">Delete Entry</button>
+      </div>
+    </section>
+    </sc-if>
+    <sc-if value="{{deleted}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); width: min(520px, calc(100% - 32px)); box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 18px; border-radius: 20px; background: {{t.elev}}; border: 0.5px solid {{t.sep}}; box-shadow: 0 12px 32px rgba(0,0,0,0.35)">
+        <span style="flex-grow: 1; display: flex; flex-direction: column">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Entry for 30 November deleted</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">{{toastNote}}</span>
+        </span>
+        <a href="WebHistoryLight.dc.html" style="height: 40px; padding: 0 16px; border-radius: 20px; display: flex; align-items: center; background: {{t.field}}; color: {{accentText}}; font-size: 15px; font-weight: 600">Undo</a>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"stage":{"editor":"enum","options":["confirm","deleted"],"default":"confirm"},"openInstruction":{"editor":"boolean","default":true},"offline":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { deleted: null };
+  }
+  renderVals() {
+    const D = (this.props.theme ?? 'light') !== 'light';
+    const t = D
+      ? { page: '#000000', side: '#1C1C1E', card: '#1C1C1E', field: 'rgba(118,118,128,0.24)', label: '#FFFFFF', sec: 'rgba(235,235,245,0.6)', sep: 'rgba(84,84,88,0.6)', red: '#FF6961', green: '#30D158', badgeGreen: '#30D158', thumb: '#636366', hover: 'rgba(255,255,255,0.10)', dim: 'rgba(0,0,0,0.55)', elev: '#2C2C2E' }
+      : { page: '#F2F2F7', side: '#FFFFFF', card: '#FFFFFF', field: 'rgba(118,118,128,0.12)', label: '#000000', sec: 'rgba(60,60,67,0.75)', sep: 'rgba(60,60,67,0.29)', red: '#D70015', green: '#248A3D', badgeGreen: '#34C759', thumb: '#FFFFFF', hover: 'rgba(118,118,128,0.14)', dim: 'rgba(0,0,0,0.3)', elev: '#FFFFFF' };
+    const accent = this.props.accent ?? (D ? '#FF9230' : '#FF8D28');
+    const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const acc = rgb(accent);
+    const onAccent = ratio(acc, [0, 0, 0]) >= ratio(acc, [255, 255, 255]) ? '#000000' : '#FFFFFF';
+    const ground = D ? [28, 28, 30] : [242, 242, 247];
+    const goal = D ? 255 : 0;
+    let txt = acc.slice();
+    for (let i = 0; i < 24 && ratio(txt, ground) < 4.5; i++) txt = txt.map((c) => Math.round(c + (goal - c) * 0.12));
+    const accentText = 'rgb(' + txt.join(',') + ')';
+    const s = this.state || {};
+    const extra = (() => {
+const deleted = s.deleted ?? (this.props.stage === 'deleted');
+      return { dimBg: deleted ? 'transparent' : t.dim, confirm: !deleted, deleted, hasOpen: this.props.openInstruction ?? true, doDelete: () => this.setState({ deleted: true }),
+        toastNote: this.props.offline ? "You're offline. It syncs when you reconnect." : 'Undo is available for a few seconds.' };
+    })();
+    return Object.assign({ t, accent, onAccent, accentText }, extra);
+  }
+}
+</script>
+</body>
+</html>

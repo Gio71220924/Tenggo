@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo, daily reminder notification (light)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#F2F2F7;overflow:hidden;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+a{color:#000000;text-decoration:none}a:hover{color:#000000}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+input::placeholder{color:currentColor;opacity:0.6}
+input:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif; color: #000000">
+  <div style="height: 100%; display: flex; flex-direction: column; box-sizing: border-box; padding: 96px 12px 34px; background: #DCE0E8">
+    <div aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
+      <span style="font-size: 20px; line-height: 25px; font-weight: 600; color: rgba(60,60,67,0.85)">Tuesday 1 December</span>
+      <span style="font-size: 96px; line-height: 100px; font-weight: 700; letter-spacing: -2px">17:30</span>
+    </div>
+    <div style="flex-grow: 1"></div>
+    <sc-if value="{{expanded}}" hint-placeholder-val="{{ false }}">
+      <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.25); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px)"></div>
+    </sc-if>
+    <div style="position: relative; display: flex; flex-direction: column; gap: 8px">
+      <a href="NewEntryLight.dc.html" aria-label="Tenggo notification: Tonight's log. Open to write it." style="display: flex; gap: 10px; padding: 14px; border-radius: 24px; background: rgba(255,255,255,0.72); border: 0.5px solid rgba(0,0,0,0.08); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8)">
+        <span aria-hidden="true" style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #FFFFFF; color: #000000">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none"><line x1="27" y1="26" x2="69" y2="26" stroke-width="12"></line><line x1="48" y1="26" x2="48" y2="73" stroke-width="14"></line></g><defs><linearGradient id="tg75sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB340"></stop><stop offset="1" stop-color="#FF5A36"></stop></linearGradient><mask id="tg75sm1" maskUnits="userSpaceOnUse" x="60.0" y="58.0" width="26.0" height="26.0"><rect x="60.0" y="58.0" width="26.0" height="22.0" fill="#fff"></rect></mask></defs><circle cx="73.0" cy="71.0" r="11.0" fill="url(#tg75sg1)" mask="url(#tg75sm1)"></circle></svg>
+        </span>
+        <span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+          <span style="display: flex; justify-content: space-between; gap: 8px">
+            <span style="font-size: 15px; line-height: 20px; font-weight: 600">Tonight's log</span>
+            <span style="font-size: 13px; line-height: 20px; color: rgba(60,60,67,0.75)">now</span>
+          </span>
+          <span style="font-size: 15px; line-height: 20px">Five minutes, three questions. Write it before you leave.</span>
+        </span>
+      </a>
+      <sc-if value="{{expanded}}" hint-placeholder-val="{{ false }}">
+        <div style="border-radius: 16px; overflow: hidden; background: rgba(255,255,255,0.72); border: 0.5px solid rgba(0,0,0,0.08); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8)">
+          <a href="NewEntryLight.dc.html" style="min-height: 48px; display: flex; align-items: center; padding: 0 16px; font-size: 17px">Write Now</a>
+          <button type="button" onClick="{{snooze}}" style="width: 100%; min-height: 48px; display: flex; align-items: center; padding: 0 16px; border: 0; border-top: 0.5px solid rgba(60,60,67,0.29); background: transparent; color: #000000; font-size: 17px; text-align: left">Remind Me in 1 Hour</button>
+          <button type="button" onClick="{{skip}}" style="width: 100%; min-height: 48px; display: flex; align-items: center; padding: 0 16px; border: 0; border-top: 0.5px solid rgba(60,60,67,0.29); background: transparent; color: #000000; font-size: 17px; text-align: left">Skip Today</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}">
+        <p role="status" style="margin: 0; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,0.72); border: 0.5px solid rgba(0,0,0,0.08); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8); font-size: 15px; line-height: 20px">{{note}}</p>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF8D28","options":["#FF9230","#0091FF","#34C759","#6D7CFF"]},"view":{"editor":"enum","options":["banner","long press"],"default":"banner"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { note: null };
+  }
+  static txt(a) {
+    const n = parseInt(String(a).replace('#', ''), 16);
+    let c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const lum = (x) => 0.2126 * f(x[0]) + 0.7152 * f(x[1]) + 0.0722 * f(x[2]);
+    const g = lum([242, 242, 247]);
+    for (let i = 0; i < 24 && (g + 0.05) / (lum(c) + 0.05) < 4.5; i++) c = c.map((v) => Math.round(v * 0.88));
+    return 'rgb(' + c.join(',') + ')';
+  }
+  renderVals() {
+    const v = this._rv();
+    return Object.assign({}, v, { accentText: Component.txt(v.accent) });
+  }
+  _rv() {
+    const accent = this.props.accent ?? '#FF8D28';
+    const n = parseInt(accent.replace('#', ''), 16);
+    const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    const onAccent = (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? '#000000' : '#FFFFFF';
+    const s = this.state || {};
+    const extra = (() => {
+      return {
+        expanded: (this.props.view ?? 'banner') === 'long press',
+        snooze: () => this.setState({ note: "OK. Tenggo reminds you again at 18:30." }),
+        skip: () => this.setState({ note: "Skipped. Today is marked as a day off, not a missed workday." }),
+        hasNote: !!s.note, note: s.note || ''
+      };
+    })();
+    return Object.assign({ accent, onAccent }, extra);
+  }
+}
+</script>
+</body>
+</html>

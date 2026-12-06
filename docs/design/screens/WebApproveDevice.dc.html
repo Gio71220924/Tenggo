@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo web, approve a new iPhone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+input::placeholder{color:currentColor;opacity:0.6}
+input:focus,select:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; position: relative; background: {{t.page}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+  <div aria-hidden="true" style="min-height: 100vh; display: flex; flex-wrap: wrap">
+    <div style="flex: 1 1 220px; background: {{t.side}}; border-right: 0.5px solid {{t.sep}}"></div>
+    <div style="flex: 999 1 560px; box-sizing: border-box; padding: 32px 40px; display: flex; flex-direction: column; gap: 24px">
+      <div style="width: 300px; height: 41px; border-radius: 22px; background: {{t.card}}"></div>
+      <div style="width: 100%; height: 74px; border-radius: 22px; background: {{t.card}}"></div>
+      <div style="width: 100%; height: 260px; border-radius: 22px; background: {{t.card}}"></div>
+      <div style="width: 100%; height: 160px; border-radius: 22px; background: {{t.card}}"></div>
+    </div>
+  </div>
+  <div style="position: absolute; inset: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 24px; background: {{t.dim}}">
+    <sc-if value="{{pending}}" hint-placeholder-val="{{ true }}">
+    <section role="dialog" aria-modal="true" aria-labelledby="wad-title" style="width: 100%; max-width: 480px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 24px; background: {{t.elev}}; box-shadow: 0 24px 64px rgba(0,0,0,0.45)">
+      <h1 id="wad-title" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Approve new iPhone?</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">Someone signed in with your email and passphrase on a device Tenggo hasn't seen before.</p>
+      <div style="border-radius: 14px; border: 0.5px solid {{t.sep}}; overflow: hidden">
+        <div style="display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; padding: 0 14px;">
+          <span style="font-size: 15px">Device</span>
+          <span style="font-size: 15px; color: {{t.sec}}">iPhone</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; padding: 0 14px; border-top: 0.5px solid {{t.sep}};">
+          <span style="font-size: 15px">Approximate location</span>
+          <span style="font-size: 15px; color: {{t.sec}}">Jakarta, ID</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; padding: 0 14px; border-top: 0.5px solid {{t.sep}};">
+          <span style="font-size: 15px">Requested</span>
+          <span style="font-size: 15px; color: {{t.sec}}">1 min ago</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
+        <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Approve only if the iPhone shows the same code</span>
+        <span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: 4px">731 204</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="wad-pass" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Confirm with your passphrase</label>
+        <input id="wad-pass" type="password" autocomplete="current-password" placeholder="Your passphrase" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px">
+      </div>
+      <p style="margin: 0; display: flex; gap: 8px; font-size: 13px; line-height: 18px; color: {{t.sec}}">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px; color: {{accentText}}"><path d="M12 3.5L22 20H2z"></path><path d="M12 10v4.5"></path><path d="M12 17.2v.3"></path></svg>
+        Only approve a phone you own. A work phone with device management can be read by IT.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px">
+        <button type="button" onClick="{{deny}}" style="height: 44px; padding: 0 20px; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{t.red}}; font-size: 17px; font-weight: 700">Deny</button>
+        <button type="button" onClick="{{approve}}" style="height: 44px; padding: 0 22px; border: 0; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">Approve</button>
+      </div>
+    </section>
+    </sc-if>
+    <sc-if value="{{approved}}" hint-placeholder-val="{{ false }}">
+    <section role="dialog" aria-modal="true" aria-labelledby="wad-done" style="width: 100%; max-width: 460px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 24px; background: {{t.elev}}; box-shadow: 0 24px 64px rgba(0,0,0,0.45)">
+      <div role="status" id="wad-done" style="display: flex; align-items: center; gap: 12px">
+        <span aria-hidden="true" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: {{t.badgeGreen}}; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+        <div style="display: flex; flex-direction: column">
+          <span style="font-size: 17px; line-height: 22px; font-weight: 600">iPhone approved</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">It can open your diary now. You can remove it any time in Settings.</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px">
+        <a href="WebSettings.dc.html" style="height: 44px; padding: 0 22px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">Done</a>
+      </div>
+    </section>
+    </sc-if>
+    <sc-if value="{{denied}}" hint-placeholder-val="{{ false }}">
+    <section role="dialog" aria-modal="true" aria-labelledby="wad-denied" style="width: 100%; max-width: 460px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 24px; background: {{t.elev}}; box-shadow: 0 24px 64px rgba(0,0,0,0.45)">
+      <h1 id="wad-denied" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Request denied</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">If you didn't try to sign in on a new iPhone, someone may know your passphrase. Change it now.</p>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px">
+        <a href="WebSettings.dc.html" style="height: 44px; padding: 0 20px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{t.label}}; font-size: 17px; font-weight: 600">It Was Me</a>
+        <a href="WebChangePassphrase.dc.html" style="height: 44px; padding: 0 22px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">Change Passphrase</a>
+      </div>
+    </section>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"result":{"editor":"enum","options":["pending","approved","denied"],"default":"pending"},"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { result: null };
+  }
+  renderVals() {
+    const D = (this.props.theme ?? 'dark') !== 'light';
+    const t = D
+      ? { page: '#000000', side: '#1C1C1E', card: '#1C1C1E', field: 'rgba(118,118,128,0.24)', label: '#FFFFFF', sec: 'rgba(235,235,245,0.6)', sep: 'rgba(84,84,88,0.6)', red: '#FF6961', green: '#30D158', badgeGreen: '#30D158', thumb: '#636366', hover: 'rgba(255,255,255,0.10)', dim: 'rgba(0,0,0,0.55)', elev: '#2C2C2E' }
+      : { page: '#F2F2F7', side: '#FFFFFF', card: '#FFFFFF', field: 'rgba(118,118,128,0.12)', label: '#000000', sec: 'rgba(60,60,67,0.75)', sep: 'rgba(60,60,67,0.29)', red: '#D70015', green: '#248A3D', badgeGreen: '#34C759', thumb: '#FFFFFF', hover: 'rgba(118,118,128,0.14)', dim: 'rgba(0,0,0,0.3)', elev: '#FFFFFF' };
+    const accent = this.props.accent ?? (D ? '#FF9230' : '#FF8D28');
+    const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const acc = rgb(accent);
+    const onAccent = ratio(acc, [0, 0, 0]) >= ratio(acc, [255, 255, 255]) ? '#000000' : '#FFFFFF';
+    const ground = D ? [28, 28, 30] : [242, 242, 247];
+    const goal = D ? 255 : 0;
+    let txt = acc.slice();
+    for (let i = 0; i < 24 && ratio(txt, ground) < 4.5; i++) txt = txt.map((c) => Math.round(c + (goal - c) * 0.12));
+    const accentText = 'rgb(' + txt.join(',') + ')';
+    const s = this.state || {};
+    const extra = (() => {
+const r = s.result ?? (this.props.result ?? 'pending');
+      return { pending: r === 'pending', approved: r === 'approved', denied: r === 'denied',
+        approve: () => this.setState({ result: 'approved' }), deny: () => this.setState({ result: 'denied' }) };
+    })();
+    return Object.assign({ t, accent, onAccent, accentText }, extra);
+  }
+}
+</script>
+</body>
+</html>

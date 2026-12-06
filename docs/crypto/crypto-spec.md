@@ -1,0 +1,77 @@
+# Tenggo crypto spec, v1
+
+This pins down every byte the architecture spec leaves open: KDF contexts, AAD strings, encodings and the approval code. `packages/core` implements exactly this, on iPhone and web, and `test-vectors.json` proves it. If code and this file disagree, the code is wrong.
+
+All primitives are libsodium (`libsodium-wrappers-sumo` on web, `react-native-libsodium` on iPhone). The vectors were generated with `libsodium-wrappers-sumo` 0.8.4 and cross-checked with Python's `hashlib` and `hmac`. `generate-vectors.mjs` regenerates them.
+
+## Versioning
+
+Every domain string ends in a version (`/v1`, `tenggoPW`). A change to any rule below means a new version string and a migration, never a silent edit. AAD strings are UTF-8, fields joined with `|`.
+
+## 1. Passphrase to keys
+
+| Step | Rule |
+| --- | --- |
+| Passphrase bytes | UTF-8 of the passphrase normalized to Unicode NFC, so the same passphrase typed on any keyboard gives the same bytes |
+| Salt | 16 random bytes per account (`accounts.kdf_salt`) |
+| Master secret | `crypto_pwhash`, Argon2id13, 32 bytes out, opslimit 3, memlimit 64 MiB. Params are stored in `accounts.kdf_params` so they can be raised later |
+| Split | `crypto_kdf_derive_from_key`, context `tenggoPW`: id 1 = `kek` (never leaves the device), id 2 = `authKey` (sent at login) |
+| Server check | Server stores SHA-256(`authKey`) and compares in constant time |
+
+## 2. Items
+
+| Field | Rule |
+| --- | --- |
+| Cipher | `crypto_aead_xchacha20poly1305_ietf`, key = vault key, fresh random 24-byte nonce on every write |
+| AAD | `tenggo/item/v1|<id>|<kind>|<vkVersion>|<schema>` |
+| Plaintext | The entry payload JSON from the architecture spec, UTF-8 |
+
+Decryption failure is never shown as an empty entry. It is logged locally (without content) and the item is skipped until the next sync.
+
+## 3. Recovery key
+
+| Step | Rule |
+| --- | --- |
+| Key | 15 random bytes (120 bits) |
+| Text | Crockford base32 (`0123456789ABCDEFGHJKMNPQRSTVWXYZ`), 24 characters, shown as 6 groups of 4 with dashes |
+| Parsing | Uppercase, remove spaces and dashes, map `O` to `0` and `I`, `L` to `1`, decode. Reject if not 24 characters |
+| Recovery master | `crypto_generichash` (BLAKE2b-256), message = the 15 bytes, key = `accounts.recovery_salt` (16 random bytes) |
+| Split | `crypto_kdf_derive_from_key`, context `tenggoRK`: id 1 = recovery wrap key, id 2 = recovery auth key |
+| Wrap | XChaCha20-Poly1305 of the vault key, AAD `tenggo/recovery-wrap/v1|vk=<vkVersion>`, stored in `accounts.recovery_wrap` as nonce + ciphertext |
+| Server check | SHA-256(recovery auth key) in `accounts.recovery_auth_hash` |
+
+## 4. Device keys
+
+| Step | Rule |
+| --- | --- |
+| Device seed | 32 random bytes, made on the device, never sent |
+| Keys | `crypto_kdf_derive_from_key`, context `tenggoDV`: id 1 seeds `crypto_box_seed_keypair` (X25519), id 2 seeds `crypto_sign_seed_keypair` (Ed25519) |
+| iPhone storage | The seed in the Keychain through `expo-secure-store` with `requireAuthentication` |
+| Web storage | The seed wrapped with XChaCha20-Poly1305 under `kek` (or the passkey PRF key), AAD `tenggo/device-wrap/v1|<deviceId>`, in IndexedDB |
+
+## 5. Vault key to a device
+
+`crypto_box_seal(vaultKey, device X25519 public key)`, stored in `devices.vk_seal` with `vk_version`. Sealing is randomized, so the vector is a fixed ciphertext to open.
+
+## 6. Approval code
+
+BLAKE2b-256 (`crypto_generichash`, no key) over: UTF-8 `tenggo/approval-code/v1|`, then the new device's X25519 public key (32 bytes), its Ed25519 public key (32 bytes), and the UTF-8 request id. Take the first 4 bytes as an unsigned big-endian integer, mod 1,000,000, left-pad to 6 digits, show as `123 456`. Both devices compute it from the keys they hold, never from a code the server sends.
+
+## 7. Signatures
+
+| Use | Signed message |
+| --- | --- |
+| Login challenge | UTF-8 `tenggo/login/v1|<deviceId>|<challenge as base64url, no padding>`. The server issues a 32-byte random challenge valid for 60 seconds |
+| Approval | UTF-8 `tenggo/approve/v1|<requestId>|vk=<vkVersion>|` followed by the sealed bytes. The server checks it against the approver's stored Ed25519 key before storing the seal |
+
+## 8. Server-side secrets
+
+| Use | Rule |
+| --- | --- |
+| Email normalization | Trim, then lowercase. No dot or plus stripping |
+| Fake salt for unknown emails | First 16 bytes of HMAC-SHA256(`FAKE_SALT_SECRET`, email_norm) |
+| Email code | 6 random digits. Stored as HMAC-SHA256(`EMAIL_CODE_SECRET`, email_norm + ":" + code). Valid 10 minutes, 5 tries, resend after 60 seconds |
+
+## Test vectors
+
+`test-vectors.json` has one block per section above, with fixed inputs and expected outputs. Milestone 1 is done only when a Vitest suite in `packages/core` reproduces every value with `libsodium-wrappers-sumo`. Milestone 4 adds a debug-only self-test in the iPhone app that reproduces the same values with `react-native-libsodium` on a real device.

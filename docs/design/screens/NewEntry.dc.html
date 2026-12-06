@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo, new entry</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000000;overflow:hidden;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+a{color:#FFFFFF;text-decoration:none}a:hover{color:#FFFFFF}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+textarea::placeholder,input::placeholder{color:rgba(235,235,245,0.6)}
+textarea:focus,input:focus{outline:none}
+a:focus-visible,button:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+</style>
+</helmet>
+<div style="width: 390px; height: 960px; position: relative; overflow: hidden; background: #000000; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif; color: #FFFFFF">
+  <div style="display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; padding: 54px 16px 34px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="height: 44px; display: flex; align-items: center; justify-content: space-between">
+        <a href="Today.dc.html" aria-label="Cancel" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: rgba(44,44,48,0.6); border: 0.5px solid rgba(255,255,255,0.16); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.10)">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+        </a>
+        <div style="display: flex; flex-direction: column; align-items: center">
+          <h1 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">New Entry</h1>
+          <span style="font-size: 12px; line-height: 16px; color: rgba(235,235,245,0.6)">Tue, 1 Dec</span>
+        </div>
+        <a href="TodayLogged.dc.html" aria-label="Save entry" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{accent}}; color: {{onAccent}}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25)">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+        </a>
+      </div>
+      <div style="align-self: center; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 14px; background: rgba(118,118,128,0.24); font-size: 13px; line-height: 18px; color: rgba(235,235,245,0.6)">
+        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>
+        4:12 left · {{answered}} of 3 answered
+      </div>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <label for="did" style="padding: 0 16px; font-size: 13px; line-height: 18px; color: rgba(235,235,245,0.6)">What I Did</label>
+      <div style="border-radius: 22px; background: #1C1C1E">
+        <textarea id="did" rows="5" placeholder="Tasks, meetings, problems solved" value="{{did}}" onChange="{{onDid}}" style="display: block; width: 100%; box-sizing: border-box; min-height: 120px; resize: none; padding: 12px 16px; border: 0; background: transparent; color: #FFFFFF; font-size: 17px; line-height: 22px"></textarea>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <div style="border-radius: 22px; background: #1C1C1E; overflow: hidden">
+        <fieldset style="border: 0; margin: 0; padding: 14px 16px; min-width: 0">
+          <legend style="float: left; width: 100%; padding: 0 0 10px; font-size: 17px; line-height: 22px; font-weight: 600">Software I Used</legend>
+          <div style="clear: both; display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{software}}" as="c" hint-placeholder-count="9">
+              <button type="button" aria-pressed="{{c.pressed}}" onClick="{{c.toggle}}" style="{{c.style}}">
+                <sc-if value="{{c.on}}" hint-placeholder-val="{{ false }}">
+                  <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                </sc-if>
+                {{c.name}}
+              </button>
+            </sc-for>
+            <a href="AddApp.dc.html" style="height: 34px; display: flex; align-items: center; gap: 4px; padding: 0 14px; border-radius: 17px; background: rgba(118,118,128,0.24); color: {{accent}}; font-size: 15px; font-weight: 500">
+              <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+              Add App
+            </a>
+          </div>
+        </fieldset>
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; margin-left: 16px; padding-right: 16px; border-top: 0.5px solid rgba(84,84,88,0.6)">
+          <label for="sw-note" style="flex-shrink: 0; font-size: 17px; line-height: 22px">What for?</label>
+          <input id="sw-note" type="text" placeholder="Optional" value="{{swNote}}" onChange="{{onSwNote}}" style="flex-grow: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: #FFFFFF; font-size: 17px; text-align: right">
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <label for="instr" style="padding: 0 16px; font-size: 13px; line-height: 18px; color: rgba(235,235,245,0.6)">Instructions I Was Given</label>
+      <div style="border-radius: 22px; background: #1C1C1E; overflow: hidden">
+        <fieldset style="border: 0; margin: 0; padding: 12px 16px 10px; min-width: 0">
+          <legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Instruction from</legend>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 17px; background: rgba(118,118,128,0.24)">
+            <sc-for list="{{sources}}" as="s" hint-placeholder-count="5">
+              <button type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="{{s.style}}">{{s.name}}</button>
+            </sc-for>
+          </div>
+        </fieldset>
+        <textarea id="instr" rows="3" placeholder="Who asked for what, and by when" value="{{instr}}" onChange="{{onInstr}}" style="display: block; width: 100%; box-sizing: border-box; min-height: 96px; resize: none; padding: 4px 16px 12px; border: 0; background: transparent; color: #FFFFFF; font-size: 17px; line-height: 22px"></textarea>
+        <button type="button" style="width: calc(100% - 16px); margin-left: 16px; height: 48px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; border-top: 0.5px solid rgba(84,84,88,0.6); background: transparent; color: {{accent}}; font-size: 17px">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
+          Add Another Instruction
+        </button>
+      </div>
+      <p style="margin: 2px 0 0; padding: 0 16px; display: flex; gap: 6px; font-size: 13px; line-height: 18px; color: rgba(235,235,245,0.6)">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"></path></svg>
+        <span>Encrypted on this phone before it syncs. Keep client data, passwords and source code out of your notes.</span>
+      </p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"$preview":{"width":390,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      did: 'Retrained the scoring baseline on the cleaned dataset. Wrote handover notes for the OCR pipeline. Weekly sync with the data team.',
+      swNote: '',
+      instr: 'Freeze the feature list before Thursday’s demo. Send the notebook to the PM by 10:00 tomorrow.',
+      picked: ['Python', 'Jupyter', 'VS Code'],
+      from: 'Lead'
+    };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#FF9230';
+    const n = parseInt(accent.replace('#', ''), 16);
+    const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    const onAccent = (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? '#000000' : '#FFFFFF';
+    const s = this.state;
+
+    const chipBase = 'height: 34px; display: flex; align-items: center; gap: 5px; padding: 0 14px; border: 0; border-radius: 17px; font-size: 15px; font-weight: 500; ';
+    const apps = ['VS Code', 'Python', 'Jupyter', 'Postman', 'Excel', 'Teams', 'Jira', 'Ollama', 'Docker'];
+    const software = apps.map((name) => {
+      const on = s.picked.indexOf(name) !== -1;
+      return {
+        name,
+        on,
+        pressed: on ? 'true' : 'false',
+        style: chipBase + (on ? 'background: ' + accent + '; color: ' + onAccent + ';' : 'background: rgba(118,118,128,0.24); color: #FFFFFF;'),
+        toggle: () => this.setState({ picked: on ? s.picked.filter((p) => p !== name) : s.picked.concat([name]) })
+      };
+    });
+
+    const segBase = 'height: 30px; border: 0; border-radius: 15px; font-size: 13px; font-weight: 600; color: #FFFFFF; ';
+    const sources = ['Lead', 'PM', 'Client', 'Senior', 'Me'].map((name) => {
+      const on = s.from === name;
+      return {
+        name,
+        pressed: on ? 'true' : 'false',
+        style: segBase + (on ? 'background: #636366; box-shadow: 0 3px 8px rgba(0,0,0,0.2);' : 'background: transparent;'),
+        pick: () => this.setState({ from: name })
+      };
+    });
+
+    const answered = (s.did.trim() ? 1 : 0) + ((s.picked.length || s.swNote.trim()) ? 1 : 0) + (s.instr.trim() ? 1 : 0);
+    return {
+      accent,
+      onAccent,
+      did: s.did,
+      swNote: s.swNote,
+      instr: s.instr,
+      software,
+      sources,
+      answered,
+      onDid: (e) => this.setState({ did: e.target.value }),
+      onSwNote: (e) => this.setState({ swNote: e.target.value }),
+      onInstr: (e) => this.setState({ instr: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

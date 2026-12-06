@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo export, JSON format</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 794px; box-sizing: border-box; padding: 48px 56px; display: flex; flex-direction: column; gap: 20px; background: #FFFFFF; color: #1D1D1F; font-family: Inter, -apple-system, 'Segoe UI', system-ui, sans-serif">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: {{ink}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none"><line x1="27" y1="26" x2="69" y2="26" stroke-width="12"></line><line x1="48" y1="26" x2="48" y2="73" stroke-width="14"></line></g><defs><linearGradient id="tg29sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB340"></stop><stop offset="1" stop-color="#FF5A36"></stop></linearGradient><mask id="tg29sm1" maskUnits="userSpaceOnUse" x="60.0" y="58.0" width="26.0" height="26.0"><rect x="60.0" y="58.0" width="26.0" height="22.0" fill="#fff"></rect></mask></defs><circle cx="73.0" cy="71.0" r="11.0" fill="url(#tg29sg1)" mask="url(#tg29sm1)"></circle></svg> Tenggo export</span>
+    <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700">JSON file</h1>
+    <p style="margin: 0; max-width: 620px; font-size: 15px; line-height: 22px; color: #5A5A60">One file with every field, for backups or moving to another app. Plain text, not encrypted. Times are ISO 8601 with your time zone. Long text is shortened here with "...".</p>
+  </div>
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px">
+    <figcaption style="font-size: 12px; line-height: 16px; color: #5A5A60">tenggo-2026-11-25-to-2026-11-30.json</figcaption>
+    <pre style="margin: 0; padding: 20px; border-radius: 12px; background: #F5F5F7; border: 1px solid #C7C7CC; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 13px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere">&#123;
+  &quot;format&quot;: &quot;tenggo-export&quot;,
+  &quot;version&quot;: 1,
+  &quot;exportedAt&quot;: &quot;2026-12-04T20:30:00+07:00&quot;,
+  &quot;range&quot;: &#123; &quot;from&quot;: &quot;2026-11-25&quot;, &quot;to&quot;: &quot;2026-11-30&quot; &#125;,
+  &quot;entries&quot;: [
+    &#123;
+      &quot;date&quot;: &quot;2026-11-30&quot;,
+      &quot;loggedAt&quot;: &quot;2026-11-30T17:42:00+07:00&quot;,
+      &quot;editedAt&quot;: &quot;2026-11-30T17:48:00+07:00&quot;,
+      &quot;did&quot;: &quot;Retrained the scoring baseline on the cleaned dataset. ...&quot;,
+      &quot;software&quot;: [&quot;Python&quot;, &quot;Jupyter&quot;, &quot;VS Code&quot;],
+      &quot;softwareNote&quot;: &quot;Jupyter for the retraining runs&quot;,
+      &quot;instructions&quot;: [
+        &#123;
+          &quot;from&quot;: &quot;Lead&quot;,
+          &quot;text&quot;: &quot;Share the retrained model metrics with the team ...&quot;,
+          &quot;done&quot;: false
+        &#125;
+      ]
+    &#125;
+  ]
+&#125;</pre>
+  </figure>
+  <dl style="margin: 0; display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; font-size: 14px; line-height: 20px">
+    <dt style="font-weight: 600">version</dt><dd style="margin: 0; color: #5A5A60">Goes up only if a field changes meaning, so import tools can tell files apart.</dd>
+    <dt style="font-weight: 600">instructions</dt><dd style="margin: 0; color: #5A5A60">Empty list on days without instructions, never left out.</dd>
+    <dt style="font-weight: 600">softwareNote</dt><dd style="margin: 0; color: #5A5A60">null when you left "What for" blank.</dd>
+  </dl>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF8D28","options":["#FF8D28","#0091FF","#34C759","#6D7CFF"]},"$preview":{"width":794,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FF8D28';
+    const n = parseInt(accent.replace('#', ''), 16);
+    let c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const lum = (x) => 0.2126 * f(x[0]) + 0.7152 * f(x[1]) + 0.0722 * f(x[2]);
+    for (let i = 0; i < 24 && 1.05 / (lum(c) + 0.05) < 4.5; i++) c = c.map((v) => Math.round(v * 0.88));
+    return { accent, ink: 'rgb(' + c.join(',') + ')' };
+  }
+}
+</script>
+</body>
+</html>

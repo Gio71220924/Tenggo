@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo web, waiting for approval (light)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button{font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 48px 20px; background: {{t.page}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+  <main style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <div style="width: 72px; height: 72px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: {{t.card}}; border: 0.5px solid {{t.sep}}; color: {{accentText}}">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M11 18.5h2"></path></svg>
+      </div>
+      <h1 style="margin: 10px 0 0; font-size: 28px; line-height: 34px; font-weight: 700">Approve this browser</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">Tenggo hasn't been opened here before. Confirm it's you from your iPhone.</p>
+    </div>
+
+    <section aria-label="Approval" style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 22px; background: {{t.card}}">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 2px; text-align: center">
+        <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Your iPhone should show this code</span>
+        <span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: 5px">482 913</span>
+      </div>
+
+      <sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}">
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 20px">
+          <li style="display: flex; gap: 10px"><span style="width: 22px; height: 22px; flex-shrink: 0; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; font-size: 12px; font-weight: 600">1</span>Open Tenggo on your iPhone and go to Settings.</li>
+          <li style="display: flex; gap: 10px"><span style="width: 22px; height: 22px; flex-shrink: 0; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; font-size: 12px; font-weight: 600">2</span>Tap "New browser wants access".</li>
+          <li style="display: flex; gap: 10px"><span style="width: 22px; height: 22px; flex-shrink: 0; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; font-size: 12px; font-weight: 600">3</span>Check the code matches, then approve with Face ID.</li>
+        </ol>
+        <div role="status" style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: {{t.field}}">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{accentText}}"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>
+          <span style="flex-grow: 1; font-size: 15px; line-height: 20px">Waiting for approval</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Expires in 4:52</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{approved}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: {{t.field}}">
+          <span aria-hidden="true" style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: {{t.badgeGreen}}; color: #000000">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          </span>
+          <span style="display: flex; flex-direction: column">
+            <span style="font-size: 15px; line-height: 20px; font-weight: 600">Approved from your iPhone</span>
+            <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">This browser can now open your diary.</span>
+          </span>
+        </div>
+        <a href="WebTodayLight.dc.html" style="height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">Open Tenggo</a>
+      </sc-if>
+
+      <sc-if value="{{denied}}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px; background: {{t.field}}">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{t.red}}"><circle cx="12" cy="12" r="8.5"></circle><path d="M9 9l6 6"></path><path d="M15 9l-6 6"></path></svg>
+          <span style="display: flex; flex-direction: column">
+            <span style="font-size: 15px; line-height: 20px; font-weight: 600">Request denied</span>
+            <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Nothing was decrypted on this browser.</span>
+          </span>
+        </div>
+        <a href="WebUnlockLight.dc.html" style="height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{accentText}}; font-size: 17px; font-weight: 600">Back to Unlock</a>
+      </sc-if>
+    </section>
+
+    <ul style="list-style: none; margin: 0; padding: 0; border-radius: 22px; background: {{t.card}}; overflow: hidden">
+      <li style="display: flex; gap: 12px; padding: 14px 16px">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{accentText}}"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Why this step?</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Even with your passphrase, a new browser needs your approval. A leaked passphrase alone isn't enough.</span>
+        </div>
+      </li>
+      <li style="display: flex; gap: 12px; padding: 14px 16px; border-top: 0.5px solid {{t.sep}}">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{accentText}}"><path d="M12 3.5L22 20H2z"></path><path d="M12 10v4.5"></path><path d="M12 17.2v.3"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Is this a work computer?</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Close this tab. Work laptops are often monitored by IT.</span>
+        </div>
+      </li>
+    </ul>
+
+    <p style="margin: 0; text-align: center; font-size: 13px; line-height: 18px; color: {{t.sec}}">Lost your iPhone? <a href="WebRecoveryLight.dc.html" style="color: {{accentText}}; font-weight: 600">Use your recovery key</a></p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"status":{"editor":"enum","options":["waiting","approved","denied"],"default":"waiting"},"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = (this.props.theme ?? 'light') !== 'light';
+    const t = D
+      ? { page: '#000000', card: '#1C1C1E', field: 'rgba(118,118,128,0.24)', label: '#FFFFFF', sec: 'rgba(235,235,245,0.6)', sep: 'rgba(84,84,88,0.6)', red: '#FF6961', badgeGreen: '#30D158' }
+      : { page: '#F2F2F7', card: '#FFFFFF', field: 'rgba(118,118,128,0.12)', label: '#000000', sec: 'rgba(60,60,67,0.75)', sep: 'rgba(60,60,67,0.29)', red: '#D70015', badgeGreen: '#34C759' };
+    const accent = this.props.accent ?? (D ? '#FF9230' : '#FF8D28');
+    const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const acc = rgb(accent);
+    const onAccent = ratio(acc, [0, 0, 0]) >= ratio(acc, [255, 255, 255]) ? '#000000' : '#FFFFFF';
+    const ground = D ? [28, 28, 30] : [242, 242, 247];
+    const goal = D ? 255 : 0;
+    let txt = acc.slice();
+    for (let i = 0; i < 24 && ratio(txt, ground) < 4.5; i++) txt = txt.map((c) => Math.round(c + (goal - c) * 0.12));
+    const st = this.props.status ?? 'waiting';
+    return { t, accent, onAccent, accentText: 'rgb(' + txt.join(',') + ')', waiting: st === 'waiting', approved: st === 'approved', denied: st === 'denied' };
+  }
+}
+</script>
+</body>
+</html>

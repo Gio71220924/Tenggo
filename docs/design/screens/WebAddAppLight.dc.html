@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo web, add software (light)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+input::placeholder{color:currentColor;opacity:0.6}
+input:focus,select:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; position: relative; background: {{t.page}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+  <div aria-hidden="true" style="min-height: 100vh; display: flex; flex-wrap: wrap">
+    <div style="flex: 1 1 220px; background: {{t.side}}; border-right: 0.5px solid {{t.sep}}"></div>
+    <div style="flex: 999 1 560px; box-sizing: border-box; padding: 32px 40px; display: flex; flex-direction: column; gap: 24px">
+      <div style="width: 300px; height: 41px; border-radius: 22px; background: {{t.card}}"></div>
+      <div style="width: 100%; height: 640px; border-radius: 22px; background: {{t.card}}"></div>
+    </div>
+  </div>
+  <div style="position: absolute; inset: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 24px; background: {{t.dim}}">
+    <section role="dialog" aria-modal="true" aria-labelledby="wa-title" style="width: 100%; max-width: 480px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 24px; background: {{t.elev}}; box-shadow: 0 24px 64px rgba(0,0,0,0.45)">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+        <h1 id="wa-title" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Software</h1>
+        <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">{{pickedLabel}}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="wa-q" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Search your list or type a new name</label>
+        <div style="height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 12px; background: {{t.field}}">
+          <input id="wa-q" type="search" maxlength="30" placeholder="e.g. Figma" value="{{query}}" onChange="{{onQuery}}" style="flex-grow: 1; min-width: 0; height: 42px; border: 0; background: transparent; color: {{t.label}}; font-size: 17px">
+          <sc-if value="{{showCount}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{t.sec}}">{{count}}</span></sc-if>
+        </div>
+      </div>
+      <sc-if value="{{canAdd}}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{add}}" style="min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border: 0; border-radius: 14px; background: {{t.field}}; color: {{accentText}}; font-size: 17px; font-weight: 600; text-align: left">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
+          Add "{{trimmed}}" to your list
+        </button>
+      </sc-if>
+      <sc-if value="{{duplicate}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: -6px 0 0; font-size: 13px; line-height: 18px; color: {{t.sec}}">Already in your list as {{dupName}}.</p>
+      </sc-if>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 400; color: {{t.sec}}">{{listTitle}}</h2>
+        <ul style="list-style: none; margin: 0; padding: 4px; max-height: 300px; overflow-y: auto; border-radius: 16px; border: 0.5px solid {{t.sep}}">
+          <sc-for list="{{apps}}" as="a" hint-placeholder-count="6">
+            <li style="display: flex; align-items: center; gap: 4px">
+              <label style="flex-grow: 1; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 10px; font-size: 17px; cursor: pointer">
+                <input type="checkbox" checked="{{a.on}}" onChange="{{a.toggle}}" style="width: 20px; height: 20px; margin: 0; accent-color: {{accent}}">
+                <span style="flex-grow: 1">{{a.name}}</span>
+                <sc-if value="{{a.custom}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{t.sec}}">Added by you</span></sc-if>
+              </label>
+              <button type="button" aria-label="{{a.removeLabel}}" onClick="{{a.remove}}" style="width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: transparent; color: {{t.sec}}">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11"></path><path d="M17.5 6.5l-11 11"></path></svg>
+              </button>
+            </li>
+          </sc-for>
+        </ul>
+        <sc-if value="{{noMatch}}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; padding: 4px 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">Nothing in your list matches.</p>
+        </sc-if>
+        <p style="margin: 0; font-size: 13px; line-height: 18px; color: {{t.sec}}">Checked apps go into today's entry. Removing one from your list keeps it in past entries. App names are encrypted like the rest of your diary.</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px">
+        <a href="WebTodayLight.dc.html" style="height: 44px; padding: 0 20px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{t.label}}; font-size: 17px; font-weight: 600">Cancel</a>
+        <a href="WebTodayLight.dc.html" style="height: 44px; padding: 0 22px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">Done</a>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"preview":{"editor":"enum","options":["list","new name","already added"],"default":"list"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { query: null, list: ['VS Code', 'Python', 'Jupyter', 'Postman', 'Excel', 'Teams', 'Jira', 'Ollama', 'Docker'], custom: [], picked: ['Python', 'Jupyter', 'VS Code'] };
+  }
+  renderVals() {
+    const D = (this.props.theme ?? 'light') !== 'light';
+    const t = D
+      ? { page: '#000000', side: '#1C1C1E', card: '#1C1C1E', field: 'rgba(118,118,128,0.24)', label: '#FFFFFF', sec: 'rgba(235,235,245,0.6)', sep: 'rgba(84,84,88,0.6)', red: '#FF6961', green: '#30D158', badgeGreen: '#30D158', thumb: '#636366', hover: 'rgba(255,255,255,0.10)', dim: 'rgba(0,0,0,0.55)', elev: '#2C2C2E' }
+      : { page: '#F2F2F7', side: '#FFFFFF', card: '#FFFFFF', field: 'rgba(118,118,128,0.12)', label: '#000000', sec: 'rgba(60,60,67,0.75)', sep: 'rgba(60,60,67,0.29)', red: '#D70015', green: '#248A3D', badgeGreen: '#34C759', thumb: '#FFFFFF', hover: 'rgba(118,118,128,0.14)', dim: 'rgba(0,0,0,0.3)', elev: '#FFFFFF' };
+    const accent = this.props.accent ?? (D ? '#FF9230' : '#FF8D28');
+    const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const acc = rgb(accent);
+    const onAccent = ratio(acc, [0, 0, 0]) >= ratio(acc, [255, 255, 255]) ? '#000000' : '#FFFFFF';
+    const ground = D ? [28, 28, 30] : [242, 242, 247];
+    const goal = D ? 255 : 0;
+    let txt = acc.slice();
+    for (let i = 0; i < 24 && ratio(txt, ground) < 4.5; i++) txt = txt.map((c) => Math.round(c + (goal - c) * 0.12));
+    const accentText = 'rgb(' + txt.join(',') + ')';
+    const s = this.state || {};
+    const extra = (() => {
+const presets = { 'list': '', 'new name': 'Figma', 'already added': 'vs code' };
+      const query = s.query ?? (presets[this.props.preview ?? 'list'] || '');
+      const trimmed = query.trim().replace(/\s+/g, ' ');
+      const q = trimmed.toLowerCase();
+      const all = s.list.concat(s.custom);
+      const exact = all.filter((x) => x.toLowerCase() === q)[0];
+      const shown = q ? all.filter((x) => x.toLowerCase().indexOf(q) !== -1) : all;
+      const apps = shown.map((name) => {
+        const on = s.picked.indexOf(name) !== -1;
+        return { name, on, custom: s.custom.indexOf(name) !== -1, removeLabel: 'Remove ' + name + ' from your list',
+          toggle: () => this.setState({ picked: on ? s.picked.filter((p) => p !== name) : s.picked.concat([name]) }),
+          remove: () => this.setState({ list: s.list.filter((p) => p !== name), custom: s.custom.filter((p) => p !== name), picked: s.picked.filter((p) => p !== name) }) };
+      });
+      return {
+        query, trimmed, onQuery: (e) => this.setState({ query: e.target.value }),
+        canAdd: !!q && !exact, duplicate: !!q && !!exact, dupName: exact || '',
+        add: () => this.setState({ custom: s.custom.concat([trimmed]), picked: s.picked.concat([trimmed]), query: '' }),
+        apps, noMatch: !!q && shown.length === 0, listTitle: q ? 'Matches' : 'Your list',
+        pickedLabel: s.picked.length + ' picked for today',
+        showCount: query.length >= 20, count: query.length + '/30'
+      };
+    })();
+    return Object.assign({ t, accent, onAccent, accentText }, extra);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+node_modules/
+coverage/
+dist/
+*.log
+.DS_Store
+
+# Secrets: never commit (docs/accounts-and-secrets.md)
+.dev.vars
+.env
+.env.*
+credentials.json
+
+# Local tool caches
+.impeccable/
+*.stackdump

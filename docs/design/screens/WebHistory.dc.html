@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo web, history</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button,input{font:inherit}
+button{cursor:pointer}
+input::placeholder{color:currentColor;opacity:0.6}
+input:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: {{t.page}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+  <aside style="flex: 1 1 220px; box-sizing: border-box; padding: 20px 12px; display: flex; flex-direction: column; gap: 20px; background: {{t.side}}; border-right: 0.5px solid {{t.sep}}">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+      <span style="width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{t.label}}">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none"><line x1="27" y1="26" x2="69" y2="26" stroke-width="12"></line><line x1="48" y1="26" x2="48" y2="73" stroke-width="14"></line></g><defs><linearGradient id="tg150sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB340"></stop><stop offset="1" stop-color="#FF5A36"></stop></linearGradient><mask id="tg150sm1" maskUnits="userSpaceOnUse" x="60.0" y="58.0" width="26.0" height="26.0"><rect x="60.0" y="58.0" width="26.0" height="22.0" fill="#fff"></rect></mask></defs><circle cx="73.0" cy="71.0" r="11.0" fill="url(#tg150sg1)" mask="url(#tg150sm1)"></circle></svg>
+      </span>
+      <span style="display: flex"><svg role="img" aria-label="Tenggo" width="74" height="22" viewBox="-40 -1600 7084 2120" style="display: block"><path d="M474 0V-1186H20V-1440H1200V-1186H746V0ZM1642.0 30Q1476.0 30 1349.5 -41.5Q1223.0 -113 1151.5 -238.5Q1080.0 -364 1080.0 -526Q1080.0 -703 1150.0 -834.0Q1220.0 -965 1343.0 -1037.5Q1466.0 -1110 1626.0 -1110Q1796.0 -1110 1915.0 -1030.0Q2034.0 -950 2091.0 -805.0Q2148.0 -660 2131.0 -464H1373.0Q1386.0 -367 1434.0 -307Q1499.0 -224 1626.0 -224Q1706.0 -224 1763.0 -259.0Q1820.0 -294 1850.0 -360L2122.0 -282Q2061.0 -134 1929.5 -52.0Q1798.0 30 1642.0 30ZM1856.0 -666Q1844.0 -754 1810.0 -802Q1757.0 -874 1638.0 -874Q1499.0 -874 1434.0 -790Q1396.0 -741 1380.0 -666ZM3002.0 0V-510Q3002.0 -547 2998.0 -604.5Q2994.0 -662 2973.0 -720.0Q2952.0 -778 2904.5 -817.0Q2857.0 -856 2770.0 -856Q2735.0 -856 2695.0 -845.0Q2655.0 -834 2620.0 -802.5Q2585.0 -771 2562.5 -710.0Q2540.0 -649 2540.0 -548V0H2264.0V-1080H2506.0V-969Q2543.0 -1011 2593.0 -1043Q2697.0 -1112 2856.0 -1112Q2983.0 -1112 3063.0 -1069.0Q3143.0 -1026 3187.5 -960.0Q3232.0 -894 3251.0 -822.5Q3270.0 -751 3274.0 -692.0Q3278.0 -633 3278.0 -606V0ZM3940.0 510Q3848.0 510 3765.0 480.5Q3682.0 451 3616.5 398.5Q3551.0 346 3510.0 276L3762.0 154Q3788.0 202 3836.5 227.0Q3885.0 252 3942.0 252Q4003.0 252 4057.0 231.5Q4111.0 211 4143.5 170.5Q4176.0 130 4174.0 70V-38Q4069.0 30 3916.0 30Q3767.0 30 3655.0 -45.0Q3543.0 -120 3480.5 -249.0Q3418.0 -378 3418.0 -540Q3418.0 -705 3481.5 -833.5Q3545.0 -962 3660.0 -1036.0Q3775.0 -1110 3930.0 -1110Q4084.0 -1110 4189.0 -1035Q4199.0 -1028 4208.0 -1021V-1080H4446.0V74Q4446.0 114 4442.5 149.5Q4439.0 185 4430.0 220Q4404.0 319 4333.5 383.0Q4263.0 447 4161.0 478.5Q4059.0 510 3940.0 510ZM3960.0 -212Q4051.0 -212 4105.5 -253.0Q4160.0 -294 4184.0 -368.0Q4208.0 -442 4208.0 -540.0Q4208.0 -638 4184.0 -712.0Q4160.0 -786 4107.5 -827.0Q4055.0 -868 3970.0 -868Q3879.0 -868 3820.5 -823.5Q3762.0 -779 3734.0 -704.5Q3706.0 -630 3706.0 -540Q3706.0 -449 3733.0 -374.5Q3760.0 -300 3816.0 -256.0Q3872.0 -212 3960.0 -212ZM5128.0 510Q5036.0 510 4953.0 480.5Q4870.0 451 4804.5 398.5Q4739.0 346 4698.0 276L4950.0 154Q4976.0 202 5024.5 227.0Q5073.0 252 5130.0 252Q5191.0 252 5245.0 231.5Q5299.0 211 5331.5 170.5Q5364.0 130 5362.0 70V-38Q5257.0 30 5104.0 30Q4955.0 30 4843.0 -45.0Q4731.0 -120 4668.5 -249.0Q4606.0 -378 4606.0 -540Q4606.0 -705 4669.5 -833.5Q4733.0 -962 4848.0 -1036.0Q4963.0 -1110 5118.0 -1110Q5272.0 -1110 5377.0 -1035Q5387.0 -1028 5396.0 -1021V-1080H5634.0V74Q5634.0 114 5630.5 149.5Q5627.0 185 5618.0 220Q5592.0 319 5521.5 383.0Q5451.0 447 5349.0 478.5Q5247.0 510 5128.0 510ZM5148.0 -212Q5239.0 -212 5293.5 -253.0Q5348.0 -294 5372.0 -368.0Q5396.0 -442 5396.0 -540.0Q5396.0 -638 5372.0 -712.0Q5348.0 -786 5295.5 -827.0Q5243.0 -868 5158.0 -868Q5067.0 -868 5008.5 -823.5Q4950.0 -779 4922.0 -704.5Q4894.0 -630 4894.0 -540Q4894.0 -449 4921.0 -374.5Q4948.0 -300 5004.0 -256.0Q5060.0 -212 5148.0 -212Z" fill="currentColor"></path><defs><linearGradient id="tg151sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB340"></stop><stop offset="1" stop-color="#FF5A36"></stop></linearGradient><mask id="tg151sm1" maskUnits="userSpaceOnUse" x="5792.0" y="-1103.6" width="1213.6" height="1213.6"><rect x="5792.0" y="-1103.6" width="1213.6" height="1103.6" fill="#fff"></rect></mask></defs><circle cx="6398.8" cy="-496.8" r="604.8" fill="url(#tg151sg1)" mask="url(#tg151sm1)"></circle></svg></span>
+    </div>
+    <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+      <a href="WebToday.dc.html" style="{{navOff}}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6z"></path><path d="M6 3v18"></path><path d="M10 8h5"></path><path d="M10 12h5"></path></svg>
+        Today
+      </a>
+      <a href="WebHistory.dc.html" aria-current="page" style="{{navOn}}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg>
+        History
+      </a>
+      <a href="WebSettings.dc.html" style="{{navOff}}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"></path><path d="M18 7h2"></path><path d="M4 17h4"></path><path d="M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
+        Settings
+      </a>
+    </nav>
+    <div style="flex-grow: 1"></div>
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 0 8px">
+      <div style="display: flex; gap: 8px">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px; color: {{t.green}}"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"></path></svg>
+        <div style="display: flex; flex-direction: column">
+          <span style="font-size: 13px; line-height: 18px; font-weight: 600">End-to-end encrypted</span>
+          <span style="font-size: 12px; line-height: 16px; color: {{t.sec}}">Synced 2 min ago · 2 devices</span>
+        </div>
+      </div>
+      <a href="WebUnlock.dc.html" style="height: 44px; border-radius: 10px; display: flex; align-items: center; gap: 8px; margin: 0 -8px; padding: 0 8px; color: {{t.label}}; font-size: 15px">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+        Lock Tenggo
+      </a>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px">
+    <div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+      <header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700">History</h1>
+        <div style="flex: 0 1 300px; height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 18px; background: {{t.field}}">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{t.sec}}"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4-4"></path></svg>
+          <label for="wh-q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Search entries</label>
+          <input id="wh-q" type="search" placeholder="Search tasks, apps, instructions" value="{{query}}" onChange="{{onQuery}}" style="flex-grow: 1; min-width: 0; height: 34px; border: 0; background: transparent; color: {{t.label}}; font-size: 15px">
+        </div>
+      </header>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px">
+        <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 17px; background: {{t.field}}">
+            <sc-for list="{{segments}}" as="g" hint-placeholder-count="2">
+              <button type="button" aria-pressed="{{g.pressed}}" onClick="{{g.pick}}" style="{{g.style}}">{{g.name}}</button>
+            </sc-for>
+          </div>
+
+          <section style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px; border-radius: 22px; background: {{t.card}}">
+            <div style="display: flex; align-items: center; justify-content: space-between">
+              <div style="display: flex; flex-direction: column">
+                <h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 600">November 2026</h2>
+                <span style="font-size: 12px; line-height: 16px; color: {{t.sec}}">18 of 21 workdays logged</span>
+              </div>
+              <div style="display: flex; margin-right: -10px">
+                <button type="button" aria-label="Previous month" style="width: 44px; height: 44px; border: 0; display: flex; align-items: center; justify-content: center; background: transparent; color: {{accentText}}">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+                </button>
+                <button type="button" aria-label="Next month" style="width: 44px; height: 44px; border: 0; display: flex; align-items: center; justify-content: center; background: transparent; color: {{accentText}}">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+              <sc-for list="{{dows}}" as="w" hint-placeholder-count="7">
+                <span style="text-align: center; font-size: 12px; line-height: 16px; font-weight: 600; color: {{t.sec}}">{{w}}</span>
+              </sc-for>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+              <sc-for list="{{cells}}" as="c" hint-placeholder-count="36">
+                <div aria-label="{{c.label}}" style="height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">
+                  <span style="{{c.numStyle}}">{{c.num}}</span>
+                  <span aria-hidden="true" style="{{c.dotStyle}}"></span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display: flex; gap: 16px; justify-content: center; font-size: 12px; line-height: 16px; color: {{t.sec}}">
+              <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: {{accent}}"></span>Logged</span>
+              <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 7px; height: 7px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid {{t.sec}}"></span>Missed workday</span>
+            </div>
+          </section>
+
+          <section style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; padding: 0 16px; font-size: 13px; line-height: 18px; color: {{t.sec}}">
+              <h2 style="margin: 0; font-size: 13px; font-weight: 400">Entries</h2>
+              <span>{{shownLabel}}</span>
+            </div>
+            <ul style="list-style: none; margin: 0; padding: 6px; border-radius: 22px; background: {{t.card}}; display: flex; flex-direction: column; gap: 2px">
+              <sc-for list="{{entries}}" as="e" hint-placeholder-count="4">
+                <li>
+                  <button type="button" aria-pressed="{{e.pressed}}" onClick="{{e.pick}}" style="{{e.style}}">
+                    <span style="width: 34px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center">
+                      <span style="font-size: 20px; line-height: 25px; font-weight: 600">{{e.day}}</span>
+                      <span style="font-size: 12px; line-height: 16px; color: {{t.sec}}">{{e.dow}}</span>
+                    </span>
+                    <span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left">
+                      <span style="font-size: 15px; line-height: 20px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{e.title}}</span>
+                      <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">{{e.meta}}</span>
+                    </span>
+                  </button>
+                </li>
+              </sc-for>
+            </ul>
+            <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 8px 0 0; text-align: center; font-size: 15px; color: {{t.sec}}">No entries match.</p>
+            </sc-if>
+          </section>
+        </div>
+
+        <article style="flex: 2 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box; padding: 24px; border-radius: 22px; background: {{t.card}}">
+          <header style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <h2 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700">{{sel.long}}</h2>
+              <span style="font-size: 15px; line-height: 20px; color: {{t.sec}}">{{sel.weekday}} · logged at {{sel.time}}</span>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <a href="WebToday.dc.html" style="height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 16px; border-radius: 18px; background: {{t.field}}; color: {{accentText}}; font-size: 15px; font-weight: 600">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>
+                Edit
+              </a>
+              <a href="WebDeleteEntry.dc.html" style="height: 36px; padding: 0 16px; border-radius: 18px; display: flex; align-items: center; background: {{t.field}}; color: {{t.red}}; font-size: 15px; font-weight: 600">Delete</a>
+            </div>
+          </header>
+
+          <section style="display: flex; flex-direction: column; gap: 8px">
+            <h3 style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 400; color: {{t.sec}}">What I Did</h3>
+            <p style="margin: 0; font-size: 17px; line-height: 24px">{{sel.did}}</p>
+          </section>
+
+          <div style="height: 0.5px; background: {{t.sep}}"></div>
+
+          <section style="display: flex; flex-direction: column; gap: 10px">
+            <h3 style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 400; color: {{t.sec}}">Software I Used</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{sel.apps}}" as="a" hint-placeholder-count="3">
+                <span style="height: 30px; display: flex; align-items: center; padding: 0 12px; border-radius: 15px; background: {{t.field}}; font-size: 15px">{{a}}</span>
+              </sc-for>
+            </div>
+            <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">What for: {{sel.whatFor}}</p>
+          </section>
+
+          <div style="height: 0.5px; background: {{t.sep}}"></div>
+
+          <section style="display: flex; flex-direction: column; gap: 10px">
+            <h3 style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 400; color: {{t.sec}}">Instructions I Was Given</h3>
+            <sc-for list="{{instrs}}" as="i" hint-placeholder-count="1">
+              <div style="display: flex; align-items: flex-start; gap: 12px">
+                <button type="button" aria-pressed="{{i.pressed}}" aria-label="Mark instruction as done" onClick="{{i.toggle}}" style="{{i.checkStyle}}">
+                  <sc-if value="{{i.done}}" hint-placeholder-val="{{ false }}">
+                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                  </sc-if>
+                </button>
+                <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px">
+                  <span style="{{i.textStyle}}">{{i.text}}</span>
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; color: {{t.sec}}">
+                    <span style="height: 20px; display: flex; align-items: center; padding: 0 8px; border-radius: 10px; background: {{t.field}}; font-size: 12px; font-weight: 600; color: {{t.label}}">{{i.from}}</span>
+                    {{i.status}}
+                  </span>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{noInstr}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">No instructions this day.</p>
+            </sc-if>
+          </section>
+
+          <p style="margin: 0; font-size: 13px; line-height: 18px; color: {{t.sec}}">Last edited {{sel.edited}}.</p>
+        </article>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'All', query: '', selected: '30', done: {} };
+  }
+  renderVals() {
+    const D = (this.props.theme ?? 'dark') !== 'light';
+    const t = D
+      ? { page: '#000000', side: '#1C1C1E', card: '#1C1C1E', field: 'rgba(118,118,128,0.24)', label: '#FFFFFF', sec: 'rgba(235,235,245,0.6)', sep: 'rgba(84,84,88,0.6)', thumb: '#636366', green: '#30D158', red: '#FF4245', hover: 'rgba(255,255,255,0.10)' }
+      : { page: '#F2F2F7', side: '#FFFFFF', card: '#FFFFFF', field: 'rgba(118,118,128,0.12)', label: '#000000', sec: 'rgba(60,60,67,0.75)', sep: 'rgba(60,60,67,0.29)', thumb: '#FFFFFF', green: '#34C759', red: '#E9152D', hover: 'rgba(118,118,128,0.14)' };
+    const accent = this.props.accent ?? (D ? '#FF9230' : '#FF8D28');
+    const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const acc = rgb(accent);
+    const onAccent = ratio(acc, [0, 0, 0]) >= ratio(acc, [255, 255, 255]) ? '#000000' : '#FFFFFF';
+    const ground = D ? [28, 28, 30] : [242, 242, 247];
+    const goal = D ? 255 : 0;
+    let txt = acc.slice();
+    for (let i = 0; i < 24 && ratio(txt, ground) < 4.5; i++) txt = txt.map((c) => Math.round(c + (goal - c) * 0.12));
+    const accentText = 'rgb(' + txt.join(',') + ')';
+    const navBase = 'height: 44px; border-radius: 10px; display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 15px; ';
+    const s = this.state;
+
+    const segBase = 'height: 30px; border: 0; border-radius: 15px; font-size: 13px; font-weight: 600; color: ' + t.label + '; ';
+    const segments = ['All', 'With Instructions'].map((name) => {
+      const on = s.filter === name;
+      return {
+        name,
+        pressed: on ? 'true' : 'false',
+        style: segBase + (on ? 'background: ' + t.thumb + '; box-shadow: 0 3px 8px rgba(0,0,0,0.15);' : 'background: transparent;'),
+        pick: () => this.setState({ filter: name })
+      };
+    });
+
+    const numBase = 'font-size: 15px; line-height: 20px; ';
+    const dotBase = 'width: 6px; height: 6px; box-sizing: border-box; border-radius: 3px; ';
+    const missed = [10, 18, 24];
+    const cells = [];
+    for (let i = 0; i < 6; i++) cells.push({ num: '', label: '', numStyle: numBase, dotStyle: dotBase });
+    for (let d = 1; d <= 30; d++) {
+      const col = (d + 5) % 7;
+      let numStyle = numBase + 'color: ' + t.label + ';';
+      let dotStyle = dotBase;
+      let label = d + ' November';
+      if (col >= 5) { numStyle = numBase + 'color: ' + t.sec + ';'; label += ', weekend'; }
+      else if (missed.indexOf(d) !== -1) { dotStyle = dotBase + 'border: 1.5px solid ' + t.sec + ';'; label += ', missed'; }
+      else { dotStyle = dotBase + 'background: ' + accent + ';'; label += ', logged'; }
+      cells.push({ num: String(d), label, numStyle, dotStyle });
+    }
+
+    const all = [
+      { day: '30', dow: 'Mon', weekday: 'Monday', long: '30 November', time: '17:42', edited: '30 Nov at 17:48',
+        title: 'Retrained the scoring baseline, wrote OCR handover notes',
+        did: 'Retrained the scoring baseline on the cleaned dataset. Wrote handover notes for the OCR pipeline so the next person can rerun it without me.',
+        apps: ['Python', 'Jupyter', 'VS Code'], whatFor: 'Jupyter for the retraining runs',
+        instr: [{ from: 'Lead', text: 'Share the retrained model metrics with the team before Wednesday’s standup.' }] },
+      { day: '27', dow: 'Fri', weekday: 'Friday', long: '27 November', time: '17:20', edited: '27 Nov at 17:20',
+        title: 'Client call on email triage rules, drafted test cases',
+        did: 'Client call on the email triage rules, then drafted test cases for the classifier based on their examples.',
+        apps: ['Teams', 'Excel', 'Jira'], whatFor: 'Excel for the test case matrix',
+        instr: [{ from: 'Client', text: 'Add a rule for invoices sent from personal email addresses.' }, { from: 'PM', text: 'Log every new rule as a Jira ticket before Monday.' }] },
+      { day: '26', dow: 'Thu', weekday: 'Thursday', long: '26 November', time: '18:05', edited: '26 Nov at 18:05',
+        title: 'Set up a local LLM for the document Q&A demo',
+        did: 'Set up a local LLM for the document Q&A demo and tested it on a set of sample contracts.',
+        apps: ['Ollama', 'Docker', 'VS Code'], whatFor: 'Docker to keep the demo setup reproducible',
+        instr: [{ from: 'Senior', text: 'Use the smaller model so the demo runs without a GPU.' }] },
+      { day: '25', dow: 'Wed', weekday: 'Wednesday', long: '25 November', time: '17:31', edited: '25 Nov at 17:31',
+        title: 'Reviewed capstone progress, fixed an API auth bug',
+        did: 'Reviewed capstone team progress and fixed an API auth bug in their backend.',
+        apps: ['Postman', 'VS Code'], whatFor: 'Postman to reproduce the auth bug',
+        instr: [] }
+    ];
+    const q = s.query.trim().toLowerCase();
+    const shown = all.filter((e) => {
+      if (s.filter === 'With Instructions' && e.instr.length === 0) return false;
+      if (q && (e.did + ' ' + e.apps.join(' ') + ' ' + e.instr.map((i) => i.text).join(' ')).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    const rowBase = 'width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 16px; color: ' + t.label + '; ';
+    const entries = shown.map((e) => {
+      const on = s.selected === e.day;
+      const n = e.instr.length;
+      return {
+        day: e.day, dow: e.dow, title: e.title,
+        meta: e.apps.join(', ') + ' · ' + (n === 0 ? 'no instructions' : (n === 1 ? '1 instruction' : n + ' instructions')),
+        pressed: on ? 'true' : 'false',
+        style: rowBase + 'background: ' + (on ? t.hover : 'transparent') + ';',
+        pick: () => this.setState({ selected: e.day })
+      };
+    });
+
+    const sel = all.filter((e) => e.day === s.selected)[0] || all[0];
+    const instrs = sel.instr.map((it, idx) => {
+      const key = sel.day + '-' + idx;
+      const done = !!s.done[key];
+      return {
+        text: it.text, from: it.from, done,
+        pressed: done ? 'true' : 'false',
+        status: done ? 'Done' : 'Open',
+        toggle: () => { const next = Object.assign({}, s.done); next[key] = !done; this.setState({ done: next }); },
+        checkStyle: 'flex-shrink: 0; width: 26px; height: 26px; padding: 0; border-radius: 13px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; '
+          + (done ? 'border: 0; background: ' + accent + '; color: ' + onAccent + ';' : 'border: 1.5px solid ' + t.sec + '; background: transparent;'),
+        textStyle: 'font-size: 17px; line-height: 22px; ' + (done ? 'color: ' + t.sec + '; text-decoration: line-through;' : 'color: ' + t.label + ';')
+      };
+    });
+
+    return {
+      t, accent, accentText,
+      navOn: navBase + 'background: ' + t.hover + '; color: ' + accentText + '; font-weight: 600;',
+      navOff: navBase + 'color: ' + t.label + ';',
+      query: s.query,
+      onQuery: (ev) => this.setState({ query: ev.target.value }),
+      segments,
+      dows: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+      cells, entries,
+      empty: entries.length === 0,
+      shownLabel: entries.length === 1 ? '1 entry' : entries.length + ' entries',
+      sel, instrs,
+      noInstr: instrs.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo web, today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+input::placeholder,textarea::placeholder{color:currentColor;opacity:0.6}
+input:focus,textarea:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: {{t.page}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+  <aside style="flex: 1 1 220px; box-sizing: border-box; padding: 20px 12px; display: flex; flex-direction: column; gap: 20px; background: {{t.side}}; border-right: 0.5px solid {{t.sep}}">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+      <span style="width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{t.label}}">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none"><line x1="27" y1="26" x2="69" y2="26" stroke-width="12"></line><line x1="48" y1="26" x2="48" y2="73" stroke-width="14"></line></g><defs><linearGradient id="tg206sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB340"></stop><stop offset="1" stop-color="#FF5A36"></stop></linearGradient><mask id="tg206sm1" maskUnits="userSpaceOnUse" x="60.0" y="58.0" width="26.0" height="26.0"><rect x="60.0" y="58.0" width="26.0" height="22.0" fill="#fff"></rect></mask></defs><circle cx="73.0" cy="71.0" r="11.0" fill="url(#tg206sg1)" mask="url(#tg206sm1)"></circle></svg>
+      </span>
+      <span style="display: flex"><svg role="img" aria-label="Tenggo" width="74" height="22" viewBox="-40 -1600 7084 2120" style="display: block"><path d="M474 0V-1186H20V-1440H1200V-1186H746V0ZM1642.0 30Q1476.0 30 1349.5 -41.5Q1223.0 -113 1151.5 -238.5Q1080.0 -364 1080.0 -526Q1080.0 -703 1150.0 -834.0Q1220.0 -965 1343.0 -1037.5Q1466.0 -1110 1626.0 -1110Q1796.0 -1110 1915.0 -1030.0Q2034.0 -950 2091.0 -805.0Q2148.0 -660 2131.0 -464H1373.0Q1386.0 -367 1434.0 -307Q1499.0 -224 1626.0 -224Q1706.0 -224 1763.0 -259.0Q1820.0 -294 1850.0 -360L2122.0 -282Q2061.0 -134 1929.5 -52.0Q1798.0 30 1642.0 30ZM1856.0 -666Q1844.0 -754 1810.0 -802Q1757.0 -874 1638.0 -874Q1499.0 -874 1434.0 -790Q1396.0 -741 1380.0 -666ZM3002.0 0V-510Q3002.0 -547 2998.0 -604.5Q2994.0 -662 2973.0 -720.0Q2952.0 -778 2904.5 -817.0Q2857.0 -856 2770.0 -856Q2735.0 -856 2695.0 -845.0Q2655.0 -834 2620.0 -802.5Q2585.0 -771 2562.5 -710.0Q2540.0 -649 2540.0 -548V0H2264.0V-1080H2506.0V-969Q2543.0 -1011 2593.0 -1043Q2697.0 -1112 2856.0 -1112Q2983.0 -1112 3063.0 -1069.0Q3143.0 -1026 3187.5 -960.0Q3232.0 -894 3251.0 -822.5Q3270.0 -751 3274.0 -692.0Q3278.0 -633 3278.0 -606V0ZM3940.0 510Q3848.0 510 3765.0 480.5Q3682.0 451 3616.5 398.5Q3551.0 346 3510.0 276L3762.0 154Q3788.0 202 3836.5 227.0Q3885.0 252 3942.0 252Q4003.0 252 4057.0 231.5Q4111.0 211 4143.5 170.5Q4176.0 130 4174.0 70V-38Q4069.0 30 3916.0 30Q3767.0 30 3655.0 -45.0Q3543.0 -120 3480.5 -249.0Q3418.0 -378 3418.0 -540Q3418.0 -705 3481.5 -833.5Q3545.0 -962 3660.0 -1036.0Q3775.0 -1110 3930.0 -1110Q4084.0 -1110 4189.0 -1035Q4199.0 -1028 4208.0 -1021V-1080H4446.0V74Q4446.0 114 4442.5 149.5Q4439.0 185 4430.0 220Q4404.0 319 4333.5 383.0Q4263.0 447 4161.0 478.5Q4059.0 510 3940.0 510ZM3960.0 -212Q4051.0 -212 4105.5 -253.0Q4160.0 -294 4184.0 -368.0Q4208.0 -442 4208.0 -540.0Q4208.0 -638 4184.0 -712.0Q4160.0 -786 4107.5 -827.0Q4055.0 -868 3970.0 -868Q3879.0 -868 3820.5 -823.5Q3762.0 -779 3734.0 -704.5Q3706.0 -630 3706.0 -540Q3706.0 -449 3733.0 -374.5Q3760.0 -300 3816.0 -256.0Q3872.0 -212 3960.0 -212ZM5128.0 510Q5036.0 510 4953.0 480.5Q4870.0 451 4804.5 398.5Q4739.0 346 4698.0 276L4950.0 154Q4976.0 202 5024.5 227.0Q5073.0 252 5130.0 252Q5191.0 252 5245.0 231.5Q5299.0 211 5331.5 170.5Q5364.0 130 5362.0 70V-38Q5257.0 30 5104.0 30Q4955.0 30 4843.0 -45.0Q4731.0 -120 4668.5 -249.0Q4606.0 -378 4606.0 -540Q4606.0 -705 4669.5 -833.5Q4733.0 -962 4848.0 -1036.0Q4963.0 -1110 5118.0 -1110Q5272.0 -1110 5377.0 -1035Q5387.0 -1028 5396.0 -1021V-1080H5634.0V74Q5634.0 114 5630.5 149.5Q5627.0 185 5618.0 220Q5592.0 319 5521.5 383.0Q5451.0 447 5349.0 478.5Q5247.0 510 5128.0 510ZM5148.0 -212Q5239.0 -212 5293.5 -253.0Q5348.0 -294 5372.0 -368.0Q5396.0 -442 5396.0 -540.0Q5396.0 -638 5372.0 -712.0Q5348.0 -786 5295.5 -827.0Q5243.0 -868 5158.0 -868Q5067.0 -868 5008.5 -823.5Q4950.0 -779 4922.0 -704.5Q4894.0 -630 4894.0 -540Q4894.0 -449 4921.0 -374.5Q4948.0 -300 5004.0 -256.0Q5060.0 -212 5148.0 -212Z" fill="currentColor"></path><defs><linearGradient id="tg207sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB340"></stop><stop offset="1" stop-color="#FF5A36"></stop></linearGradient><mask id="tg207sm1" maskUnits="userSpaceOnUse" x="5792.0" y="-1103.6" width="1213.6" height="1213.6"><rect x="5792.0" y="-1103.6" width="1213.6" height="1103.6" fill="#fff"></rect></mask></defs><circle cx="6398.8" cy="-496.8" r="604.8" fill="url(#tg207sg1)" mask="url(#tg207sm1)"></circle></svg></span>
+    </div>
+    <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+      <a href="WebToday.dc.html" aria-current="page" style="{{navOn}}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6z"></path><path d="M6 3v18"></path><path d="M10 8h5"></path><path d="M10 12h5"></path></svg>
+        Today
+      </a>
+      <a href="WebHistory.dc.html" style="{{navOff}}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg>
+        History
+      </a>
+      <a href="WebSettings.dc.html" style="{{navOff}}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"></path><path d="M18 7h2"></path><path d="M4 17h4"></path><path d="M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
+        Settings
+      </a>
+    </nav>
+    <div style="flex-grow: 1"></div>
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 0 8px">
+      <div style="display: flex; gap: 8px">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px; color: {{t.green}}"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"></path></svg>
+        <div style="display: flex; flex-direction: column">
+          <span style="font-size: 13px; line-height: 18px; font-weight: 600">End-to-end encrypted</span>
+          <span style="font-size: 12px; line-height: 16px; color: {{t.sec}}">Synced 2 min ago · 2 devices</span>
+        </div>
+      </div>
+      <a href="WebUnlock.dc.html" style="height: 44px; border-radius: 10px; display: flex; align-items: center; gap: 8px; margin: 0 -8px; padding: 0 8px; color: {{t.label}}; font-size: 15px">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+        Lock Tenggo
+      </a>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px">
+    <div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+      <header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700">Today</h1>
+          <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">Tuesday, 1 December</p>
+        </div>
+        <span style="height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 15px; background: {{t.field}}; font-size: 13px; color: {{t.sec}}">
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>
+          4:12 left · {{answered}} of 3 answered
+        </span>
+      </header>
+
+      <sc-if value="{{saved}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; background: {{t.card}}">
+          <span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: {{t.green}}; color: #000000">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          </span>
+          <span style="font-size: 15px; line-height: 20px">Saved at 17:42. Encrypted here and synced to your iPhone.</span>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px">
+        <section aria-label="Today's entry" style="flex: 2 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box; padding: 24px; border-radius: 22px; background: {{t.card}}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <label for="w-did" style="display: flex; align-items: center; gap: 10px; font-size: 17px; line-height: 22px; font-weight: 600">
+              <span style="width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; font-size: 12px">1</span>
+              What I did
+            </label>
+            <textarea id="w-did" rows="4" placeholder="Tasks, meetings, problems solved" value="{{did}}" onChange="{{onDid}}" style="width: 100%; box-sizing: border-box; min-height: 110px; resize: vertical; padding: 12px 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px; line-height: 22px"></textarea>
+          </div>
+
+          <div style="height: 0.5px; background: {{t.sep}}"></div>
+
+          <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+            <legend style="float: left; width: 100%; padding: 0 0 10px; display: flex; align-items: center; gap: 10px; font-size: 17px; line-height: 22px; font-weight: 600">
+              <span style="width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; font-size: 12px">2</span>
+              Software I used
+            </legend>
+            <div style="clear: both; display: flex; flex-wrap: wrap; gap: 8px">
+              <sc-for list="{{software}}" as="c" hint-placeholder-count="9">
+                <button type="button" aria-pressed="{{c.pressed}}" onClick="{{c.toggle}}" style="{{c.style}}">
+                  <sc-if value="{{c.on}}" hint-placeholder-val="{{ false }}">
+                    <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                  </sc-if>
+                  {{c.name}}
+                </button>
+              </sc-for>
+              <a href="WebAddApp.dc.html" style="height: 34px; display: flex; align-items: center; gap: 4px; padding: 0 14px; border-radius: 17px; background: {{t.field}}; color: {{accentText}}; font-size: 15px; font-weight: 500">
+                <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+                Add App
+              </a>
+            </div>
+          </fieldset>
+          <div style="display: flex; flex-direction: column; gap: 6px; margin-top: -12px">
+            <label for="w-sw" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">What for? (optional)</label>
+            <input id="w-sw" type="text" placeholder="e.g. Postman to test the login endpoint" value="{{swNote}}" onChange="{{onSwNote}}" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px">
+          </div>
+
+          <div style="height: 0.5px; background: {{t.sep}}"></div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <label for="w-instr" style="display: flex; align-items: center; gap: 10px; font-size: 17px; line-height: 22px; font-weight: 600">
+              <span style="width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; font-size: 12px">3</span>
+              Instructions I was given
+            </label>
+            <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+              <legend style="float: left; padding: 0; font-size: 13px; line-height: 18px; color: {{t.sec}}">From</legend>
+              <div style="flex: 1 1 320px; max-width: 440px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 17px; background: {{t.field}}">
+                <sc-for list="{{sources}}" as="s" hint-placeholder-count="5">
+                  <button type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="{{s.style}}">{{s.name}}</button>
+                </sc-for>
+              </div>
+            </fieldset>
+            <textarea id="w-instr" rows="3" placeholder="Who asked for what, and by when" value="{{instr}}" onChange="{{onInstr}}" style="width: 100%; box-sizing: border-box; min-height: 92px; resize: vertical; padding: 12px 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px; line-height: 22px"></textarea>
+            <button type="button" style="align-self: flex-start; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: {{accentText}}; font-size: 15px; font-weight: 500">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
+              Add Another Instruction
+            </button>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 4px">
+            <p style="flex: 1 1 260px; margin: 0; display: flex; gap: 6px; font-size: 13px; line-height: 18px; color: {{t.sec}}">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"></path></svg>
+              <span>Encrypted in this browser before it syncs. Keep client data, passwords and source code out of your notes.</span>
+            </p>
+            <button type="button" onClick="{{save}}" style="height: 44px; padding: 0 24px; border: 0; border-radius: 22px; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">{{saveLabel}}</button>
+          </div>
+        </section>
+
+        <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 22px; background: {{t.card}}">
+            <div style="display: flex; align-items: baseline; justify-content: space-between">
+              <h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 600">This Week</h2>
+              <span style="font-size: 13px; color: {{t.sec}}">{{weekLabel}}</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+              <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+                  <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: {{t.sec}}">{{d.dow}}</span>
+                  <span aria-label="{{d.label}}" style="{{d.style}}">{{d.num}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+
+          <section style="display: flex; flex-direction: column; gap: 8px">
+            <h2 style="margin: 0; padding: 0 16px; font-size: 13px; line-height: 18px; font-weight: 400; color: {{t.sec}}">Yesterday</h2>
+            <a href="WebHistory.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 22px; background: {{t.card}}; color: {{t.label}}">
+              <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 15px; line-height: 20px; font-weight: 600">Retrained the scoring baseline, wrote OCR handover notes</span>
+                <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Python, Jupyter, VS Code · 1 instruction</span>
+              </div>
+              <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{t.chev}}"><path d="M9 5l7 7-7 7"></path></svg>
+            </a>
+          </section>
+
+          <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; border-radius: 22px; background: {{t.card}}">
+            <div style="flex-grow: 1; display: flex; flex-direction: column">
+              <span id="w-rem" style="font-size: 15px; line-height: 20px; font-weight: 600">Daily Reminder</span>
+              <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Weekdays at 17:30, on your iPhone</span>
+            </div>
+            <button type="button" role="switch" aria-checked="{{remChecked}}" aria-labelledby="w-rem" onClick="{{toggleRem}}" style="{{switchStyle}}">
+              <span aria-hidden="true" style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 3px 8px rgba(0,0,0,0.25)"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      did: 'Retrained the scoring baseline on the cleaned dataset. Wrote handover notes for the OCR pipeline. Weekly sync with the data team.',
+      swNote: '',
+      instr: 'Freeze the feature list before Thursday’s demo. Send the notebook to the PM by 10:00 tomorrow.',
+      picked: ['Python', 'Jupyter', 'VS Code'],
+      from: 'Lead',
+      saved: false,
+      reminder: true
+    };
+  }
+  renderVals() {
+    const D = (this.props.theme ?? 'dark') !== 'light';
+    const t = D
+      ? { page: '#000000', side: '#1C1C1E', card: '#1C1C1E', field: 'rgba(118,118,128,0.24)', label: '#FFFFFF', sec: 'rgba(235,235,245,0.6)', sep: 'rgba(84,84,88,0.6)', thumb: '#636366', green: '#30D158', hover: 'rgba(255,255,255,0.10)', chev: 'rgba(235,235,245,0.45)', off: 'rgba(120,120,128,0.36)' }
+      : { page: '#F2F2F7', side: '#FFFFFF', card: '#FFFFFF', field: 'rgba(118,118,128,0.12)', label: '#000000', sec: 'rgba(60,60,67,0.75)', sep: 'rgba(60,60,67,0.29)', thumb: '#FFFFFF', green: '#34C759', hover: 'rgba(118,118,128,0.14)', chev: 'rgba(60,60,67,0.5)', off: 'rgba(120,120,128,0.2)' };
+    const accent = this.props.accent ?? (D ? '#FF9230' : '#FF8D28');
+    const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const acc = rgb(accent);
+    const onAccent = ratio(acc, [0, 0, 0]) >= ratio(acc, [255, 255, 255]) ? '#000000' : '#FFFFFF';
+    const ground = D ? [28, 28, 30] : [242, 242, 247];
+    const goal = D ? 255 : 0;
+    let txt = acc.slice();
+    for (let i = 0; i < 24 && ratio(txt, ground) < 4.5; i++) txt = txt.map((c) => Math.round(c + (goal - c) * 0.12));
+    const accentText = 'rgb(' + txt.join(',') + ')';
+
+    const navBase = 'height: 44px; border-radius: 10px; display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 15px; ';
+    const s = this.state;
+
+    const chipBase = 'height: 34px; display: flex; align-items: center; gap: 5px; padding: 0 14px; border: 0; border-radius: 17px; font-size: 15px; font-weight: 500; ';
+    const software = ['VS Code', 'Python', 'Jupyter', 'Postman', 'Excel', 'Teams', 'Jira', 'Ollama', 'Docker'].map((name) => {
+      const on = s.picked.indexOf(name) !== -1;
+      return {
+        name, on,
+        pressed: on ? 'true' : 'false',
+        style: chipBase + (on ? 'background: ' + accent + '; color: ' + onAccent + ';' : 'background: ' + t.field + '; color: ' + t.label + ';'),
+        toggle: () => this.setState({ picked: on ? s.picked.filter((p) => p !== name) : s.picked.concat([name]) })
+      };
+    });
+
+    const segBase = 'height: 30px; border: 0; border-radius: 15px; font-size: 13px; font-weight: 600; color: ' + t.label + '; ';
+    const sources = ['Lead', 'PM', 'Client', 'Senior', 'Me'].map((name) => {
+      const on = s.from === name;
+      return {
+        name,
+        pressed: on ? 'true' : 'false',
+        style: segBase + (on ? 'background: ' + t.thumb + '; box-shadow: 0 3px 8px rgba(0,0,0,0.15);' : 'background: transparent;'),
+        pick: () => this.setState({ from: name })
+      };
+    });
+
+    const dayBase = 'width: 34px; height: 34px; border-radius: 17px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: 15px; ';
+    const looks = {
+      logged: dayBase + 'background: ' + accent + '; color: ' + onAccent + '; font-weight: 600;',
+      today: dayBase + 'border: 2px solid ' + accentText + '; color: ' + accentText + '; font-weight: 600;',
+      future: dayBase + 'color: ' + t.label + ';',
+      weekend: dayBase + 'color: ' + t.sec + ';'
+    };
+    const days = [
+      { dow: 'M', num: '30', kind: 'logged', label: 'Monday 30 November, logged' },
+      { dow: 'T', num: '1', kind: s.saved ? 'logged' : 'today', label: s.saved ? 'Tuesday 1 December, today, logged' : 'Tuesday 1 December, today, not logged yet' },
+      { dow: 'W', num: '2', kind: 'future', label: 'Wednesday 2 December' },
+      { dow: 'T', num: '3', kind: 'future', label: 'Thursday 3 December' },
+      { dow: 'F', num: '4', kind: 'future', label: 'Friday 4 December' },
+      { dow: 'S', num: '5', kind: 'weekend', label: 'Saturday 5 December' },
+      { dow: 'S', num: '6', kind: 'weekend', label: 'Sunday 6 December' }
+    ];
+
+    const answered = (s.did.trim() ? 1 : 0) + ((s.picked.length || s.swNote.trim()) ? 1 : 0) + (s.instr.trim() ? 1 : 0);
+    const on = s.reminder;
+    return {
+      t, accent, onAccent, accentText,
+      navOn: navBase + 'background: ' + t.hover + '; color: ' + accentText + '; font-weight: 600;',
+      navOff: navBase + 'color: ' + t.label + ';',
+      did: s.did, swNote: s.swNote, instr: s.instr,
+      software, sources, answered,
+      saved: s.saved,
+      saveLabel: s.saved ? 'Update Entry' : 'Save Entry',
+      save: () => this.setState({ saved: true }),
+      week: days.map((d) => ({ ...d, style: looks[d.kind] })),
+      weekLabel: (s.saved ? 2 : 1) + ' of 5 workdays',
+      remChecked: on ? 'true' : 'false',
+      toggleRem: () => this.setState({ reminder: !on }),
+      switchStyle: 'flex-shrink: 0; width: 51px; height: 31px; padding: 2px; border: 0; border-radius: 16px; display: flex; align-items: center; box-sizing: border-box; justify-content: ' + (on ? 'flex-end' : 'flex-start') + '; background: ' + (on ? t.green : t.off) + ';',
+      onDid: (e) => this.setState({ did: e.target.value }),
+      onSwNote: (e) => this.setState({ swNote: e.target.value }),
+      onInstr: (e) => this.setState({ instr: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

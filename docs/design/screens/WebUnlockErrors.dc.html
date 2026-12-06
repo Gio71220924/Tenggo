@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo web, unlock errors</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button,input{font:inherit}
+button{cursor:pointer}
+input::placeholder{color:currentColor;opacity:0.6}
+input:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 48px 20px; background: {{t.page}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+  <main style="width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <div style="width: 72px; height: 72px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: {{t.card}}; border: 0.5px solid {{t.sep}}; color: {{t.label}}">
+        <svg aria-hidden="true" width="49" height="49" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none"><line x1="27" y1="26" x2="69" y2="26" stroke-width="12"></line><line x1="48" y1="26" x2="48" y2="73" stroke-width="14"></line></g><defs><linearGradient id="tg218sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB340"></stop><stop offset="1" stop-color="#FF5A36"></stop></linearGradient><mask id="tg218sm1" maskUnits="userSpaceOnUse" x="59.0" y="56.0" width="28.0" height="28.0"><rect x="59.0" y="56.0" width="28.0" height="24.0" fill="#fff"></rect><rect x="60.0" y="71.2" width="26.0" height="1.5" fill="#000"></rect><rect x="60.0" y="75.6" width="26.0" height="2.4" fill="#000"></rect></mask></defs><circle cx="73.0" cy="70.0" r="12.0" fill="url(#tg218sg1)" mask="url(#tg218sm1)"></circle></svg>
+      </div>
+      <h1 style="margin: 12px 0 0; display: flex; justify-content: center"><svg role="img" aria-label="Tenggo" width="134" height="40" viewBox="-40 -1600 7084 2120" style="display: block"><path d="M474 0V-1186H20V-1440H1200V-1186H746V0ZM1642.0 30Q1476.0 30 1349.5 -41.5Q1223.0 -113 1151.5 -238.5Q1080.0 -364 1080.0 -526Q1080.0 -703 1150.0 -834.0Q1220.0 -965 1343.0 -1037.5Q1466.0 -1110 1626.0 -1110Q1796.0 -1110 1915.0 -1030.0Q2034.0 -950 2091.0 -805.0Q2148.0 -660 2131.0 -464H1373.0Q1386.0 -367 1434.0 -307Q1499.0 -224 1626.0 -224Q1706.0 -224 1763.0 -259.0Q1820.0 -294 1850.0 -360L2122.0 -282Q2061.0 -134 1929.5 -52.0Q1798.0 30 1642.0 30ZM1856.0 -666Q1844.0 -754 1810.0 -802Q1757.0 -874 1638.0 -874Q1499.0 -874 1434.0 -790Q1396.0 -741 1380.0 -666ZM3002.0 0V-510Q3002.0 -547 2998.0 -604.5Q2994.0 -662 2973.0 -720.0Q2952.0 -778 2904.5 -817.0Q2857.0 -856 2770.0 -856Q2735.0 -856 2695.0 -845.0Q2655.0 -834 2620.0 -802.5Q2585.0 -771 2562.5 -710.0Q2540.0 -649 2540.0 -548V0H2264.0V-1080H2506.0V-969Q2543.0 -1011 2593.0 -1043Q2697.0 -1112 2856.0 -1112Q2983.0 -1112 3063.0 -1069.0Q3143.0 -1026 3187.5 -960.0Q3232.0 -894 3251.0 -822.5Q3270.0 -751 3274.0 -692.0Q3278.0 -633 3278.0 -606V0ZM3940.0 510Q3848.0 510 3765.0 480.5Q3682.0 451 3616.5 398.5Q3551.0 346 3510.0 276L3762.0 154Q3788.0 202 3836.5 227.0Q3885.0 252 3942.0 252Q4003.0 252 4057.0 231.5Q4111.0 211 4143.5 170.5Q4176.0 130 4174.0 70V-38Q4069.0 30 3916.0 30Q3767.0 30 3655.0 -45.0Q3543.0 -120 3480.5 -249.0Q3418.0 -378 3418.0 -540Q3418.0 -705 3481.5 -833.5Q3545.0 -962 3660.0 -1036.0Q3775.0 -1110 3930.0 -1110Q4084.0 -1110 4189.0 -1035Q4199.0 -1028 4208.0 -1021V-1080H4446.0V74Q4446.0 114 4442.5 149.5Q4439.0 185 4430.0 220Q4404.0 319 4333.5 383.0Q4263.0 447 4161.0 478.5Q4059.0 510 3940.0 510ZM3960.0 -212Q4051.0 -212 4105.5 -253.0Q4160.0 -294 4184.0 -368.0Q4208.0 -442 4208.0 -540.0Q4208.0 -638 4184.0 -712.0Q4160.0 -786 4107.5 -827.0Q4055.0 -868 3970.0 -868Q3879.0 -868 3820.5 -823.5Q3762.0 -779 3734.0 -704.5Q3706.0 -630 3706.0 -540Q3706.0 -449 3733.0 -374.5Q3760.0 -300 3816.0 -256.0Q3872.0 -212 3960.0 -212ZM5128.0 510Q5036.0 510 4953.0 480.5Q4870.0 451 4804.5 398.5Q4739.0 346 4698.0 276L4950.0 154Q4976.0 202 5024.5 227.0Q5073.0 252 5130.0 252Q5191.0 252 5245.0 231.5Q5299.0 211 5331.5 170.5Q5364.0 130 5362.0 70V-38Q5257.0 30 5104.0 30Q4955.0 30 4843.0 -45.0Q4731.0 -120 4668.5 -249.0Q4606.0 -378 4606.0 -540Q4606.0 -705 4669.5 -833.5Q4733.0 -962 4848.0 -1036.0Q4963.0 -1110 5118.0 -1110Q5272.0 -1110 5377.0 -1035Q5387.0 -1028 5396.0 -1021V-1080H5634.0V74Q5634.0 114 5630.5 149.5Q5627.0 185 5618.0 220Q5592.0 319 5521.5 383.0Q5451.0 447 5349.0 478.5Q5247.0 510 5128.0 510ZM5148.0 -212Q5239.0 -212 5293.5 -253.0Q5348.0 -294 5372.0 -368.0Q5396.0 -442 5396.0 -540.0Q5396.0 -638 5372.0 -712.0Q5348.0 -786 5295.5 -827.0Q5243.0 -868 5158.0 -868Q5067.0 -868 5008.5 -823.5Q4950.0 -779 4922.0 -704.5Q4894.0 -630 4894.0 -540Q4894.0 -449 4921.0 -374.5Q4948.0 -300 5004.0 -256.0Q5060.0 -212 5148.0 -212Z" fill="currentColor"></path><defs><linearGradient id="tg221sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB340"></stop><stop offset="1" stop-color="#FF5A36"></stop></linearGradient><mask id="tg221sm1" maskUnits="userSpaceOnUse" x="5792.0" y="-1103.6" width="1213.6" height="1213.6"><rect x="5792.0" y="-1103.6" width="1213.6" height="1103.6" fill="#fff"></rect><rect x="5793.0" y="-352.5" width="1211.6" height="154.2" fill="#000"></rect></mask></defs><circle cx="6398.8" cy="-496.8" r="604.8" fill="url(#tg221sg1)" mask="url(#tg221sm1)"></circle></svg></h1>
+      <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">Unlock your private work diary</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 22px; background: {{t.card}}">
+      <sc-if value="{{knownAccount}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; gap: 10px; margin: -4px 0 2px">
+          <span aria-hidden="true" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{accentText}}; font-size: 15px; font-weight: 700">G</span>
+          <span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+            <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Signed in as</span>
+            <span style="font-size: 15px; line-height: 20px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">gio@example.com</span>
+          </span>
+          <button type="button" onClick="{{switchAccount}}" style="height: 44px; padding: 0 4px; border: 0; background: transparent; color: {{accentText}}; font-size: 15px; font-weight: 600">Switch</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{passkeyFailed}}" hint-placeholder-val="{{ false }}">
+        <p role="alert" style="margin: 0; display: flex; gap: 8px; padding: 12px 14px; border-radius: 14px; background: {{t.field}}; font-size: 15px; line-height: 20px">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px; color: {{t.red}}"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 8v4.5"></path><path d="M12 15.7v.3"></path></svg>
+          The passkey didn't work or was cancelled. Try again, or use your passphrase.
+        </p>
+      </sc-if>
+      <sc-if value="{{passkeyOk}}" hint-placeholder-val="{{ true }}">
+      <a href="{{unlockHref}}" style="height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2L20 3"></path><path d="M16 7l3 3"></path><path d="M18 5l2 2"></path></svg>
+        Unlock with Passkey
+      </a>
+      <div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: {{t.sec}}">
+        <span style="flex-grow: 1; height: 0.5px; background: {{t.sep}}"></span>
+        or
+        <span style="flex-grow: 1; height: 0.5px; background: {{t.sep}}"></span>
+      </div>
+      </sc-if>
+      <sc-if value="{{passkeyUnsupported}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; display: flex; gap: 8px; padding: 12px 14px; border-radius: 14px; background: {{t.field}}; font-size: 15px; line-height: 20px">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px; color: {{accentText}}"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 7.7v.3"></path></svg>
+          This browser can't unlock encrypted entries with a passkey. Use your passphrase here.
+        </p>
+      </sc-if>
+      <sc-if value="{{askEmail}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="email" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Email</label>
+          <input id="email" type="email" autocomplete="username" placeholder="you@example.com" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px">
+        </div>
+      </sc-if>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="pass" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Passphrase</label>
+        <input id="pass" type="password" autocomplete="current-password" placeholder="Your passphrase" disabled="{{locked}}" aria-describedby="pass-msg" style="{{passStyle}}">
+        <sc-if value="{{wrong}}" hint-placeholder-val="{{ false }}">
+          <p id="pass-msg" role="alert" style="margin: 0; font-size: 13px; line-height: 18px; color: {{t.red}}">{{wrongText}}</p>
+        </sc-if>
+        <sc-if value="{{locked}}" hint-placeholder-val="{{ false }}">
+          <p id="pass-msg" role="alert" style="margin: 0; font-size: 13px; line-height: 18px; color: {{t.red}}">Too many tries. You can try again in 0:58.</p>
+        </sc-if>
+      </div>
+      <sc-if value="{{notLocked}}" hint-placeholder-val="{{ true }}">
+        <a href="{{unlockHref}}" style="height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{accentText}}; font-size: 17px; font-weight: 600">Unlock</a>
+      </sc-if>
+      <sc-if value="{{locked}}" hint-placeholder-val="{{ false }}">
+        <button type="button" disabled="{{ true }}" style="height: 44px; border: 0; border-radius: 22px; background: {{t.field}}; color: {{accentText}}; font-size: 17px; font-weight: 600; opacity: 0.45">Unlock</button>
+      </sc-if>
+    </div>
+
+    <ul style="list-style: none; margin: 0; padding: 0; border-radius: 22px; background: {{t.card}}; overflow: hidden">
+      <li style="display: flex; gap: 12px; padding: 14px 16px">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{accentText}}"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">End-to-end encrypted</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Entries are decrypted only in this browser. The server stores ciphertext it can't read.</span>
+        </div>
+      </li>
+      <li style="display: flex; gap: 12px; padding: 14px 16px; border-top: 0.5px solid {{t.sep}}">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{accentText}}"><path d="M12 3.5L22 20H2z"></path><path d="M12 10v4.5"></path><path d="M12 17.2v.3"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Use a personal computer</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Work laptops are often monitored by IT. Don't unlock Tenggo there.</span>
+        </div>
+      </li>
+      <li style="display: flex; gap: 12px; padding: 14px 16px; border-top: 0.5px solid {{t.sep}}">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{accentText}}"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Locks after 5 minutes idle</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Closing the tab locks it too.</span>
+        </div>
+      </li>
+    </ul>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 13px; line-height: 18px; color: {{t.sec}}">
+      <p style="margin: 0">Forgot your passphrase? <a href="WebRecovery.dc.html" style="color: {{accentText}}; font-weight: 600">Use your recovery key</a></p>
+      <p style="margin: 0">New to Tenggo? <a href="WebSetup.dc.html" style="color: {{accentText}}; font-weight: 600">Set it up</a></p>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"newBrowser":{"editor":"boolean","default":false},"error":{"editor":"enum","options":["none","wrong passphrase","too many tries","passkey failed","passkey unsupported"],"default":"wrong passphrase"},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { switching: false };
+  }
+  renderVals() {
+    const D = (this.props.theme ?? 'dark') !== 'light';
+    const t = D
+      ? { page: '#000000', card: '#1C1C1E', field: 'rgba(118,118,128,0.24)', label: '#FFFFFF', sec: 'rgba(235,235,245,0.6)', sep: 'rgba(84,84,88,0.6)', red: '#FF6961' }
+      : { page: '#F2F2F7', card: '#FFFFFF', field: 'rgba(118,118,128,0.12)', label: '#000000', sec: 'rgba(60,60,67,0.75)', sep: 'rgba(60,60,67,0.29)', red: '#D70015' };
+    const accent = this.props.accent ?? (D ? '#FF9230' : '#FF8D28');
+    const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const acc = rgb(accent);
+    const onAccent = ratio(acc, [0, 0, 0]) >= ratio(acc, [255, 255, 255]) ? '#000000' : '#FFFFFF';
+    const ground = D ? [28, 28, 30] : [242, 242, 247];
+    const goal = D ? 255 : 0;
+    let txt = acc.slice();
+    for (let i = 0; i < 24 && ratio(txt, ground) < 4.5; i++) txt = txt.map((c) => Math.round(c + (goal - c) * 0.12));
+    const err = this.props.error ?? 'none';
+    return { t, accent, onAccent, accentText: 'rgb(' + txt.join(',') + ')', unlockHref: this.props.newBrowser ? 'WebApprove.dc.html' : 'WebToday.dc.html',
+      askEmail: !!this.props.newBrowser || this.state.switching,
+      knownAccount: !this.props.newBrowser && !this.state.switching,
+      switchAccount: () => this.setState({ switching: true }),
+      wrongText: (this.props.newBrowser || this.state.switching) ? "That email and passphrase don't match. 2 more tries before a 1-minute wait." : "That passphrase doesn't match. 2 more tries before a 1-minute wait.",
+      wrong: err === 'wrong passphrase', locked: err === 'too many tries', notLocked: err !== 'too many tries',
+      passkeyFailed: err === 'passkey failed', passkeyUnsupported: err === 'passkey unsupported', passkeyOk: err !== 'passkey unsupported',
+      passStyle: 'height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: ' + t.field + '; color: ' + t.label + '; font-size: 17px;' + (err === 'wrong passphrase' || err === 'too many tries' ? ' box-shadow: inset 0 0 0 1.5px ' + t.red + ';' : '') + (err === 'too many tries' ? ' opacity: 0.5;' : '') };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo, add software</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000000;overflow:hidden;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+a{color:#FFFFFF;text-decoration:none}a:hover{color:#FFFFFF}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+input::placeholder{color:currentColor;opacity:0.6}
+input:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #000000; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif; color: #FFFFFF">
+  <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; padding: 98px 16px 0">
+    <div style="padding: 0 4px; font-size: 34px; line-height: 41px; font-weight: 700">New Entry</div>
+    <div style="height: 130px; border-radius: 22px; background: #1C1C1E"></div>
+    <div style="height: 160px; border-radius: 22px; background: #1C1C1E"></div>
+    <div style="height: 140px; border-radius: 22px; background: #1C1C1E"></div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.42)"></div>
+  <section role="dialog" aria-modal="true" aria-labelledby="aa-title" style="position: absolute; left: 0; right: 0; bottom: 0; top: 56px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; padding: 8px 16px 24px; border-radius: 38px 38px 0 0; background: #2C2C2E; box-shadow: 0 -8px 32px rgba(0,0,0,0.6)">
+    <span aria-hidden="true" style="align-self: center; width: 36px; height: 5px; border-radius: 3px; background: rgba(235,235,245,0.3)"></span>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+      <a href="NewEntry.dc.html" style="height: 44px; padding: 0 14px; border-radius: 22px; display: flex; align-items: center; background: rgba(118,118,128,0.24); font-size: 17px">Cancel</a>
+      <h1 id="aa-title" style="margin: 0; font-size: 17px; font-weight: 600">Software</h1>
+      <a href="NewEntry.dc.html" style="height: 44px; padding: 0 16px; border-radius: 22px; display: flex; align-items: center; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">Done</a>
+    </div>
+    <div style="height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 12px; background: rgba(118,118,128,0.24)">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(235,235,245,0.6)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4-4"></path></svg>
+      <label for="aa-q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Search or add software</label>
+      <input id="aa-q" type="search" maxlength="30" placeholder="Search or type a new name" value="{{query}}" onChange="{{onQuery}}" style="flex-grow: 1; min-width: 0; height: 34px; border: 0; background: transparent; color: #FFFFFF; font-size: 17px">
+      <sc-if value="{{showCount}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: rgba(235,235,245,0.6)">{{count}}</span></sc-if>
+    </div>
+
+    <sc-if value="{{canAdd}}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{add}}" style="min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 0; border-radius: 22px; background: #1C1C1E; color: {{accent}}; font-size: 17px; text-align: left">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
+        <span style="flex-grow: 1">Add "{{trimmed}}"</span>
+      </button>
+    </sc-if>
+    <sc-if value="{{duplicate}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: -6px 0 0; padding: 0 16px; font-size: 13px; line-height: 18px; color: rgba(235,235,245,0.6)">Already in your list as {{dupName}}.</p>
+    </sc-if>
+
+    <section style="min-height: 0; display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; padding: 0 16px; font-size: 13px; line-height: 18px; font-weight: 400; color: rgba(235,235,245,0.6)">{{listTitle}}</h2>
+      <ul style="list-style: none; margin: 0; padding: 0; border-radius: 22px; background: #1C1C1E; overflow: hidden">
+        <sc-for list="{{apps}}" as="a" hint-placeholder-count="6">
+          <li>
+            <button type="button" aria-pressed="{{a.pressed}}" onClick="{{a.toggle}}" style="{{a.style}}">
+              <span style="flex-grow: 1">{{a.name}}</span>
+              <sc-if value="{{a.custom}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: rgba(235,235,245,0.6)">Added by you</span></sc-if>
+              <sc-if value="{{a.on}}" hint-placeholder-val="{{ false }}"><span style="display: flex; color: {{accent}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
+            </button>
+          </li>
+        </sc-for>
+      </ul>
+      <sc-if value="{{noMatch}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; padding: 4px 16px; font-size: 15px; line-height: 20px; color: rgba(235,235,245,0.6)">Nothing in your list matches.</p>
+      </sc-if>
+      <p style="margin: 0; padding: 0 16px; font-size: 13px; line-height: 18px; color: rgba(235,235,245,0.6)">Checked apps are added to today's entry. Swipe left on an app to remove it from your list. Past entries keep it.</p>
+    </section>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"preview":{"editor":"enum","options":["list","new name","already added"],"default":"list"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { query: null, list: ['VS Code', 'Python', 'Jupyter', 'Postman', 'Excel', 'Teams', 'Jira', 'Ollama', 'Docker'], custom: [], picked: ['Python', 'Jupyter', 'VS Code'] };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#FF9230';
+    const n = parseInt(accent.replace('#', ''), 16);
+    const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    const onAccent = (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? '#000000' : '#FFFFFF';
+    const s = this.state || {};
+    const extra = (() => {
+      const presets = { 'list': '', 'new name': 'Figma', 'already added': 'vs code' };
+      const query = s.query ?? (presets[this.props.preview ?? 'list'] || '');
+      const trimmed = query.trim().replace(/\s+/g, ' ');
+      const q = trimmed.toLowerCase();
+      const all = s.list.concat(s.custom);
+      const exact = all.filter((x) => x.toLowerCase() === q)[0];
+      const shown = q ? all.filter((x) => x.toLowerCase().indexOf(q) !== -1) : all;
+      const rowBase = 'width: calc(100% - 16px); margin-left: 16px; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 0; border: 0; background: transparent; color: #FFFFFF; font-size: 17px; text-align: left;';
+      const apps = shown.map((name, i) => {
+        const on = s.picked.indexOf(name) !== -1;
+        return { name, on, custom: s.custom.indexOf(name) !== -1, pressed: on ? 'true' : 'false',
+          style: rowBase + (i ? ' border-top: 0.5px solid rgba(84,84,88,0.6);' : ''),
+          toggle: () => this.setState({ picked: on ? s.picked.filter((p) => p !== name) : s.picked.concat([name]) }) };
+      });
+      return {
+        query, trimmed,
+        onQuery: (e) => this.setState({ query: e.target.value }),
+        canAdd: !!q && !exact, duplicate: !!q && !!exact, dupName: exact || '',
+        add: () => this.setState({ custom: s.custom.concat([trimmed]), picked: s.picked.concat([trimmed]), query: '' }),
+        apps, noMatch: !!q && shown.length === 0,
+        listTitle: q ? 'Matches' : 'Your List',
+        showCount: query.length >= 20, count: query.length + '/30'
+      };
+    })();
+    return Object.assign({ accent, onAccent }, extra);
+  }
+}
+</script>
+</body>
+</html>

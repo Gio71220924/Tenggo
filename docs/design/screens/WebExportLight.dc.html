@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo web, export entries (light)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+input::placeholder{color:currentColor;opacity:0.6}
+input:focus,select:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 48px 20px; background: {{t.page}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+  <main style="width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 24px">
+    <a href="WebSettingsLight.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 4px; color: {{accentText}}; font-size: 15px; font-weight: 600">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+      Settings
+    </a>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; margin-top: -12px">
+      <div style="width: 72px; height: 72px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: {{t.card}}; border: 0.5px solid {{t.sep}}; color: {{accentText}}">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"></path><path d="M7.5 10.5L12 15l4.5-4.5"></path><path d="M5 19.5h14"></path></svg>
+      </div>
+      <h1 style="margin: 10px 0 0; font-size: 28px; line-height: 34px; font-weight: 700">Export entries</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">Download a copy of your diary to keep or move elsewhere.</p>
+    </div>
+    <section style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 22px; background: {{t.card}}">
+      <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+        <legend style="padding: 0 0 8px; font-size: 13px; line-height: 18px; color: {{t.sec}}">Format</legend>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 17px; background: {{t.field}}">
+          <sc-for list="{{formats}}" as="f" hint-placeholder-count="2">
+            <button type="button" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="{{f.style}}">{{f.name}}</button>
+          </sc-for>
+        </div>
+        <p style="margin: 0; font-size: 13px; line-height: 18px; color: {{t.sec}}">{{formatNote}}</p>
+      </fieldset>
+      <span style="height: 0.5px; background: {{t.sep}}"></span>
+      <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <legend style="padding: 0 0 8px; font-size: 13px; line-height: 18px; color: {{t.sec}}">Entries</legend>
+        <sc-for list="{{ranges}}" as="r" hint-placeholder-count="3">
+          <label style="min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: 17px; cursor: pointer">
+            <input type="radio" name="ex-range" checked="{{r.on}}" onChange="{{r.pick}}" style="width: 20px; height: 20px; margin: 0; accent-color: {{accent}}">
+            {{r.name}}
+          </label>
+        </sc-for>
+        <sc-if value="{{custom}}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 6px">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="ex-from" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">From</label>
+        <input id="ex-from" type="date" autocomplete="off" placeholder="" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="ex-to" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">To</label>
+        <input id="ex-to" type="date" autocomplete="off" placeholder="" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px">
+            </div>
+          </div>
+        </sc-if>
+      </fieldset>
+      <button type="button" style="margin-top: 4px; height: 48px; border: 0; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">{{exportLabel}}</button>
+    </section>
+    <ul style="list-style: none; margin: 0; padding: 0; border-radius: 22px; background: {{t.card}}; overflow: hidden">
+      <li style="display: flex; gap: 12px; padding: 14px 16px;">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{accentText}}"><path d="M12 3.5L22 20H2z"></path><path d="M12 10v4.5"></path><path d="M12 17.2v.3"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Exports are readable files</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">They aren’t encrypted. Save them to a personal drive, not a work laptop, work email or shared folder.</span>
+        </div>
+      </li>
+    </ul>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { format: 'PDF', range: 'All entries' };
+  }
+  renderVals() {
+    const D = (this.props.theme ?? 'light') !== 'light';
+    const t = D
+      ? { page: '#000000', side: '#1C1C1E', card: '#1C1C1E', field: 'rgba(118,118,128,0.24)', label: '#FFFFFF', sec: 'rgba(235,235,245,0.6)', sep: 'rgba(84,84,88,0.6)', red: '#FF6961', green: '#30D158', badgeGreen: '#30D158', thumb: '#636366', hover: 'rgba(255,255,255,0.10)' }
+      : { page: '#F2F2F7', side: '#FFFFFF', card: '#FFFFFF', field: 'rgba(118,118,128,0.12)', label: '#000000', sec: 'rgba(60,60,67,0.75)', sep: 'rgba(60,60,67,0.29)', red: '#D70015', green: '#248A3D', badgeGreen: '#34C759', thumb: '#FFFFFF', hover: 'rgba(118,118,128,0.14)' };
+    const accent = this.props.accent ?? (D ? '#FF9230' : '#FF8D28');
+    const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const acc = rgb(accent);
+    const onAccent = ratio(acc, [0, 0, 0]) >= ratio(acc, [255, 255, 255]) ? '#000000' : '#FFFFFF';
+    const ground = D ? [28, 28, 30] : [242, 242, 247];
+    const goal = D ? 255 : 0;
+    let txt = acc.slice();
+    for (let i = 0; i < 24 && ratio(txt, ground) < 4.5; i++) txt = txt.map((c) => Math.round(c + (goal - c) * 0.12));
+    const accentText = 'rgb(' + txt.join(',') + ')';
+    const s = this.state || {};
+    const extra = (() => {
+const segBase = 'height: 30px; border: 0; border-radius: 15px; font-size: 13px; font-weight: 600; color: ' + t.label + '; ';
+      const formats = ['PDF', 'JSON'].map((name) => {
+        const on = s.format === name;
+        return { name, pressed: on ? 'true' : 'false', pick: () => this.setState({ format: name }),
+          style: segBase + (on ? 'background: ' + t.thumb + '; box-shadow: 0 3px 8px rgba(0,0,0,0.15);' : 'background: transparent;') };
+      });
+      const ranges = ['All entries', 'This month', 'Custom range'].map((name) => ({ name, on: s.range === name, pick: () => this.setState({ range: name }) }));
+      return {
+        formats, ranges, custom: s.range === 'Custom range',
+        formatNote: s.format === 'PDF' ? 'Easy to read and print. One page per day.' : 'Every field, for backups or moving to another app.',
+        exportLabel: 'Export ' + s.format
+      };
+    })();
+    return Object.assign({ t, accent, onAccent, accentText }, extra);
+  }
+}
+</script>
+</body>
+</html>

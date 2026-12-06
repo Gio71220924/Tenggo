@@ -1,0 +1,288 @@
+// Every rule here is pinned by docs/crypto/crypto-spec.md (v1). Section numbers match it.
+import { base64UrlNoPad, concatBytes, utf8 } from './bytes';
+import type { KeyPair, Sodium } from './sodium';
+
+const KEY_BYTES = 32;
+const NONCE_BYTES = 24;
+const TAG_BYTES = 16;
+
+export class DecryptionError extends Error {
+  constructor() {
+    super('Decryption failed');
+    this.name = 'DecryptionError';
+  }
+}
+
+function aeadEncrypt(s: Sodium, key: Uint8Array, nonce: Uint8Array, aad: string, plaintext: Uint8Array): Uint8Array {
+  return s.crypto_aead_xchacha20poly1305_ietf_encrypt(plaintext, utf8(aad), null, nonce, key);
+}
+
+function aeadDecrypt(s: Sodium, key: Uint8Array, nonce: Uint8Array, aad: string, ciphertext: Uint8Array): Uint8Array {
+  try {
+    return s.crypto_aead_xchacha20poly1305_ietf_decrypt(null, ciphertext, utf8(aad), nonce, key);
+  } catch {
+    throw new DecryptionError();
+  }
+}
+
+/** Stored wraps are nonce + ciphertext. */
+const wrapWithNonce = (s: Sodium, key: Uint8Array, nonce: Uint8Array, aad: string, plaintext: Uint8Array) =>
+  concatBytes(nonce, aeadEncrypt(s, key, nonce, aad, plaintext));
+
+function unwrap(s: Sodium, key: Uint8Array, wrapped: Uint8Array, aad: string): Uint8Array {
+  if (wrapped.length < NONCE_BYTES + TAG_BYTES) throw new DecryptionError();
+  return aeadDecrypt(s, key, wrapped.subarray(0, NONCE_BYTES), aad, wrapped.subarray(NONCE_BYTES));
+}
+
+// 1. Passphrase to keys
+
+export interface KdfParams {
+  opslimit: number;
+  memlimit: number;
+}
+
+export const DEFAULT_KDF_PARAMS: KdfParams = { opslimit: 3, memlimit: 64 * 1024 * 1024 };
+
+/** Argon2id13 over the UTF-8 bytes of the NFC-normalized passphrase, so every keyboard gives the same key. */
+export function deriveMaster(s: Sodium, passphrase: string, salt: Uint8Array, params: KdfParams = DEFAULT_KDF_PARAMS) {
+  const bytes = utf8(passphrase.normalize('NFC'));
+  return s.crypto_pwhash(KEY_BYTES, bytes, salt, params.opslimit, params.memlimit, s.crypto_pwhash_ALG_ARGON2ID13);
+}
+
+/** `kek` never leaves the device; `authKey` is sent at login. */
+export const splitMaster = (s: Sodium, master: Uint8Array) => ({
+  kek: s.crypto_kdf_derive_from_key(KEY_BYTES, 1, 'tenggoPW', master),
+  authKey: s.crypto_kdf_derive_from_key(KEY_BYTES, 2, 'tenggoPW', master),
+});
+
+export const derivePassphraseKeys = (s: Sodium, passphrase: string, salt: Uint8Array, params?: KdfParams) =>
+  splitMaster(s, deriveMaster(s, passphrase, salt, params));
+
+/** SHA-256 of an auth key: what the server stores for `authKey` and the recovery auth key. */
+export const authHash = (s: Sodium, authKey: Uint8Array) => s.crypto_hash_sha256(authKey);
+
+/** Server check, in constant time. */
+export const verifyAuthHash = (s: Sodium, authKey: Uint8Array, storedHash: Uint8Array) =>
+  storedHash.length === KEY_BYTES && s.memcmp(authHash(s, authKey), storedHash);
+
+// 2. Items
+
+export type ItemKind = 'entry' | 'app_list' | 'day_off';
+
+export interface ItemMeta {
+  id: string;
+  kind: ItemKind;
+  vkVersion: number;
+  schema: number;
+}
+
+export const itemAad = (m: ItemMeta) => `tenggo/item/v1|${m.id}|${m.kind}|${m.vkVersion}|${m.schema}`;
+
+export const generateVaultKey = (s: Sodium) => s.randombytes_buf(KEY_BYTES);
+
+/** Fixed nonce for the test vectors only. App code calls `encryptItem`, which draws a fresh nonce. */
+export const encryptItemWithNonce = (s: Sodium, vaultKey: Uint8Array, meta: ItemMeta, plaintext: string, nonce: Uint8Array) =>
+  aeadEncrypt(s, vaultKey, nonce, itemAad(meta), utf8(plaintext));
+
+export function encryptItem(s: Sodium, vaultKey: Uint8Array, meta: ItemMeta, plaintext: string) {
+  const nonce = s.randombytes_buf(NONCE_BYTES);
+  return { nonce, ciphertext: encryptItemWithNonce(s, vaultKey, meta, plaintext, nonce) };
+}
+
+/** Throws `DecryptionError` on any tampering. Callers skip the item; they never show it as empty. */
+export function decryptItem(s: Sodium, vaultKey: Uint8Array, meta: ItemMeta, nonce: Uint8Array, ciphertext: Uint8Array) {
+  const plain = aeadDecrypt(s, vaultKey, nonce, itemAad(meta), ciphertext);
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(plain);
+  } catch {
+    throw new DecryptionError();
+  }
+}
+
+// 3. Recovery key
+
+const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const RECOVERY_BYTES = 15;
+const RECOVERY_CHARS = 24;
+
+export class InvalidRecoveryKeyError extends Error {
+  constructor() {
+    super('Invalid recovery key');
+    this.name = 'InvalidRecoveryKeyError';
+  }
+}
+
+export const generateRecoveryKey = (s: Sodium) => s.randombytes_buf(RECOVERY_BYTES);
+
+/** 15 bytes to 24 Crockford base32 characters, big-endian bit order. */
+export function recoveryKeyText(bytes: Uint8Array): string {
+  if (bytes.length !== RECOVERY_BYTES) throw new RangeError('A recovery key is 15 bytes');
+  let out = '';
+  let bits = 0;
+  let value = 0;
+  for (const x of bytes) {
+    value = ((value << 8) | x) & 0xffff;
+    bits += 8;
+    while (bits >= 5) {
+      out += CROCKFORD.charAt((value >>> (bits - 5)) & 31);
+      bits -= 5;
+    }
+  }
+  return out; // 120 bits divide evenly into 24 characters
+}
+
+/** `7A8NR1ZE...` to `7A8N-R1ZE-...`: 6 groups of 4. */
+export const formatRecoveryKey = (text: string) =>
+  Array.from({ length: Math.ceil(text.length / 4) }, (_, i) => text.slice(i * 4, i * 4 + 4)).join('-');
+
+/** Uppercase, drop spaces and dashes, map O to 0 and I, L to 1, decode. Anything but 24 valid characters is rejected. */
+export function parseRecoveryKey(input: string): Uint8Array {
+  const text = input.toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  if (text.length !== RECOVERY_CHARS) throw new InvalidRecoveryKeyError();
+  const out = new Uint8Array(RECOVERY_BYTES);
+  let bits = 0;
+  let value = 0;
+  let n = 0;
+  for (const ch of text) {
+    const digit = CROCKFORD.indexOf(ch);
+    if (digit < 0) throw new InvalidRecoveryKeyError();
+    value = ((value << 5) | digit) & 0x1fff;
+    bits += 5;
+    if (bits >= 8) {
+      out[n++] = (value >>> (bits - 8)) & 0xff;
+      bits -= 8;
+    }
+  }
+  return out;
+}
+
+export function deriveRecoveryKeys(s: Sodium, recoveryKey: Uint8Array, recoverySalt: Uint8Array) {
+  const master = s.crypto_generichash(KEY_BYTES, recoveryKey, recoverySalt);
+  return {
+    master,
+    wrapKey: s.crypto_kdf_derive_from_key(KEY_BYTES, 1, 'tenggoRK', master),
+    authKey: s.crypto_kdf_derive_from_key(KEY_BYTES, 2, 'tenggoRK', master),
+  };
+}
+
+const recoveryWrapAad = (vkVersion: number) => `tenggo/recovery-wrap/v1|vk=${vkVersion}`;
+
+/** Fixed nonce for the test vectors only. */
+export const wrapRecoveryWithNonce = (s: Sodium, wrapKey: Uint8Array, vaultKey: Uint8Array, vkVersion: number, nonce: Uint8Array) =>
+  wrapWithNonce(s, wrapKey, nonce, recoveryWrapAad(vkVersion), vaultKey);
+
+export const wrapRecovery = (s: Sodium, wrapKey: Uint8Array, vaultKey: Uint8Array, vkVersion: number) =>
+  wrapRecoveryWithNonce(s, wrapKey, vaultKey, vkVersion, s.randombytes_buf(NONCE_BYTES));
+
+export const unwrapRecovery = (s: Sodium, wrapKey: Uint8Array, wrapped: Uint8Array, vkVersion: number) =>
+  unwrap(s, wrapKey, wrapped, recoveryWrapAad(vkVersion));
+
+// 4. Device keys
+
+export interface DeviceKeys {
+  /** X25519, receives the sealed vault key. */
+  box: KeyPair;
+  /** Ed25519, signs login challenges and approvals. */
+  sign: KeyPair;
+}
+
+export const generateDeviceSeed = (s: Sodium) => s.randombytes_buf(KEY_BYTES);
+
+export function deriveDeviceKeys(s: Sodium, seed: Uint8Array): DeviceKeys {
+  const box = s.crypto_box_seed_keypair(s.crypto_kdf_derive_from_key(KEY_BYTES, 1, 'tenggoDV', seed));
+  const sign = s.crypto_sign_seed_keypair(s.crypto_kdf_derive_from_key(KEY_BYTES, 2, 'tenggoDV', seed));
+  return {
+    box: { publicKey: box.publicKey, privateKey: box.privateKey },
+    sign: { publicKey: sign.publicKey, privateKey: sign.privateKey },
+  };
+}
+
+const deviceWrapAad = (deviceId: string) => `tenggo/device-wrap/v1|${deviceId}`;
+
+/** Fixed nonce for the test vectors only. */
+export const wrapDeviceSeedWithNonce = (s: Sodium, key: Uint8Array, seed: Uint8Array, deviceId: string, nonce: Uint8Array) =>
+  wrapWithNonce(s, key, nonce, deviceWrapAad(deviceId), seed);
+
+/** Web only: the seed in IndexedDB, wrapped under `kek`. */
+export const wrapDeviceSeed = (s: Sodium, key: Uint8Array, seed: Uint8Array, deviceId: string) =>
+  wrapDeviceSeedWithNonce(s, key, seed, deviceId, s.randombytes_buf(NONCE_BYTES));
+
+export const unwrapDeviceSeed = (s: Sodium, key: Uint8Array, wrapped: Uint8Array, deviceId: string) =>
+  unwrap(s, key, wrapped, deviceWrapAad(deviceId));
+
+// 5. Vault key to a device
+
+export const sealVaultKey = (s: Sodium, vaultKey: Uint8Array, boxPublicKey: Uint8Array) =>
+  s.crypto_box_seal(vaultKey, boxPublicKey);
+
+export function openVaultKey(s: Sodium, sealed: Uint8Array, box: KeyPair): Uint8Array {
+  try {
+    return s.crypto_box_seal_open(sealed, box.publicKey, box.privateKey);
+  } catch {
+    throw new DecryptionError();
+  }
+}
+
+// 6. Approval code
+
+/** Six digits both devices compute from the new device's public keys, never from a code the server sends. */
+export function approvalCode(s: Sodium, boxPublicKey: Uint8Array, signPublicKey: Uint8Array, requestId: string): string {
+  const message = concatBytes(utf8('tenggo/approval-code/v1|'), boxPublicKey, signPublicKey, utf8(requestId));
+  const hash = s.crypto_generichash(KEY_BYTES, message, null);
+  const n = new DataView(hash.buffer, hash.byteOffset, 4).getUint32(0, false);
+  return String(n % 1_000_000).padStart(6, '0');
+}
+
+export const formatApprovalCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
+
+// 7. Signatures
+
+function verify(s: Sodium, publicKey: Uint8Array, message: Uint8Array, signature: Uint8Array): boolean {
+  try {
+    return s.crypto_sign_verify_detached(signature, message, publicKey);
+  } catch {
+    return false;
+  }
+}
+
+export const loginMessage = (deviceId: string, challenge: Uint8Array) =>
+  utf8(`tenggo/login/v1|${deviceId}|${base64UrlNoPad(challenge)}`);
+
+export const signLoginChallenge = (s: Sodium, signPrivateKey: Uint8Array, deviceId: string, challenge: Uint8Array) =>
+  s.crypto_sign_detached(loginMessage(deviceId, challenge), signPrivateKey);
+
+export const verifyLoginChallenge = (
+  s: Sodium,
+  signPublicKey: Uint8Array,
+  deviceId: string,
+  challenge: Uint8Array,
+  signature: Uint8Array,
+) => verify(s, signPublicKey, loginMessage(deviceId, challenge), signature);
+
+export const approvalMessage = (requestId: string, vkVersion: number, sealed: Uint8Array) =>
+  concatBytes(utf8(`tenggo/approve/v1|${requestId}|vk=${vkVersion}|`), sealed);
+
+export const signApproval = (s: Sodium, signPrivateKey: Uint8Array, requestId: string, vkVersion: number, sealed: Uint8Array) =>
+  s.crypto_sign_detached(approvalMessage(requestId, vkVersion, sealed), signPrivateKey);
+
+export const verifyApproval = (
+  s: Sodium,
+  signPublicKey: Uint8Array,
+  requestId: string,
+  vkVersion: number,
+  sealed: Uint8Array,
+  signature: Uint8Array,
+) => verify(s, signPublicKey, approvalMessage(requestId, vkVersion, sealed), signature);
+
+// 8. Server-side secrets
+
+/** Trim, then lowercase. No dot or plus stripping. */
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+/** Stable fake salt for unknown emails at prelogin. */
+export const fakeSalt = (s: Sodium, secret: Uint8Array, emailNorm: string) =>
+  s.crypto_auth_hmacsha256(utf8(emailNorm), secret).slice(0, 16);
+
+/** What the server stores for an email code: never the code itself. */
+export const emailCodeHash = (s: Sodium, secret: Uint8Array, emailNorm: string, code: string) =>
+  s.crypto_auth_hmacsha256(utf8(`${emailNorm}:${code}`), secret);

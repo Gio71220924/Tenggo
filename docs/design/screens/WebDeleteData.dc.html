@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo web, delete all data</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+input::placeholder{color:currentColor;opacity:0.6}
+input:focus,select:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 48px 20px; background: {{t.page}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+  <main style="width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 24px">
+    <a href="WebSettings.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 4px; color: {{accentText}}; font-size: 15px; font-weight: 600">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+      Settings
+    </a>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; margin-top: -12px">
+      <div style="width: 72px; height: 72px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: {{t.card}}; border: 0.5px solid {{t.sep}}; color: {{t.red}}">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M9.5 7V4.5h5V7"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v5.5"></path><path d="M14 11v5.5"></path></svg>
+      </div>
+      <h1 style="margin: 10px 0 0; font-size: 28px; line-height: 34px; font-weight: 700">Delete all data?</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">This can’t be undone. Nobody, including us, can bring your entries back.</p>
+    </div>
+    <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+    <section style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 22px; background: {{t.card}}">
+      <h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 600">This permanently removes</h2>
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 20px">
+        <li style="display: flex; gap: 10px"><span aria-hidden="true" style="width: 6px; height: 6px; margin-top: 7px; flex-shrink: 0; border-radius: 3px; background: {{t.red}}"></span>Every entry, on your iPhone, your browsers and the server</li>
+        <li style="display: flex; gap: 10px"><span aria-hidden="true" style="width: 6px; height: 6px; margin-top: 7px; flex-shrink: 0; border-radius: 3px; background: {{t.red}}"></span>Your devices and the keys they hold</li>
+        <li style="display: flex; gap: 10px"><span aria-hidden="true" style="width: 6px; height: 6px; margin-top: 7px; flex-shrink: 0; border-radius: 3px; background: {{t.red}}"></span>Your recovery key</li>
+      </ul>
+      <p style="margin: 0; font-size: 13px; line-height: 18px; color: {{t.sec}}">Want a copy first? <a href="WebExport.dc.html" style="color: {{accentText}}; font-weight: 600">Export your entries</a></p>
+      <span style="height: 0.5px; background: {{t.sep}}"></span>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="dd-confirm" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Type DELETE to confirm</label>
+        <input id="dd-confirm" type="text" autocomplete="off" spellcheck="false" placeholder="DELETE" value="{{typed}}" onChange="{{onType}}" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px; letter-spacing: 1px">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="dd-pass" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Your passphrase</label>
+        <input id="dd-pass" type="password" autocomplete="current-password" placeholder="Your passphrase" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px">
+      </div>
+      <button type="button" onClick="{{wipe}}" disabled="{{locked}}" style="{{deleteStyle}}">Delete Everything</button>
+    </section>
+    </sc-if>
+    <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+    <section style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 22px; background: {{t.card}}">
+      <div role="status" style="display: flex; align-items: center; gap: 12px">
+        <span aria-hidden="true" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: {{t.badgeGreen}}; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+        <div style="display: flex; flex-direction: column">
+          <span style="font-size: 17px; line-height: 22px; font-weight: 600">All data deleted</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Nothing is left on the server or your devices.</span>
+        </div>
+      </div>
+      <a href="WebSetup.dc.html" style="height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{accentText}}; font-size: 17px; font-weight: 600">Start Over</a>
+    </section>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"stage":{"editor":"enum","options":["form","done"],"default":"form"},"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { typed: '', done: null };
+  }
+  renderVals() {
+    const D = (this.props.theme ?? 'dark') !== 'light';
+    const t = D
+      ? { page: '#000000', side: '#1C1C1E', card: '#1C1C1E', field: 'rgba(118,118,128,0.24)', label: '#FFFFFF', sec: 'rgba(235,235,245,0.6)', sep: 'rgba(84,84,88,0.6)', red: '#FF6961', green: '#30D158', badgeGreen: '#30D158', thumb: '#636366', hover: 'rgba(255,255,255,0.10)' }
+      : { page: '#F2F2F7', side: '#FFFFFF', card: '#FFFFFF', field: 'rgba(118,118,128,0.12)', label: '#000000', sec: 'rgba(60,60,67,0.75)', sep: 'rgba(60,60,67,0.29)', red: '#D70015', green: '#248A3D', badgeGreen: '#34C759', thumb: '#FFFFFF', hover: 'rgba(118,118,128,0.14)' };
+    const accent = this.props.accent ?? (D ? '#FF9230' : '#FF8D28');
+    const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const acc = rgb(accent);
+    const onAccent = ratio(acc, [0, 0, 0]) >= ratio(acc, [255, 255, 255]) ? '#000000' : '#FFFFFF';
+    const ground = D ? [28, 28, 30] : [242, 242, 247];
+    const goal = D ? 255 : 0;
+    let txt = acc.slice();
+    for (let i = 0; i < 24 && ratio(txt, ground) < 4.5; i++) txt = txt.map((c) => Math.round(c + (goal - c) * 0.12));
+    const accentText = 'rgb(' + txt.join(',') + ')';
+    const s = this.state || {};
+    const extra = (() => {
+const ok = s.typed.trim().toUpperCase() === 'DELETE';
+      const done = s.done ?? (this.props.stage === 'done');
+      return {
+        typed: s.typed, onType: (e) => this.setState({ typed: e.target.value }),
+        locked: !ok, done, notDone: !done,
+        wipe: () => this.setState({ done: true }),
+        deleteStyle: 'height: 48px; border: 0; border-radius: 24px; background: ' + t.field + '; color: ' + t.red + '; font-size: 17px; font-weight: 700; opacity: ' + (ok ? '1' : '0.45') + ';'
+      };
+    })();
+    return Object.assign({ t, accent, onAccent, accentText }, extra);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+// Every value in docs/crypto/test-vectors.json, reproduced with libsodium-wrappers-sumo.
+// Hex helpers come from Node's Buffer, not from the code under test.
+import { beforeAll, describe, expect, it } from 'vitest';
+import V from '../../../docs/crypto/test-vectors.json';
+import {
+  approvalCode,
+  authHash,
+  decryptItem,
+  deriveDeviceKeys,
+  deriveMaster,
+  deriveRecoveryKeys,
+  emailCodeHash,
+  fakeSalt,
+  formatApprovalCode,
+  formatRecoveryKey,
+  loadSodium,
+  loginMessage,
+  normalizeEmail,
+  openVaultKey,
+  parseRecoveryKey,
+  recoveryKeyText,
+  signApproval,
+  signLoginChallenge,
+  splitMaster,
+  unwrapDeviceSeed,
+  unwrapRecovery,
+  verifyApproval,
+  verifyLoginChallenge,
+  type Sodium,
+} from '../src/index';
+import { encryptItemWithNonce, wrapDeviceSeedWithNonce, wrapRecoveryWithNonce } from '../src/crypto';
+
+const b = (hex: string) => new Uint8Array(Buffer.from(hex, 'hex'));
+const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString('hex');
+const utf8 = (text: string) => new TextEncoder().encode(text);
+
+const item = { id: '5f0c2c3e-6a1b-4d2e-9f00-7a1c2b3d4e5f', kind: 'entry', vkVersion: 1, schema: 1 } as const;
+
+let s: Sodium;
+beforeAll(async () => {
+  s = await loadSodium();
+});
+
+describe('passphrase to keys', () => {
+  it('Argon2id master', () => {
+    const { argon2id: a } = V;
+    const master = deriveMaster(s, a.passphrase, b(a.salt), { opslimit: a.opslimit, memlimit: a.memlimit });
+    expect(hex(master)).toBe(a.master);
+  });
+
+  it('kek, authKey and auth hash', () => {
+    const p = V.passphraseKdf;
+    const { kek, authKey } = splitMaster(s, b(p.master));
+    expect(hex(kek)).toBe(p.kek.key);
+    expect(hex(authKey)).toBe(p.authKey.key);
+    expect(hex(authHash(s, authKey))).toBe(p.authHashSha256);
+  });
+});
+
+describe('items', () => {
+  const e = V.itemEncryption;
+
+  it('encrypts to the vector ciphertext', () => {
+    const ct = encryptItemWithNonce(s, b(e.vaultKey), item, e.plaintext, b(e.nonce));
+    expect(hex(ct)).toBe(e.ciphertext);
+  });
+
+  it('decrypts the vector ciphertext', () => {
+    expect(decryptItem(s, b(e.vaultKey), item, b(e.nonce), b(e.ciphertext))).toBe(e.plaintext);
+  });
+});
+
+describe('recovery key', () => {
+  const r = V.recoveryKey;
+
+  it('text, display and parsing', () => {
+    expect(recoveryKeyText(b(r.bytes))).toBe(r.text);
+    expect(formatRecoveryKey(r.text)).toBe(r.display);
+    expect(hex(parseRecoveryKey(r.display))).toBe(r.bytes);
+    expect(hex(parseRecoveryKey(r.text))).toBe(r.bytes);
+  });
+
+  it('recovery master, wrap key, auth key and auth hash', () => {
+    const k = deriveRecoveryKeys(s, b(r.bytes), b(r.recoverySalt));
+    expect(hex(k.master)).toBe(r.recoveryMaster.value);
+    expect(hex(k.wrapKey)).toBe(r.wrapKey.key);
+    expect(hex(k.authKey)).toBe(r.authKey.key);
+    expect(hex(authHash(s, k.authKey))).toBe(r.recoveryAuthHashSha256);
+  });
+
+  it('wraps the vault key as nonce + ciphertext, and unwraps it', () => {
+    const wrapped = wrapRecoveryWithNonce(s, b(r.wrapKey.key), b(V.itemEncryption.vaultKey), 1, b(r.wrap.nonce));
+    expect(hex(wrapped)).toBe(r.wrap.nonce + r.wrap.ciphertext);
+    expect(hex(unwrapRecovery(s, b(r.wrapKey.key), wrapped, 1))).toBe(V.itemEncryption.vaultKey);
+  });
+});
+
+describe('device keys', () => {
+  const d = V.deviceKeys;
+
+  it('X25519 and Ed25519 key pairs from the seed', () => {
+    const k = deriveDeviceKeys(s, b(d.deviceSeed));
+    expect(hex(k.box.publicKey)).toBe(d.x25519.publicKey);
+    expect(hex(k.box.privateKey)).toBe(d.x25519.privateKey);
+    expect(hex(k.sign.publicKey)).toBe(d.ed25519.publicKey);
+  });
+
+  it('web local wrap of the seed under kek', () => {
+    const kek = b(V.passphraseKdf.kek.key);
+    const wrapped = wrapDeviceSeedWithNonce(s, kek, b(d.deviceSeed), d.deviceId, b(d.localWrapWeb.nonce));
+    expect(hex(wrapped)).toBe(d.localWrapWeb.nonce + d.localWrapWeb.ciphertext);
+    expect(hex(unwrapDeviceSeed(s, kek, wrapped, d.deviceId))).toBe(d.deviceSeed);
+  });
+});
+
+describe('vault seal', () => {
+  it('opens the vector seal to the vault key', () => {
+    const k = deriveDeviceKeys(s, b(V.deviceKeys.deviceSeed));
+    expect(hex(openVaultKey(s, b(V.vaultSeal.sealed), k.box))).toBe(V.vaultSeal.opensTo);
+  });
+});
+
+describe('approval code', () => {
+  it('is computed from both public keys and the request id', () => {
+    const k = deriveDeviceKeys(s, b(V.deviceKeys.deviceSeed));
+    const code = approvalCode(s, k.box.publicKey, k.sign.publicKey, V.approvalCode.requestId);
+    expect(code).toBe(V.approvalCode.code);
+    expect(formatApprovalCode(code)).toBe(V.approvalCode.display);
+  });
+});
+
+describe('signatures', () => {
+  const keys = () => deriveDeviceKeys(s, b(V.deviceKeys.deviceSeed));
+
+  it('login challenge', () => {
+    const l = V.loginSignature;
+    expect(loginMessage(l.deviceId, b(l.challenge))).toEqual(utf8(l.message));
+    const sig = signLoginChallenge(s, keys().sign.privateKey, l.deviceId, b(l.challenge));
+    expect(hex(sig)).toBe(l.signature);
+    expect(verifyLoginChallenge(s, keys().sign.publicKey, l.deviceId, b(l.challenge), sig)).toBe(true);
+  });
+
+  it('approval', () => {
+    const a = V.approvalSignature;
+    const sealed = b(V.vaultSeal.sealed);
+    const sig = signApproval(s, keys().sign.privateKey, a.requestId, 1, sealed);
+    expect(hex(sig)).toBe(a.signature);
+    expect(verifyApproval(s, b(a.signerPublicKey), a.requestId, 1, sealed, sig)).toBe(true);
+  });
+});
+
+describe('server-side secrets', () => {
+  const f = V.server.fakeSalt;
+  const c = V.server.emailCodeHash;
+
+  it('email normalization', () => {
+    expect(normalizeEmail('  Gio@Example.COM \n')).toBe('gio@example.com');
+    expect(normalizeEmail('g.i.o+tag@example.com')).toBe('g.i.o+tag@example.com');
+  });
+
+  it('fake salt', () => {
+    expect(hex(fakeSalt(s, b(f.secret), f.email))).toBe(f.salt);
+  });
+
+  it('email code hash', () => {
+    expect(hex(emailCodeHash(s, b(c.secret), c.email, c.code))).toBe(c.hash);
+  });
+});

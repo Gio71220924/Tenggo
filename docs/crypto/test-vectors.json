@@ -1,0 +1,137 @@
+{
+  "generatedWith": "libsodium-wrappers-sumo 0.8.4 (libsodium 1.0.22)",
+  "notes": "All byte values are lowercase hex. Strings are UTF-8. Inputs are fixed test values, never use them in the app.",
+  "argon2id": {
+    "passphrase": "correct horse battery staple",
+    "salt": "101112131415161718191a1b1c1d1e1f",
+    "opslimit": 3,
+    "memlimit": 67108864,
+    "alg": "argon2id13 (crypto_pwhash_ALG_ARGON2ID13)",
+    "outlen": 32,
+    "master": "1a563099620be88a73c7bd53da0b313e98060493b58ba22254a065c3d7db26c3"
+  },
+  "passphraseKdf": {
+    "alg": "crypto_kdf_derive_from_key",
+    "context": "tenggoPW",
+    "master": "1a563099620be88a73c7bd53da0b313e98060493b58ba22254a065c3d7db26c3",
+    "kek": {
+      "id": 1,
+      "key": "afeb198f7ba045e6c294d23279486f41b83e382300fd141f0dc23c5b25bc7c2e"
+    },
+    "authKey": {
+      "id": 2,
+      "key": "ee42a42a3aa5dd63137901d793aa3a3862633ac5540afad61e35b3dbeea12d41"
+    },
+    "authHashSha256": "3d664ca80b81dc48e5fc48900196d8c63bb6f940222da6c0e6b6f8481a18c8dd"
+  },
+  "itemEncryption": {
+    "alg": "crypto_aead_xchacha20poly1305_ietf",
+    "vaultKey": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f",
+    "nonce": "404142434445464748494a4b4c4d4e4f5051525354555657",
+    "aad": "tenggo/item/v1|5f0c2c3e-6a1b-4d2e-9f00-7a1c2b3d4e5f|entry|1|1",
+    "plaintext": "{\"schema\":1,\"date\":\"2026-11-30\",\"loggedAt\":\"2026-11-30T17:42:00+07:00\",\"editedAt\":\"2026-11-30T17:48:00+07:00\",\"did\":\"Retrained the scoring baseline.\",\"software\":[\"Python\",\"Jupyter\"],\"softwareNote\":null,\"instructions\":[]}",
+    "ciphertext": "8a2e00973395993bd92846ffd4cafc215765484c3774aedae78bc42171652fe422507f1a4c08fb3c45f1db6b5ca36c6cec209b399f0bf04199dea3654756a41671d7d8b452f99047a01670ed81ca88ca696deb39952e0ad735e6392626f2a0bd78bf3b13c97321f634de46e6558f891ea864e809945d1732e8fad6dd4e3d15e32e2f085e1610a3baf55ef060343ce7c234f4acc97704e06e97badbb116a4b4fbdf3eeb3b3e059d81268e56ce62cbeb413a5c581941dee632b10da3ecffc910e46bcdcfec83ff70d76e9393906edc97c1d2a662cec083fdf0b1cbedb0e26e44725ab2b94b05f69c3ee0d62fe3",
+    "tamperCheck": "Changing any byte of aad, nonce or ciphertext must make decryption fail."
+  },
+  "recoveryKey": {
+    "bytes": "3a915c07ee4219b86d05f32a8c71d4",
+    "encoding": "Crockford base32, alphabet 0123456789ABCDEFGHJKMNPQRSTVWXYZ, big-endian bit order; 15 bytes -> 24 characters, shown in groups of 4 with dashes",
+    "text": "7A8NR1ZE88CVGV85YCN8RWEM",
+    "display": "7A8N-R1ZE-88CV-GV85-YCN8-RWEM",
+    "parsing": "Uppercase, drop spaces and dashes, map O to 0 and I, L to 1, then decode. Reject anything that is not 24 characters.",
+    "recoverySalt": "202122232425262728292a2b2c2d2e2f",
+    "recoveryMaster": {
+      "alg": "crypto_generichash (BLAKE2b-256), message = the 15 key bytes, key = recovery_salt",
+      "value": "1b3e0e862a2d7283f1c173961b07f5609a22b8d20c4b3f11610a2caf99f6b88b"
+    },
+    "context": "tenggoRK",
+    "wrapKey": {
+      "id": 1,
+      "key": "ee48e6f4403172cf08ed03a3495e6db70521ef67f56188c2eb19ad882d9a0cc1"
+    },
+    "authKey": {
+      "id": 2,
+      "key": "d7618ee27752bd429a392e30d9b3fb2841ba0c8dd32051817782ab45aa225d00"
+    },
+    "recoveryAuthHashSha256": "5908dd799ed312b92d8f9ca24be00b819b3eb6f2bcc539ce29afbb259b626ae2",
+    "wrap": {
+      "alg": "crypto_aead_xchacha20poly1305_ietf",
+      "plaintext": "the vault key from itemEncryption",
+      "nonce": "606162636465666768696a6b6c6d6e6f7071727374757677",
+      "aad": "tenggo/recovery-wrap/v1|vk=1",
+      "ciphertext": "3c56cb229f67d3f985027fba7c7b2390667e3ba26ab92f11dea5872f8f82e29054ac22334c788704059548d6e0a03e53"
+    }
+  },
+  "deviceKeys": {
+    "deviceSeed": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+    "context": "tenggoDV",
+    "deviceId": "d-0001",
+    "x25519": {
+      "alg": "crypto_box_seed_keypair",
+      "seedId": 1,
+      "seed": "6624803b45eed5c612faf37f6de52f6c9d47019f1ded048ea2f04c448cd0e80f",
+      "publicKey": "893701416d1aecbc70ce84c74f29e50dd1a96bfb3318b49fdbf7c085b7255c66",
+      "privateKey": "43ef3ec33af9935deec89aa48342542954e465373c7818a1c8de77f3dc3613cf"
+    },
+    "ed25519": {
+      "alg": "crypto_sign_seed_keypair",
+      "seedId": 2,
+      "seed": "86445279cc06fe15f7ba7efb62de6a1a421a360e9a8b066f664b0ec041a3f9be",
+      "publicKey": "b6d849e448364f9241f755032a2860afe9f17c1b0f301f7e8e19acf2a2f29a14"
+    },
+    "localWrapWeb": {
+      "alg": "crypto_aead_xchacha20poly1305_ietf",
+      "key": "passphraseKdf.kek",
+      "plaintext": "deviceSeed",
+      "nonce": "303132333435363738393a3b3c3d3e3f4041424344454647",
+      "aad": "tenggo/device-wrap/v1|d-0001",
+      "ciphertext": "f90615c4108afcd3901c36fa96d9dda6982d547874f8b85744abe3c05de7ce47146f5586192d807612f774a1b3b3b26c"
+    }
+  },
+  "vaultSeal": {
+    "alg": "crypto_box_seal",
+    "recipientPublicKey": "893701416d1aecbc70ce84c74f29e50dd1a96bfb3318b49fdbf7c085b7255c66",
+    "sealed": "fe7b96225fd2e67b992f9e136f4f1aca892551b2b8f1e35badaa48d1c54fef571f73a8ae90ff6b2b86b8ac99aefb973600e4b43bff080991ae30a10a589ad33f6d70225967e8391413ed81e961f70c9c",
+    "opensTo": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f",
+    "note": "Sealing is randomized, so tests open this ciphertext instead of comparing a fresh seal."
+  },
+  "approvalCode": {
+    "input": "UTF-8 'tenggo/approval-code/v1|' || x25519 public key (32 bytes) || ed25519 public key (32 bytes) || UTF-8 request id",
+    "requestId": "req-7f3a",
+    "blake2b256": "eef4940e18c42685508b33df5825c6a2357b2c44f386df2aebddff9dc71e7da3",
+    "rule": "first 4 bytes as an unsigned big-endian integer, mod 1000000, left-padded to 6 digits, shown as 3 + 3",
+    "code": "006094",
+    "display": "006 094"
+  },
+  "loginSignature": {
+    "alg": "crypto_sign_detached (Ed25519)",
+    "deviceId": "d-0001",
+    "challenge": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf",
+    "challengeEncoding": "base64url without padding",
+    "message": "tenggo/login/v1|d-0001|wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t8",
+    "signature": "572e3d20f3bf3338ff454ca0df6bdb85c0e5d0792d33c3125a6b22953bfd6b3f025fd9241dce60cdbbdd68a527c9b695573a297cb1b5d8d9f1b2b3fb173b190c"
+  },
+  "approvalSignature": {
+    "alg": "crypto_sign_detached (Ed25519)",
+    "message": "UTF-8 'tenggo/approve/v1|<requestId>|vk=<vkVersion>|' || sealed bytes from vaultSeal",
+    "requestId": "req-7f3a",
+    "signerPublicKey": "b6d849e448364f9241f755032a2860afe9f17c1b0f301f7e8e19acf2a2f29a14",
+    "signature": "baf07d6c2ddb038b950532359dc4a7da5538c51df84948a078e49eadb25c1110fcd1456bc784f5f035753e5d281c14b7c0ed3e07b1ccba005fed3029c6412402"
+  },
+  "server": {
+    "emailNormalization": "trim, then lowercase. No dot or plus stripping.",
+    "fakeSalt": {
+      "alg": "HMAC-SHA256(FAKE_SALT_SECRET, email_norm), first 16 bytes",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "email": "gio@example.com",
+      "salt": "633c0034efa4940366dd81b6795fdea6"
+    },
+    "emailCodeHash": {
+      "alg": "HMAC-SHA256(EMAIL_CODE_SECRET, email_norm + \":\" + code)",
+      "secret": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+      "email": "gio@example.com",
+      "code": "482913",
+      "hash": "ca5344facbc662c38d08ffd12c05ab982aa91aa8ddc164f577ef30de9d9d040d"
+    }
+  }
+}

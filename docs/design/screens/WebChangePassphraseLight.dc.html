@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenggo web, change passphrase (light)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+input::placeholder{color:currentColor;opacity:0.6}
+input:focus,select:focus{outline:2px solid #0091FF;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #0091FF;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 48px 20px; background: {{t.page}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+  <main style="width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 24px">
+    <a href="WebSettingsLight.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 4px; color: {{accentText}}; font-size: 15px; font-weight: 600">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+      Settings
+    </a>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; margin-top: -12px">
+      <div style="width: 72px; height: 72px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: {{t.card}}; border: 0.5px solid {{t.sep}}; color: {{accentText}}">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2L20 3"></path><path d="M16 7l3 3"></path><path d="M18 5l2 2"></path></svg>
+      </div>
+      <h1 style="margin: 10px 0 0; font-size: 28px; line-height: 34px; font-weight: 700">Change passphrase</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 20px; color: {{t.sec}}">Pick something new you can still remember. Tenggo can’t reset it for you.</p>
+    </div>
+    <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+    <form style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 22px; background: {{t.card}}">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="cp-cur" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Current passphrase</label>
+        <input id="cp-cur" type="password" autocomplete="current-password" placeholder="Your passphrase now" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px">
+      </div>
+      <span style="height: 0.5px; background: {{t.sep}}"></span>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="cp-new" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">New passphrase</label>
+        <input id="cp-new" type="password" autocomplete="new-password" placeholder="At least 12 characters" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="cp-new2" style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Confirm new passphrase</label>
+        <input id="cp-new2" type="password" autocomplete="new-password" placeholder="Type it again" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.field}}; color: {{t.label}}; font-size: 17px">
+      </div>
+      <button type="button" onClick="{{change}}" style="margin-top: 4px; height: 48px; border: 0; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: {{accent}}; color: {{onAccent}}; font-size: 17px; font-weight: 600">Change Passphrase</button>
+    </form>
+    </sc-if>
+    <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+    <section style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 22px; background: {{t.card}}">
+      <div role="status" style="display: flex; align-items: center; gap: 12px">
+        <span aria-hidden="true" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: {{t.badgeGreen}}; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+        <div style="display: flex; flex-direction: column">
+          <span style="font-size: 17px; line-height: 22px; font-weight: 600">Passphrase changed</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Use the new one from now on. Other browsers ask for one approval the next time you open Tenggo there.</span>
+        </div>
+      </div>
+      <a href="WebSettingsLight.dc.html" style="height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{t.field}}; color: {{accentText}}; font-size: 17px; font-weight: 600">Back to Settings</a>
+    </section>
+    </sc-if>
+    <ul style="list-style: none; margin: 0; padding: 0; border-radius: 22px; background: {{t.card}}; overflow: hidden">
+      <li style="display: flex; gap: 12px; padding: 14px 16px;">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{accentText}}"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Your entries stay as they are</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Tenggo only re-locks the key that protects them, so this takes a second.</span>
+        </div>
+      </li>
+      <li style="display: flex; gap: 12px; padding: 14px 16px; border-top: 0.5px solid {{t.sep}};">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{accentText}}"><circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2L20 3"></path><path d="M16 7l3 3"></path><path d="M18 5l2 2"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Your recovery key still works</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Change it separately in Settings if you think someone has seen it.</span>
+        </div>
+      </li>
+      <li style="display: flex; gap: 12px; padding: 14px 16px; border-top: 0.5px solid {{t.sep}};">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{accentText}}"><rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M11 18.5h2"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Your iPhone stays signed in</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">Face ID keeps opening it. It asks for the new passphrase only if Face ID settings change.</span>
+        </div>
+      </li>
+      <li style="display: flex; gap: 12px; padding: 14px 16px; border-top: 0.5px solid {{t.sep}};">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: {{accentText}}"><rect x="2.5" y="4" width="19" height="16" rx="2.5"></rect><path d="M2.5 9h19"></path><path d="M6 6.5h.01"></path><path d="M9 6.5h.01"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 600">Other browsers need one approval</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{t.sec}}">The next time you open Tenggo in another browser, approve it once from your iPhone or this browser.</span>
+        </div>
+      </li>
+    </ul>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"accent":{"editor":"color","default":"#FF9230","options":["#FF9230","#0091FF","#30D158","#6D7CFF"]},"stage":{"editor":"enum","options":["form","done"],"default":"form"},"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { done: null };
+  }
+  renderVals() {
+    const D = (this.props.theme ?? 'light') !== 'light';
+    const t = D
+      ? { page: '#000000', side: '#1C1C1E', card: '#1C1C1E', field: 'rgba(118,118,128,0.24)', label: '#FFFFFF', sec: 'rgba(235,235,245,0.6)', sep: 'rgba(84,84,88,0.6)', red: '#FF6961', green: '#30D158', badgeGreen: '#30D158', thumb: '#636366', hover: 'rgba(255,255,255,0.10)' }
+      : { page: '#F2F2F7', side: '#FFFFFF', card: '#FFFFFF', field: 'rgba(118,118,128,0.12)', label: '#000000', sec: 'rgba(60,60,67,0.75)', sep: 'rgba(60,60,67,0.29)', red: '#D70015', green: '#248A3D', badgeGreen: '#34C759', thumb: '#FFFFFF', hover: 'rgba(118,118,128,0.14)' };
+    const accent = this.props.accent ?? (D ? '#FF9230' : '#FF8D28');
+    const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const acc = rgb(accent);
+    const onAccent = ratio(acc, [0, 0, 0]) >= ratio(acc, [255, 255, 255]) ? '#000000' : '#FFFFFF';
+    const ground = D ? [28, 28, 30] : [242, 242, 247];
+    const goal = D ? 255 : 0;
+    let txt = acc.slice();
+    for (let i = 0; i < 24 && ratio(txt, ground) < 4.5; i++) txt = txt.map((c) => Math.round(c + (goal - c) * 0.12));
+    const accentText = 'rgb(' + txt.join(',') + ')';
+    const s = this.state || {};
+    const extra = (() => {
+const done = s.done ?? (this.props.stage === 'done');
+      return { done, notDone: !done, change: () => this.setState({ done: true }) };
+    })();
+    return Object.assign({ t, accent, onAccent, accentText }, extra);
+  }
+}
+</script>
+</body>
+</html>

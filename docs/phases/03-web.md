@@ -65,7 +65,7 @@ One commit each, pushed after each:
 
 - [x] 03.1 `chore(web): scaffold vite, react router, strings and tokens`
 - [x] 03.2 `feat(core): add passkey prf and local recovery key wraps` (decision A, with vectors)
-- [ ] 03.3 `feat(core): add sync engine and outbox`
+- [x] 03.3 `feat(core): add sync engine and outbox`
 - [ ] 03.4 `feat(web): add encrypted local store, api client and lock state`
 - [ ] 03.5 `feat(web): add setup flow`
 - [ ] 03.6 `feat(web): add unlock with passphrase and passkey`

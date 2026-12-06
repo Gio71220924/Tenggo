@@ -71,6 +71,7 @@ export {
   type EntryItem,
 } from './merge';
 export * from './wire';
+export * from './sync';
 export {
   buildExportHtml,
   buildExportJson,

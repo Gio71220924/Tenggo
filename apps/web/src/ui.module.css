@@ -1,10 +1,10 @@
 /* Shared pieces of the web artboards. Values come from the design tokens (virtual:tokens.css). */
 
 .page {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
-  padding: 48px var(--space-5);
+  padding: calc(48px + env(safe-area-inset-top, 0px)) var(--space-5) calc(48px + env(safe-area-inset-bottom, 0px));
   background: var(--color-bg);
 }
 

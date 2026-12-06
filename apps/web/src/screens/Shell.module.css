@@ -1,5 +1,5 @@
 .shell {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   background: var(--color-bg);
 }
@@ -9,7 +9,7 @@
   flex-shrink: 0;
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -54,8 +54,11 @@
   text-decoration: none;
 }
 
-.link:hover {
-  background: var(--color-fill);
+@media (hover: hover) and (pointer: fine) {
+  .link:hover,
+  .lock:hover {
+    background: var(--color-fill);
+  }
 }
 
 .active {
@@ -64,11 +67,14 @@
 }
 
 .status {
-  margin-top: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 0 var(--space-2);
+}
+
+.sideStatus {
+  margin-top: auto;
 }
 
 .statusText {
@@ -94,12 +100,54 @@
   cursor: pointer;
 }
 
-.lock:hover {
-  background: var(--color-fill);
-}
-
 .main {
   flex: 1;
   min-width: 0;
   padding: var(--space-8) var(--space-10) 48px;
+}
+
+/* Phones (decision 47): the sidebar becomes a bottom tab bar; sync status and Lock move to Settings. */
+@media (max-width: 700px) {
+  .side {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    width: auto;
+    height: var(--tabbar);
+    padding: 0 var(--space-2) env(safe-area-inset-bottom, 0px);
+    border-top: 0.5px solid var(--color-separator);
+  }
+
+  .brand,
+  .sideStatus {
+    display: none;
+  }
+
+  .nav {
+    height: 56px;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .link {
+    flex: 1;
+    justify-content: center;
+    font-size: var(--text-footnote-size);
+  }
+
+  .main {
+    padding: calc(var(--space-5) + env(safe-area-inset-top, 0px)) var(--space-4) calc(var(--tabbar) + var(--space-6));
+  }
+}
+
+.phoneStatus {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+@media (min-width: 701px) {
+  .phoneStatus {
+    display: none;
+  }
 }

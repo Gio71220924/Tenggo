@@ -65,7 +65,7 @@ One commit each, pushed after each:
 
 - [x] 04.1 `docs: switch milestone 4 to pwa and desktop install` (decision D; this contract, `deferred-ios.md`, `docs/spec.md` copy)
 - [x] 04.2 `feat(web): add web app manifest, icons and home screen tags`
-- [ ] 04.3 `feat(web): add phone layout with bottom tabs and safe areas` (decision A)
+- [x] 04.3 `feat(web): add phone layout with bottom tabs and safe areas` (decision A)
 - [ ] 04.4 `feat(web): add app shell service worker and persistent storage` (decision E)
 - [ ] 04.5 `feat(web): add install hint in settings` (decision C)
 - [ ] 04.6 `test(web): cover install, offline launch and phone layout` (sets `Status: done` after the owner's install check)

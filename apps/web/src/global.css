@@ -14,3 +14,34 @@ body {
   line-height: var(--text-body-line);
   -webkit-font-smoothing: antialiased;
 }
+
+/* Phone feel (milestone 4): no tap flash, no font inflation, no page bounce behind the app. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+/* The bottom tab bar's height on phones; 0 where the sidebar is shown. */
+:root {
+  --tabbar: 0px;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --tabbar: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
+
+/* Controls, not content: a long press shouldn't select their labels. */
+button {
+  user-select: none;
+  -webkit-user-select: none;
+}
+

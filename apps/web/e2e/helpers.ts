@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 const apiDir = fileURLToPath(new URL('../../api/', import.meta.url));
 const en: unknown = JSON.parse(readFileSync(new URL('../../../docs/strings/en.json', import.meta.url), 'utf8'));
@@ -64,3 +64,22 @@ export const outboxSize = (page: Page) =>
         };
       }),
   );
+
+/** Runs Setup for a new account against the local API, reading the code from the test outbox. Ends on Today. */
+export async function setUpAccount(page: Page, email: string, passphrase: string) {
+  const visible = (key: string) => page.getByRole('button', { name: exact(key) }).filter({ visible: true });
+  const body = () => d1<{ body: string }>(`select body from dev_outbox where to_addr = '${email}' order by id desc limit 1`)[0]?.body ?? '';
+  await page.goto('/');
+  await page.getByLabel(s('common.email')).fill(email);
+  await page.getByLabel(s('common.passphrase'), { exact: true }).fill(passphrase);
+  await page.getByLabel(s('common.confirmPassphrase')).fill(passphrase);
+  await visible('common.continue').click();
+  await expect.poll(body, { timeout: 30_000 }).toMatch(/\d{6}/);
+  await page.getByLabel(s('setup.verifyEmail.codeLabel')).fill(/\d{6}/.exec(body())?.[0] ?? '');
+  await visible('setup.verifyEmail.verify').click();
+  await expect(page.locator('output')).toHaveText(/\S{4,}/, { timeout: 60_000 });
+  await page.getByLabel(s('setup.recoveryKey.web.savedCheck')).check();
+  await visible('common.continue').click();
+  await page.getByRole('button', { name: exact('setup.passkey.skip') }).or(page.getByRole('button', { name: exact('setup.passkey.open') })).click();
+  await expect(page).toHaveURL(/\/today$/);
+}

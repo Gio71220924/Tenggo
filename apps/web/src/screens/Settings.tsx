@@ -10,6 +10,8 @@ import { addPasskey, passkeysAvailable } from '../lib/passkey';
 import { currentSession } from '../lib/session';
 import ui from '../ui.module.css';
 import css from './Settings.module.css';
+import { SyncStatus } from './Shell';
+import shell from './Shell.module.css';
 
 const when = (unixSeconds: number) =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(unixSeconds * 1000));
@@ -51,6 +53,7 @@ export function Settings() {
   return (
     <div className={css.settings}>
       <h1 className={css.title}>{t('settings.title')}</h1>
+      <SyncStatus className={shell.phoneStatus} />
 
       <section className={css.group} aria-labelledby="security">
         <h2 id="security" className={css.groupTitle}>

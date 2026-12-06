@@ -177,3 +177,10 @@
 .segmentOn {
   background: var(--color-surface-raised);
 }
+
+/* iOS zooms into inputs under 16px: on touch screens this field uses the body size. */
+@media (pointer: coarse) {
+  .select {
+    font-size: var(--text-body-size);
+  }
+}

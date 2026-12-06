@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
+import { accountRoutes } from './account';
 import { authRoutes } from './auth';
 import { deviceRoutes } from './devices';
 import { itemRoutes } from './items';
@@ -29,6 +30,7 @@ export function createApp(deps: Deps) {
   app.route('/', authRoutes(deps));
   app.route('/', deviceRoutes(deps));
   app.route('/', itemRoutes(deps));
+  app.route('/', accountRoutes(deps));
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404));
   app.onError((err, c) => {

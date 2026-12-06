@@ -404,6 +404,11 @@
     "exportFooter": "Exports are decrypted, readable files. Keep them somewhere private, not on a work drive.",
     "deleteAll": "Delete All Data",
     "deleteFooter": "Removes every entry from all your devices and the server. This can't be undone.",
+    "app": "App",
+    "installApp": "Install Tenggo",
+    "install": "Install",
+    "installIos": "In Safari, tap Share, then Add to Home Screen.",
+    "installFooter": "Installed, Tenggo opens in its own window and still opens when you're offline.",
     "backA11y": "Back to Settings"
   },
   "changePassphrase": {

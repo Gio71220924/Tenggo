@@ -3,7 +3,10 @@ import './global.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider, createBrowserRouter } from 'react-router';
+import { listenForInstallPrompt } from './lib/install';
 import { routes } from './routes';
+
+listenForInstallPrompt();
 
 const root = document.getElementById('root');
 if (root) {

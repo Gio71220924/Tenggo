@@ -6,6 +6,7 @@ import { db, loadDevices, setAutoLockMinutes, setDeviceState, useApp } from '../
 import { t } from '../i18n';
 import { AUTO_LOCK_CHOICES } from '../lib/autolock';
 import { setDevice } from '../lib/db';
+import { install, useInstall } from '../lib/install';
 import { addPasskey, passkeysAvailable } from '../lib/passkey';
 import { currentSession } from '../lib/session';
 import ui from '../ui.module.css';
@@ -18,6 +19,7 @@ const when = (unixSeconds: number) =>
 
 export function Settings() {
   const { device, devices, autoLockMinutes } = useApp();
+  const installMode = useInstall();
   const [passkeyError, setPasskeyError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -111,6 +113,28 @@ export function Settings() {
         ) : null}
         <p className={`${ui.help} ${css.footer}`}>{t('settings.devicesFooterWeb')}</p>
       </section>
+
+      {installMode ? (
+        <section className={css.group} aria-labelledby="app">
+          <h2 id="app" className={css.groupTitle}>
+            {t('settings.app')}
+          </h2>
+          <div className={`${ui.card} ${css.rows}`}>
+            <div className={css.row}>
+              <span className={css.rowText}>
+                <span className={css.rowLabel}>{t('settings.installApp')}</span>
+                {installMode === 'ios' ? <span className={ui.help}>{t('settings.installIos')}</span> : null}
+              </span>
+              {installMode === 'prompt' ? (
+                <button type="button" className={ui.pill} onClick={() => void install()}>
+                  {t('settings.install')}
+                </button>
+              ) : null}
+            </div>
+          </div>
+          <p className={`${ui.help} ${css.footer}`}>{t('settings.installFooter')}</p>
+        </section>
+      ) : null}
 
       <section className={css.group} aria-labelledby="yourData">
         <h2 id="yourData" className={css.groupTitle}>

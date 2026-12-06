@@ -68,7 +68,7 @@ One commit each, pushed after each:
 - [x] 03.3 `feat(core): add sync engine and outbox`
 - [x] 03.4 `feat(web): add encrypted local store, api client and lock state`
 - [x] 03.5 `feat(web): add setup flow`
-- [ ] 03.6 `feat(web): add unlock with passphrase and passkey`
+- [x] 03.6 `feat(web): add unlock with passphrase and passkey`
 - [ ] 03.7 `feat(web): add today with autosave and add app`
 - [ ] 03.8 `feat(web): add history, entry view and delete with undo`
 - [ ] 03.9 `feat(web): add settings and json export`

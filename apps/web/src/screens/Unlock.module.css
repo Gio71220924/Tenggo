@@ -1,0 +1,96 @@
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mark {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-lg);
+  border: 0.5px solid var(--color-separator);
+  background: var(--color-surface);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: var(--space-5);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  font-size: var(--text-callout-size);
+  font-weight: 700;
+}
+
+.whoText {
+  display: flex;
+  flex-direction: column;
+}
+
+.email {
+  font-size: var(--text-callout-size);
+  line-height: var(--text-callout-line);
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  padding: var(--space-3) 14px;
+  border-radius: 14px;
+  background: var(--color-fill);
+  font-size: var(--text-callout-size);
+  line-height: var(--text-callout-line);
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-ink-muted);
+  font-size: var(--text-footnote-size);
+}
+
+.or span {
+  flex: 1;
+  height: 0.5px;
+  background: var(--color-separator);
+}
+
+.notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px var(--space-4);
+}
+
+.notes li + li {
+  border-top: 0.5px solid var(--color-separator);
+}
+
+.noteTitle {
+  font-size: var(--text-callout-size);
+  line-height: var(--text-callout-line);
+  font-weight: 600;
+}

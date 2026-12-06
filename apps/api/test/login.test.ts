@@ -39,6 +39,18 @@ describe('login', () => {
     expect((await attempt(h, user.email, b64(user.authKey))).status).toBe(201);
   });
 
+  it('checks parallel guesses one at a time, so they cannot get past the limit', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    const replies = await Promise.all(Array.from({ length: 10 }, () => attempt(h, user.email, rand(32))));
+    const checked = replies.filter((r) => r.status === 401).length;
+    expect(checked).toBeGreaterThanOrEqual(1);
+    expect(checked).toBeLessThanOrEqual(3);
+    expect(replies.every((r) => r.status === 401 || r.status === 429)).toBe(true);
+    for (let i = checked; i < 3; i++) await attempt(h, user.email, rand(32));
+    expect(errorOf(await attempt(h, user.email, b64(user.authKey))).error).toBe('rate_limited');
+  });
+
   it('locks unknown emails the same way', async () => {
     const h = harness();
     for (let i = 0; i < 3; i++) await attempt(h, 'nobody@example.com', rand(32));

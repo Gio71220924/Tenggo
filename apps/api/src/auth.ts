@@ -27,7 +27,7 @@ import {
 } from '@tenggo/core/server';
 import en from '../../../docs/strings/en.json';
 import { clientIp, fail, hashKey, readJson, seconds, secret, send, type AppEnv, type Deps } from './http';
-import { assertOpen, clear, hit, rules } from './limits';
+import { claimAll, clear, release, releaseAll, rules } from './limits';
 
 const MINUTE = 60_000;
 const CODE_TTL = 10 * MINUTE;
@@ -84,28 +84,37 @@ export function authRoutes(deps: Deps) {
     const email = normalizeEmail((await readJson(c, EmailCodeRequest)).email);
     const now = deps.now();
     const emailKey = await hashKey(email);
-    const limitKeys = [`code:e:${emailKey}`, `code:ip:${await hashKey(clientIp(c))}`] as const;
-    await assertOpen(c.env.DB, [...limitKeys], now);
-    const last = await c.env.DB.prepare('select sent_at from email_codes where email_hash = ?').bind(emailKey).first<{ sent_at: number }>();
-    if (last && now - last.sent_at < RESEND_AFTER) throw fail(429, 'rate_limited', { retryAfter: Math.ceil((last.sent_at + RESEND_AFTER - now) / 1000) });
-    await hit(c.env.DB, limitKeys[0], rules.codeEmail, now);
-    await hit(c.env.DB, limitKeys[1], rules.codeIp, now);
-
-    const exists = await c.env.DB.prepare('select 1 from accounts where email_norm = ?').bind(email).first();
-    const code = sixDigits();
-    const codeHash = exists ? randomBytes(32) : await emailCodeDigest(secret(c.env.EMAIL_CODE_SECRET), email, code);
-    await c.env.DB.prepare(
-      `insert into email_codes (email_hash, code_hash, expires_at, tries, sent_at) values (?1, ?2, ?3, 0, ?4)
-       on conflict (email_hash) do update set code_hash = ?2, expires_at = ?3, tries = 0, sent_at = ?4`,
-    )
-      .bind(emailKey, base64UrlNoPad(codeHash), now + CODE_TTL, now)
-      .run();
-    await deps.sendEmail(
-      c.env,
-      exists
-        ? { to: email, subject: en.emails.signupExistingSubject, text: en.emails.signupExistingBody }
-        : { to: email, subject: fill(en.emails.codeSubject, { code }), text: fill(en.emails.codeBody, { code }) },
+    const claims = await claimAll(
+      c.env.DB,
+      [
+        [`code:e:${emailKey}`, rules.codeEmail],
+        [`code:ip:${await hashKey(clientIp(c))}`, rules.codeIp],
+      ],
+      now,
     );
+    let sent = false;
+    try {
+      const last = await c.env.DB.prepare('select sent_at from email_codes where email_hash = ?').bind(emailKey).first<{ sent_at: number }>();
+      if (last && now - last.sent_at < RESEND_AFTER) throw fail(429, 'rate_limited', { retryAfter: Math.ceil((last.sent_at + RESEND_AFTER - now) / 1000) });
+      const exists = await c.env.DB.prepare('select 1 from accounts where email_norm = ?').bind(email).first();
+      const code = sixDigits();
+      const codeHash = exists ? randomBytes(32) : await emailCodeDigest(secret(c.env.EMAIL_CODE_SECRET), email, code);
+      await c.env.DB.prepare(
+        `insert into email_codes (email_hash, code_hash, expires_at, tries, sent_at) values (?1, ?2, ?3, 0, ?4)
+         on conflict (email_hash) do update set code_hash = ?2, expires_at = ?3, tries = 0, sent_at = ?4`,
+      )
+        .bind(emailKey, base64UrlNoPad(codeHash), now + CODE_TTL, now)
+        .run();
+      await deps.sendEmail(
+        c.env,
+        exists
+          ? { to: email, subject: en.emails.signupExistingSubject, text: en.emails.signupExistingBody }
+          : { to: email, subject: fill(en.emails.codeSubject, { code }), text: fill(en.emails.codeBody, { code }) },
+      );
+      sent = true;
+    } finally {
+      await releaseAll(c.env.DB, claims, now, sent);
+    }
     return send(c, Ok, { ok: true });
   });
 
@@ -153,18 +162,30 @@ export function authRoutes(deps: Deps) {
     const email = normalizeEmail(body.email);
     const now = deps.now();
     const emailKey = `login:e:${await hashKey(email)}`;
-    const ipKey = `login:ip:${await hashKey(clientIp(c))}`;
-    await assertOpen(c.env.DB, [emailKey, ipKey], now);
-    const account = await c.env.DB.prepare('select id, auth_hash from accounts where email_norm = ? and deleted_at is null')
-      .bind(email)
-      .first<{ id: string; auth_hash: string }>();
-    const matches = await checkAuthKey(fromBase64Url(body.authKey), account ? fromBase64Url(account.auth_hash) : NO_HASH);
-    if (!account || !matches) {
-      await hit(c.env.DB, emailKey, rules.loginEmail, now);
-      await hit(c.env.DB, ipKey, rules.loginIp, now);
-      throw fail(401, 'unauthorized');
+    const [emailClaim, ipClaim] = await claimAll(
+      c.env.DB,
+      [
+        [emailKey, rules.loginEmail],
+        [`login:ip:${await hashKey(clientIp(c))}`, rules.loginIp],
+      ],
+      now,
+    );
+    let account: { id: string; auth_hash: string } | null | undefined;
+    let ok = false;
+    try {
+      account = await c.env.DB.prepare('select id, auth_hash from accounts where email_norm = ? and deleted_at is null')
+        .bind(email)
+        .first<{ id: string; auth_hash: string }>();
+      ok = (await checkAuthKey(fromBase64Url(body.authKey), account ? fromBase64Url(account.auth_hash) : NO_HASH)) && account !== null;
+    } finally {
+      if (ok) {
+        await clear(c.env.DB, emailKey);
+        if (ipClaim) await release(c.env.DB, ipClaim, now, false);
+      } else {
+        await releaseAll(c.env.DB, [emailClaim, ipClaim].filter((x) => x !== undefined), now, true);
+      }
     }
-    await clear(c.env.DB, emailKey);
+    if (!ok || !account) throw fail(401, 'unauthorized');
 
     const deviceId = crypto.randomUUID();
     const d = body.device;

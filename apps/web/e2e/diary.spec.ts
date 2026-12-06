@@ -10,6 +10,8 @@ const DID = 'Reconciled the Q4 vendor ledger';
 const EDITED = 'Reconciled the Q4 vendor ledger and fixed the rounding';
 const INSTRUCTION = 'Send the summary to finance by Friday';
 let code = '';
+/** Other specs share the D1, so every count is scoped to this account. */
+const MINE = `account_id = (select id from accounts where email_norm = '${EMAIL}')`;
 
 test.describe.configure({ mode: 'serial' });
 
@@ -61,7 +63,7 @@ test('write an entry; IndexedDB holds only ciphertext', async () => {
   const stored = await dumpIndexedDb(page);
   expect(stored).toContain('ciphertext');
   for (const secret of [DID, INSTRUCTION, PASSPHRASE]) expect(stored).not.toContain(secret);
-  expect(d1<{ n: number }>(`select count(*) as n from items where kind = 'entry' and deleted = 0`)[0]?.n).toBe(1);
+  expect(d1<{ n: number }>(`select count(*) as n from items where ${MINE} and kind = 'entry' and deleted = 0`)[0]?.n).toBe(1);
 });
 
 test('lock, then unlock with the passphrase', async () => {
@@ -82,11 +84,11 @@ test('edit offline, then resync on reconnect', async () => {
   await expect(page.getByText(s('common.offlineSyncLater'))).toBeVisible();
   await page.waitForTimeout(3_000);
   expect(await outboxSize(page)).toBeGreaterThan(0);
-  expect(d1<{ version: number }>(`select version from items where kind = 'entry'`)[0]?.version).toBe(1);
+  expect(d1<{ version: number }>(`select version from items where ${MINE} and kind = 'entry'`)[0]?.version).toBe(1);
 
   await page.context().setOffline(false);
   await synced();
-  expect(d1<{ version: number }>(`select version from items where kind = 'entry'`)[0]?.version).toBe(2);
+  expect(d1<{ version: number }>(`select version from items where ${MINE} and kind = 'entry'`)[0]?.version).toBe(2);
 });
 
 test('history shows the entry; delete it and undo', async () => {
@@ -106,7 +108,7 @@ test('history shows the entry; delete it and undo', async () => {
   await expect(page.locator('article').getByText(EDITED)).toBeVisible();
   await page.waitForTimeout(7_000);
   await synced();
-  expect(d1<{ n: number }>(`select count(*) as n from items where kind = 'entry' and deleted = 0`)[0]?.n).toBe(1);
+  expect(d1<{ n: number }>(`select count(*) as n from items where ${MINE} and kind = 'entry' and deleted = 0`)[0]?.n).toBe(1);
 });
 
 test('export JSON', async () => {
@@ -129,7 +131,7 @@ test('delete for good after the undo window', async () => {
   await expect(page.getByRole('heading', { name: s('history.emptyTitle') })).toBeVisible();
   await page.waitForTimeout(7_000);
   await synced();
-  expect(d1<{ deleted: number }>(`select deleted from items where kind = 'entry'`)[0]?.deleted).toBe(1);
+  expect(d1<{ deleted: number }>(`select deleted from items where ${MINE} and kind = 'entry'`)[0]?.deleted).toBe(1);
 });
 
 test('strict CSP and SRI on every script', async () => {

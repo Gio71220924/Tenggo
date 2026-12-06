@@ -1,6 +1,6 @@
 # Phase 05 — Device approval, browser to browser (`apps/web`)
 
-Status: in-progress
+Status: done
 
 ## Goal
 
@@ -43,19 +43,21 @@ All approved by the owner as recommended (2026-12-06); recorded in `docs/decisio
 
 ## Acceptance criteria
 
-- [ ] A new browser signs in with email and passphrase, waits on `/approve`, and shows a 6-digit code; the existing browser's Settings shows the request with the same code; approving with the passphrase opens the diary on the new browser with every entry.
-- [ ] Both sides compute the code from the keys; a Playwright test where the approver's device list carries a swapped public key shows a different code on each side.
-- [ ] Deny and expiry both leave nothing decrypted and nothing stored on the waiting browser (IndexedDB checked in the test); the waiting screen shows the denied or expired state.
-- [ ] A wrong passphrase on the approving browser approves nothing and shows the existing wrong-passphrase copy.
-- [ ] Offline, the approve and deny buttons are disabled (screens.md).
-- [ ] The newly approved browser can lock, unlock with the passphrase, and add a passkey.
+- [x] A new browser signs in with email and passphrase, waits on `/approve`, and shows a 6-digit code; the existing browser's Settings shows the request with the same code; approving with the passphrase opens the diary on the new browser with every entry.
+- [x] Both sides compute the code from the keys; a Playwright test where the approver's device list carries a swapped public key shows a different code on each side.
+- [x] Deny and expiry both leave nothing decrypted and nothing stored on the waiting browser (IndexedDB checked in the test); the waiting screen shows the denied or expired state.
+- [x] A wrong passphrase on the approving browser approves nothing and shows the existing wrong-passphrase copy.
+- [x] Offline, the approve and deny buttons are disabled (screens.md).
+- [x] The newly approved browser can lock, unlock with the passphrase, and add a passkey.
 
 Standing rules:
 
-- [ ] No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs or emails.
-- [ ] All UI text comes from `docs/strings/en.json` keys.
-- [ ] All colors, type, spacing and radii come from `packages/ui-tokens`.
-- [ ] Types check and lint pass in every package.
+- [x] No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs or emails.
+- [x] All UI text comes from `docs/strings/en.json` keys.
+- [x] All colors, type, spacing and radii come from `packages/ui-tokens`.
+- [x] Types check and lint pass in every package.
+
+Verified 2026-12-06 by `e2e/approval.spec.ts` (two browser contexts: approve, wrong passphrase, deny, swapped key, offline buttons, expiry, lock and unlock, passkey through a virtual authenticator with PRF), plus `pnpm test`, `pnpm typecheck` and `pnpm lint`. The other specs now scope their D1 counts to their own account, since this spec adds an entry to the shared local D1.
 
 ## Steps
 
@@ -64,4 +66,4 @@ One commit each, pushed after each:
 - [x] 05.1 `docs: reword milestone 5 for browser to browser approval` (decisions A to G, `en.json` keys)
 - [x] 05.2 `feat(web): sign in on a new browser and wait for approval`
 - [x] 05.3 `feat(web): approve or deny a new browser from settings`
-- [ ] 05.4 `test(web): cover approval, swapped key, deny and expiry` (sets `Status: done`)
+- [x] 05.4 `test(web): cover approval, swapped key, deny and expiry` (sets `Status: done`)

@@ -5,6 +5,7 @@ import { boot, lockApp, useApp } from './app-state';
 import { t } from './i18n';
 import { startAutoLock } from './lib/autolock';
 import styles from './routes.module.css';
+import { Approve } from './screens/Approve';
 import { Export } from './screens/Export';
 import { History } from './screens/History';
 import { Settings } from './screens/Settings';
@@ -40,9 +41,10 @@ function Root() {
   }, [phase, minutes, navigate]);
 
   if (phase === 'loading') return null;
-  if (phase === 'setup' && pathname !== '/setup') return <Navigate to="/setup" replace />;
+  // A browser with no device: Setup, or sign in as a new browser and wait for approval (milestone 5).
+  if (phase === 'setup' && !['/setup', '/unlock', '/approve'].includes(pathname)) return <Navigate to="/setup" replace />;
   if (phase === 'locked' && pathname !== '/unlock') return <Navigate to="/unlock" replace />;
-  if (phase === 'locked') return <Unlock autoLockMinutes={minutes} />;
+  if (phase === 'locked' || (phase === 'setup' && pathname === '/unlock')) return <Unlock autoLockMinutes={minutes} />;
   if (phase === 'unlocked' && (pathname === '/unlock' || pathname === '/setup' || pathname === '/')) return <Navigate to="/today" replace />;
   return <Outlet />;
 }
@@ -52,6 +54,7 @@ export const routes: RouteObject[] = [
     element: <Root />,
     children: [
       { path: '/setup', element: <Setup /> },
+      { path: '/approve', element: <Approve /> },
       {
         element: <Shell />,
         children: [

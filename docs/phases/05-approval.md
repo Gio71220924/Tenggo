@@ -62,6 +62,6 @@ Standing rules:
 One commit each, pushed after each:
 
 - [x] 05.1 `docs: reword milestone 5 for browser to browser approval` (decisions A to G, `en.json` keys)
-- [ ] 05.2 `feat(web): sign in on a new browser and wait for approval`
+- [x] 05.2 `feat(web): sign in on a new browser and wait for approval`
 - [ ] 05.3 `feat(web): approve or deny a new browser from settings`
 - [ ] 05.4 `test(web): cover approval, swapped key, deny and expiry` (sets `Status: done`)

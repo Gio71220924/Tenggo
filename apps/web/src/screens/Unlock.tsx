@@ -1,12 +1,15 @@
-// Unlock on this browser (WebUnlock artboard, docs/screens.md; decision 43: the new-browser path is milestone 5).
+// Unlock on this browser (WebUnlock artboard, docs/screens.md). With no device here it is the new-browser state:
+// email and passphrase, then `/approve` (milestone 5).
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { DecryptionError } from '@tenggo/core';
 import { enterUnlocked, useApp } from '../app-state';
 import { t } from '../i18n';
+import { ApiError, OfflineError } from '../lib/api';
 import { lockedUntil, triesLeft } from '../lib/autolock';
 import { passkeysAvailable, unlockWithPasskey } from '../lib/passkey';
 import { unlockWithPassphrase } from '../lib/session';
+import { signIn } from '../lib/signin';
 import { Field, Mark, countdown, useNow } from '../ui';
 import ui from '../ui.module.css';
 import css from './Unlock.module.css';
@@ -14,33 +17,51 @@ import css from './Unlock.module.css';
 export function Unlock({ autoLockMinutes }: { autoLockMinutes: number }) {
   const { device } = useApp();
   const navigate = useNavigate();
+  const expiredNote = (useLocation().state as { expired?: boolean } | null)?.expired === true;
   const now = useNow();
+  const [email, setEmail] = useState('');
   const [passphrase, setPassphrase] = useState('');
   const [failures, setFailures] = useState(0);
   const [lastFailure, setLastFailure] = useState(0);
+  /** The API's own wait after too many sign-in tries (429). */
+  const [blockedUntil, setBlockedUntil] = useState(0);
+  const [failed, setFailed] = useState<string | null>(null);
   const [passkeyFailed, setPasskeyFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (!device) return null;
 
-  const until = lockedUntil(failures, lastFailure);
-  const waiting = until !== null && until > now;
-  const hasPasskey = !!device.prfSeedWrap && !!device.credentialId;
+  const until = Math.max(lockedUntil(failures, lastFailure) ?? 0, blockedUntil);
+  const waiting = until > now;
+  const hasPasskey = !!device?.prfSeedWrap && !!device.credentialId;
 
   async function open() {
     await enterUnlocked();
     navigate('/today', { replace: true });
   }
 
+  const miss = () => {
+    setFailures((n) => n + 1);
+    setLastFailure(Date.now());
+  };
+
   async function withPassphrase() {
     setBusy(true);
+    setFailed(null);
     try {
-      await unlockWithPassphrase(device as NonNullable<typeof device>, passphrase);
-      setPassphrase('');
-      await open();
+      if (device) {
+        await unlockWithPassphrase(device, passphrase);
+        setPassphrase('');
+        await open();
+      } else {
+        await signIn(email.trim(), passphrase);
+        setPassphrase('');
+        navigate('/approve');
+      }
     } catch (err) {
-      if (!(err instanceof DecryptionError)) throw err;
-      setFailures((n) => n + 1);
-      setLastFailure(Date.now());
+      if (err instanceof DecryptionError || (err instanceof ApiError && err.status === 401)) miss();
+      else if (err instanceof ApiError && err.status === 429) {
+        const retryAfter = (err.body as { retryAfter?: number } | null)?.retryAfter ?? 60;
+        setBlockedUntil(Date.now() + retryAfter * 1000);
+      } else setFailed(err instanceof OfflineError ? t('common.offlineAction') : t('common.requestFailed'));
     } finally {
       setBusy(false);
     }
@@ -56,7 +77,10 @@ export function Unlock({ autoLockMinutes }: { autoLockMinutes: number }) {
     }
   }
 
-  const wrong = failures > 0 && !waiting && triesLeft(failures) > 0 ? t('lock.web.wrongPassphrase', { count: triesLeft(failures) }) : null;
+  const wrong =
+    failures > 0 && !waiting && triesLeft(failures) > 0
+      ? t(device ? 'lock.web.wrongPassphrase' : 'lock.web.wrongEmailOrPassphrase', { count: triesLeft(failures) })
+      : failed;
 
   return (
     <div className={ui.page}>
@@ -71,18 +95,35 @@ export function Unlock({ autoLockMinutes }: { autoLockMinutes: number }) {
           className={`${ui.card} ${css.form}`}
           onSubmit={(e) => {
             e.preventDefault();
-            if (passphrase && !waiting && !busy) void withPassphrase();
+            if (passphrase && (device || email.trim()) && !waiting && !busy) void withPassphrase();
           }}
         >
-          <div className={css.who}>
-            <span className={css.avatar} aria-hidden="true">
-              {device.email.charAt(0).toUpperCase()}
-            </span>
-            <span className={css.whoText}>
-              <span className={ui.help}>{t('lock.web.signedInAs', { email: '' }).trim()}</span>
-              <span className={css.email}>{device.email}</span>
-            </span>
-          </div>
+          {expiredNote && !device ? (
+            <p className={css.note} role="status">
+              {t('webApprove.expired')}
+            </p>
+          ) : null}
+          {device ? (
+            <div className={css.who}>
+              <span className={css.avatar} aria-hidden="true">
+                {device.email.charAt(0).toUpperCase()}
+              </span>
+              <span className={css.whoText}>
+                <span className={ui.help}>{t('lock.web.signedInAs', { email: '' }).trim()}</span>
+                <span className={css.email}>{device.email}</span>
+              </span>
+            </div>
+          ) : (
+            <Field
+              label={t('common.email')}
+              type="email"
+              autoComplete="username"
+              autoCapitalize="none"
+              placeholder={t('common.emailPlaceholder')}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          )}
 
           {passkeyFailed ? <p className={css.note}>{t('lock.web.passkeyFailed')}</p> : null}
           {hasPasskey && passkeysAvailable() ? (
@@ -107,9 +148,9 @@ export function Unlock({ autoLockMinutes }: { autoLockMinutes: number }) {
             value={passphrase}
             disabled={waiting}
             onChange={(e) => setPassphrase(e.target.value)}
-            error={waiting ? t('lock.web.lockedOut', { countdown: countdown(Math.ceil(((until ?? 0) - now) / 1000)) }) : wrong}
+            error={waiting ? t('lock.web.lockedOut', { countdown: countdown(Math.ceil((until - now) / 1000)) }) : wrong}
           />
-          <button type="submit" className={hasPasskey ? ui.secondary : ui.primary} disabled={!passphrase || waiting || busy}>
+          <button type="submit" className={hasPasskey ? ui.secondary : ui.primary} disabled={!passphrase || (!device && !email.trim()) || waiting || busy}>
             {t('lock.web.unlock')}
           </button>
         </form>
@@ -128,6 +169,11 @@ export function Unlock({ autoLockMinutes }: { autoLockMinutes: number }) {
             <span className={ui.help}>{t('lock.web.noteAutoLockBody')}</span>
           </li>
         </ul>
+        {device ? null : (
+          <p className={ui.foot}>
+            {t('lock.web.newPrefix')} <Link to="/setup">{t('lock.web.setUp')}</Link>
+          </p>
+        )}
       </main>
     </div>
   );

@@ -1,0 +1,98 @@
+// Sign in on a new browser (docs/screens.md, Unlock new browser and WebApprove). The passphrase proves the account;
+// the vault key comes only from another device's approval. Until then the keys stay in memory (decision 56).
+import {
+  LoginResponse,
+  PreloginResponse,
+  StatusResponse,
+  approvalCode,
+  base64UrlNoPad,
+  deriveDeviceKeys,
+  derivePassphraseKeys,
+  formatApprovalCode,
+  fromBase64Url,
+  generateDeviceSeed,
+  signStatus,
+  wrapDeviceSeed,
+  type DeviceKeys,
+  type Sodium,
+} from '@tenggo/core';
+import { request } from './api';
+import { setDevice, type DeviceRecord, type TenggoDb } from './db';
+import { openSession, sodium } from './session';
+
+export interface Waiting {
+  s: Sodium;
+  email: string;
+  kdfSalt: string;
+  kdfParams: DeviceRecord['kdfParams'];
+  kek: Uint8Array;
+  seed: Uint8Array;
+  keys: DeviceKeys;
+  deviceId: string;
+  /** Unix seconds. */
+  expiresAt: number;
+  /** "482 913", computed here from this browser's own keys. */
+  code: string;
+}
+
+let waiting: Waiting | null = null;
+export const currentWaiting = () => waiting;
+
+/** Prelogin, Argon2id, login. Throws ApiError 401 for a wrong email or passphrase. */
+export async function signIn(email: string, passphrase: string): Promise<Waiting> {
+  discardWaiting();
+  const s = await sodium();
+  const pre = await request(PreloginResponse, 'POST', '/v1/auth/prelogin', { body: { email } });
+  const { kek, authKey } = derivePassphraseKeys(s, passphrase, fromBase64Url(pre.kdfSalt), pre.kdfParams);
+  const seed = generateDeviceSeed(s);
+  const keys = deriveDeviceKeys(s, seed);
+  try {
+    const login = await request(LoginResponse, 'POST', '/v1/auth/login', {
+      body: { email, authKey: base64UrlNoPad(authKey), device: { platform: 'web', boxPublicKey: base64UrlNoPad(keys.box.publicKey), signPublicKey: base64UrlNoPad(keys.sign.publicKey) } },
+    });
+    const code = formatApprovalCode(approvalCode(s, keys.box.publicKey, keys.sign.publicKey, login.deviceId));
+    waiting = { s, email, kdfSalt: pre.kdfSalt, kdfParams: pre.kdfParams, kek, seed, keys, deviceId: login.deviceId, expiresAt: login.expiresAt, code };
+    return waiting;
+  } catch (err) {
+    for (const k of [kek, seed, keys.box.privateKey, keys.sign.privateKey]) k.fill(0);
+    throw err;
+  } finally {
+    authKey.fill(0);
+  }
+}
+
+/** One poll of GET /devices/:id/status, signed with this browser's key (decision 22). */
+export function checkStatus(w: Waiting) {
+  const t = Math.floor(Date.now() / 1000);
+  const sig = base64UrlNoPad(signStatus(w.s, w.keys.sign.privateKey, w.deviceId, t));
+  return request(StatusResponse, 'GET', `/v1/devices/${w.deviceId}/status?t=${t}&sig=${sig}`);
+}
+
+/** Approved: opens the seal first (a bad seal stores nothing), then wraps the seed under kek and stores the device. */
+export async function finishApproval(db: TenggoDb, w: Waiting, vkSeal: string, vkVersion: number) {
+  const record: DeviceRecord = {
+    accountId: null,
+    deviceId: w.deviceId,
+    email: w.email,
+    kdfSalt: w.kdfSalt,
+    kdfParams: w.kdfParams,
+    seedWrap: base64UrlNoPad(wrapDeviceSeed(w.s, w.kek, w.seed, w.deviceId)),
+    prfSeedWrap: null,
+    credentialId: null,
+    vkSeal,
+    vkVersion,
+    recoveryKeyWrap: null,
+  };
+  // The session now owns the seed and device keys; only kek is left to clear.
+  openSession(w.s, record, w.seed);
+  await setDevice(db, record);
+  w.kek.fill(0);
+  waiting = null;
+}
+
+/** Denied, expired, or left: overwrite the keys. Nothing was stored. */
+export function discardWaiting() {
+  if (!waiting) return;
+  for (const k of [waiting.kek, waiting.seed, waiting.keys.box.privateKey, waiting.keys.sign.privateKey]) k.fill(0);
+  waiting = null;
+}

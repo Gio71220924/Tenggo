@@ -1,6 +1,6 @@
 // Setup (WebSetup artboard, docs/screens.md): account, email code, recovery key, optional passkey.
 import { useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { CreateAccountResponse, ErrorBody, Ok } from '@tenggo/core';
 import { db, enterUnlocked } from '../app-state';
 import { t } from '../i18n';
@@ -252,6 +252,11 @@ export function Setup() {
             <p className={ui.help}>{t('setup.passkey.prfNote')}</p>
           </StepCard>
         </ol>
+        {step === 1 ? (
+          <p className={ui.foot}>
+            {t('setup.web.alreadyPrefix')} <Link to="/unlock">{t('setup.web.unlockInstead')}</Link>
+          </p>
+        ) : null}
       </main>
     </div>
   );

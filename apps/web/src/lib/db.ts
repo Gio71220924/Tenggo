@@ -5,7 +5,8 @@ import type { z } from 'zod';
 
 /** This browser's device, set up in Setup. Binary values are base64url. */
 export interface DeviceRecord {
-  accountId: string;
+  /** Known on the setup browser only; a browser added by approval never learns it, and nothing reads it. */
+  accountId: string | null;
   deviceId: string;
   email: string;
   kdfSalt: string;

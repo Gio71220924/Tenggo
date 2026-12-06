@@ -114,8 +114,16 @@
   width: 27px;
   height: 27px;
   border-radius: var(--radius-pill);
+  /* The thumb is white in both themes: ink in dark, surface in light. */
   background: var(--color-ink);
+  box-shadow: var(--shadow-thumb);
   transition: transform 0.2s;
+}
+
+@media (prefers-color-scheme: light) {
+  .switch::after {
+    background: var(--color-surface);
+  }
 }
 
 .switch:checked {

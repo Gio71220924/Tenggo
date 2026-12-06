@@ -17,6 +17,7 @@ A private, end-to-end encrypted work diary for iPhone and web. Each workday the 
 | `docs/design/system/` | Brand book and tokens |
 | `docs/assets/` | Logo SVGs, app icons, favicons, the Manrope font |
 | `docs/accounts-and-secrets.md` | Accounts the owner creates and every secret's name |
+| `docs/deploy.md` | How the milestone 3 preview is deployed (Worker `preview` env, Vercel) |
 
 ## Repo layout
 

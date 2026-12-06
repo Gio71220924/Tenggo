@@ -17,3 +17,21 @@ database_name = "tenggo"
 # Placeholder for local runs. The real id comes from `wrangler d1 create tenggo` at deploy (milestone 7).
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
+
+# Milestone 3 preview (decision 40): `pnpm --filter @tenggo/api deploy:preview` to a workers.dev address.
+# Env sections inherit no vars or bindings, so all of them are repeated here. EMAIL_TRANSPORT is never set
+# here, and dev_outbox never exists remotely (decision 41). Steps: docs/deploy.md.
+[env.preview]
+name = "tenggo-api-preview"
+
+[env.preview.vars]
+EMAIL_FROM = "Tenggo <onboarding@resend.dev>"
+# The Vercel project's address, once it exists (step 03.13). The only origin CORS allows.
+WEB_ORIGIN = "https://tenggo-web.vercel.app"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "tenggo-preview"
+# From `wrangler d1 create tenggo-preview` (step 03.13).
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

@@ -7,7 +7,9 @@
     "dev": "wrangler dev",
     "db:migrate": "wrangler d1 migrations apply tenggo --local",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:migrate:preview": "wrangler d1 migrations apply tenggo-preview --remote --env preview",
+    "deploy:preview": "wrangler deploy --env preview"
   },
   "dependencies": {
     "@tenggo/core": "workspace:*",

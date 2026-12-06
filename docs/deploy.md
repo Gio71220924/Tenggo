@@ -1,0 +1,38 @@
+# Deploying the milestone 3 preview
+
+The API goes to a `workers.dev` address with its own D1 (`tenggo-preview`), and the web app to a Vercel project (decision 40). The custom domain and tagged-release deploys come in milestone 7.
+
+Secrets are typed into `wrangler secret put` prompts only. Never paste one into chat, a commit or a `VITE_` variable.
+
+## Once: API (Cloudflare)
+
+Run from `apps/api`:
+
+1. `pnpm exec wrangler login`
+2. `pnpm exec wrangler d1 create tenggo-preview`, then put the printed `database_id` in `[[env.preview.d1_databases]]` in `wrangler.toml`.
+3. `pnpm db:migrate:preview` (applies `migrations/` only; `test/dev-outbox.sql` is never applied remotely).
+4. Each secret, with a fresh `openssl rand -hex 32` value for the three HMAC keys:
+   - `pnpm exec wrangler secret put FAKE_SALT_SECRET --env preview`
+   - `pnpm exec wrangler secret put EMAIL_CODE_SECRET --env preview`
+   - `pnpm exec wrangler secret put ACCESS_TOKEN_SECRET --env preview`
+   - `pnpm exec wrangler secret put RESEND_API_KEY --env preview` (sending access only). Resend's test sender delivers only to the Resend account's own address (decision 30).
+5. `pnpm deploy:preview`, and note the `https://tenggo-api-preview.<account>.workers.dev` address.
+
+## Once: web (Vercel)
+
+1. Import the GitHub repo as a Vercel project with **Root Directory** `apps/web`. `apps/web/vercel.json` sets the build and the security headers.
+2. Environment variables (Production and Preview):
+   - `VITE_API_URL` = the workers.dev address from step 5. Not a secret: it ships in the bundle and the CSP's `connect-src`.
+   - `ENABLE_EXPERIMENTAL_COREPACK` = `1`, so Vercel uses the `packageManager` pnpm version.
+3. Deploy, and note the project's stable address (for example `https://tenggo-web.vercel.app`).
+4. If that address differs from `WEB_ORIGIN` in `[env.preview.vars]`, change it in `wrangler.toml` and run `pnpm deploy:preview` again: CORS allows only that origin.
+
+## Check
+
+- Open the web address: Setup, the code email, write an entry, lock, unlock.
+- The response headers include the CSP `frame-ancestors 'none'`, and `index.html` has the CSP meta with the workers.dev origin in `connect-src`.
+
+## Later deploys
+
+- API: `pnpm db:migrate:preview` when `migrations/` changed, then `pnpm deploy:preview` (from `apps/api`).
+- Web: every push to `main` deploys through Vercel's Git integration.

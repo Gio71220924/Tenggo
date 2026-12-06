@@ -1,8 +1,9 @@
 // App-wide state, read by screens through useApp(). Decrypted data lives here only while unlocked.
 import { useSyncExternalStore } from 'react';
-import { DevicesResponse } from '@tenggo/core';
+import { DevicesResponse, type DeviceInfoBody } from '@tenggo/core';
+import { DEFAULT_AUTO_LOCK_MINUTES } from './lib/autolock';
 import { request } from './lib/api';
-import { TenggoDb, getDevice, getMeta, type DeviceRecord } from './lib/db';
+import { TenggoDb, getDevice, getMeta, setMeta, type DeviceRecord } from './lib/db';
 import { loadDiary, mergeDuplicateDays, type Diary } from './lib/diary';
 import { accessToken, currentSession, lock } from './lib/session';
 import { syncNow } from './lib/sync';
@@ -17,10 +18,12 @@ export interface AppState {
   diary: Diary | null;
   online: boolean;
   syncedAt: number | null;
-  deviceCount: number | null;
+  /** This account's devices from the last GET /devices; kept while offline. */
+  devices: DeviceInfoBody[] | null;
+  autoLockMinutes: number;
 }
 
-let state: AppState = { phase: 'loading', device: null, diary: null, online: true, syncedAt: null, deviceCount: null };
+let state: AppState = { phase: 'loading', device: null, diary: null, online: true, syncedAt: null, devices: null, autoLockMinutes: DEFAULT_AUTO_LOCK_MINUTES };
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<AppState>) {
@@ -39,7 +42,8 @@ export const appState = () => state;
 /** Reads this browser's device: none means Setup, one means the lock screen. */
 export async function boot() {
   const device = (await getDevice(db)) ?? null;
-  set({ device, phase: !device ? 'setup' : currentSession() ? 'unlocked' : 'locked' });
+  const autoLockMinutes = (await getMeta<number>(db, 'autoLockMinutes')) ?? DEFAULT_AUTO_LOCK_MINUTES;
+  set({ device, autoLockMinutes, phase: !device ? 'setup' : currentSession() ? 'unlocked' : 'locked' });
 }
 
 /** Rebuilds the decrypted diary from local storage, merging same-day duplicates first (decision 10). */
@@ -78,7 +82,7 @@ export function sync(): Promise<void> {
         const outcome = await syncNow(db);
         set({ online: outcome !== 'offline' });
         await refresh();
-        if (outcome === 'synced') void countDevices();
+        if (outcome === 'synced') void loadDevices();
       } while (again);
     } catch {
       set({ online: true });
@@ -89,14 +93,24 @@ export function sync(): Promise<void> {
   return running;
 }
 
-async function countDevices() {
+/** Refreshes the device list. Offline or failing, the last list stays. */
+export async function loadDevices() {
   try {
     const { devices } = await request(DevicesResponse, 'GET', '/v1/devices', { token: await accessToken() });
-    set({ deviceCount: devices.filter((d) => d.status === 'active').length });
+    set({ devices });
   } catch {
-    // The count is informational; it stays as it was.
+    // Informational: the last list stays.
   }
 }
+
+/** Auto-Lock is a local, unencrypted setting (decision 44). */
+export async function setAutoLockMinutes(minutes: number) {
+  await setMeta(db, 'autoLockMinutes', minutes);
+  set({ autoLockMinutes: minutes });
+}
+
+/** Keeps the app's copy of this browser's device record in step after a local change (passkey on or off). */
+export const setDeviceState = (device: DeviceRecord) => set({ device });
 
 export async function enterUnlocked() {
   set({ phase: 'unlocked', device: currentSession()?.device ?? state.device });
@@ -107,5 +121,5 @@ export async function enterUnlocked() {
 /** Drops the keys and every decrypted value, then shows the lock screen. */
 export function lockApp() {
   lock();
-  set({ phase: state.device ? 'locked' : 'setup', diary: null });
+  set({ phase: state.device ? 'locked' : 'setup', diary: null, devices: null });
 }

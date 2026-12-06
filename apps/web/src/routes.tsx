@@ -1,12 +1,13 @@
 // Web routes (docs/screens.md "Navigation map"). The root sends each phase to its screen and runs auto-lock.
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate, type RouteObject } from 'react-router';
-import { boot, db, lockApp, useApp } from './app-state';
+import { boot, lockApp, useApp } from './app-state';
 import { t } from './i18n';
-import { DEFAULT_AUTO_LOCK_MINUTES, startAutoLock } from './lib/autolock';
-import { getMeta } from './lib/db';
+import { startAutoLock } from './lib/autolock';
 import styles from './routes.module.css';
+import { Export } from './screens/Export';
 import { History } from './screens/History';
+import { Settings } from './screens/Settings';
 import { Setup } from './screens/Setup';
 import { Shell } from './screens/Shell';
 import { Today } from './screens/Today';
@@ -21,19 +22,10 @@ function Start() {
   );
 }
 
-function useAutoLockMinutes() {
-  const [minutes, setMinutes] = useState(DEFAULT_AUTO_LOCK_MINUTES);
-  useEffect(() => {
-    void getMeta<number>(db, 'autoLockMinutes').then((m) => setMinutes(m ?? DEFAULT_AUTO_LOCK_MINUTES));
-  }, []);
-  return minutes;
-}
-
 function Root() {
-  const { phase } = useApp();
+  const { phase, autoLockMinutes: minutes } = useApp();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const minutes = useAutoLockMinutes();
 
   useEffect(() => {
     void boot();
@@ -65,6 +57,8 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/today/*', element: <Today /> },
           { path: '/history', element: <History /> },
+          { path: '/settings', element: <Settings /> },
+          { path: '/settings/export', element: <Export /> },
           { path: '*', element: <Start /> },
         ],
       },

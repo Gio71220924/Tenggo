@@ -9,7 +9,7 @@ import ui from '../ui.module.css';
 import css from './Shell.module.css';
 
 export function Shell() {
-  const { online, syncedAt, deviceCount } = useApp();
+  const { online, syncedAt, devices } = useApp();
   const navigate = useNavigate();
   const now = useNow(30_000);
 
@@ -23,7 +23,7 @@ export function Shell() {
     };
   }, []);
 
-  const count = deviceCount ?? 1;
+  const count = devices?.filter((d) => d.status === 'active').length ?? 1;
   const status = !online
     ? t('common.offlineSyncLater')
     : syncedAt === null

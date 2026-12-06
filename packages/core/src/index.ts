@@ -64,6 +64,7 @@ export {
   type DayOffItem,
   type EntryItem,
 } from './merge';
+export * from './wire';
 export {
   buildExportHtml,
   buildExportJson,

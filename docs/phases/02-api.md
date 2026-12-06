@@ -78,7 +78,7 @@ One commit each, pushed after each:
 
 - [x] 02.1 `chore(api): scaffold worker with hono, d1 and vitest plugin` (health route; spike for M)
 - [x] 02.2 `feat(core): add server crypto helpers and access tokens` (C and D vectors)
-- [ ] 02.3 `feat(core): add wire schemas for all api endpoints`
+- [x] 02.3 `feat(core): add wire schemas for all api endpoints`
 - [ ] 02.4 `feat(api): add d1 migrations`
 - [ ] 02.5 `feat(api): add prelogin, email code and account creation`
 - [ ] 02.6 `feat(api): add login, token challenge and rate limits`

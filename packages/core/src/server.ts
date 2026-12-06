@@ -5,6 +5,7 @@ import { approvalMessage, loginMessage, statusMessage } from './crypto';
 
 export { base64UrlNoPad, fromBase64Url, utf8 } from './bytes';
 export { normalizeEmail } from './crypto';
+export * from './wire';
 
 /** WebCrypto wants buffers it owns; copying also detaches callers' views. */
 const own = (b: Uint8Array) => new Uint8Array(b);

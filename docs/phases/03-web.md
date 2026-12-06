@@ -45,19 +45,20 @@ All approved by the owner as recommended; recorded in `docs/decisions.md` as dec
 From `docs/acceptance.md`, milestone 3:
 
 - [ ] Setup (4 steps, passkey optional), Unlock, Today, History and Settings work against the local API, matching the web artboards in both themes.
-- [ ] Entries are stored only as ciphertext in IndexedDB. A test opens IndexedDB after saving the sample entry and finds no plaintext.
-- [ ] Autosave, offline outbox and resync after reconnect work (tested with the network off in Playwright).
-- [ ] Auto-lock after the chosen idle time and on tab close; locking clears the vault key and every decrypted value from memory.
-- [ ] Strict CSP with no `unsafe-inline` scripts, and Subresource Integrity on every script. No service worker caches decrypted data.
-- [ ] Playwright covers: setup, write an entry, lock, unlock, edit, delete with undo, export JSON.
+- [x] Entries are stored only as ciphertext in IndexedDB. A test opens IndexedDB after saving the sample entry and finds no plaintext.
+- [x] Autosave, offline outbox and resync after reconnect work (tested with the network off in Playwright).
+- [x] Auto-lock after the chosen idle time and on tab close; locking clears the vault key and every decrypted value from memory.
+- [x] Strict CSP with no `unsafe-inline` scripts, and Subresource Integrity on every script. No service worker caches decrypted data.
+- [x] Playwright covers: setup, write an entry, lock, unlock, edit, delete with undo, export JSON.
 - [ ] Deployed to a Vercel preview; the owner uses it daily for at least 3 workdays before milestone 4 starts.
+  Deployed 2026-12-06: web https://web-omega-nine-21.vercel.app, API https://tenggo-api-preview.tenggo-api.workers.dev. Open: the owner's 3 workdays, and the owner's check of both themes against the artboards (first criterion); then `Status: done`.
 
 Standing rules:
 
-- [ ] No plaintext entry content, passphrase, key or recovery key in logs, crash reports, analytics, URLs or emails. The Playwright run's API logs contain none of the sample entry text.
-- [ ] All UI text comes from `docs/strings/en.json` keys.
-- [ ] All colors, type, spacing and radii come from `packages/ui-tokens`.
-- [ ] Types check and lint pass in every package.
+- [x] No plaintext entry content, passphrase, key or recovery key in logs, crash reports, analytics, URLs or emails. The Playwright run's API logs contain none of the sample entry text.
+- [x] All UI text comes from `docs/strings/en.json` keys.
+- [x] All colors, type, spacing and radii come from `packages/ui-tokens`.
+- [x] Types check and lint pass in every package.
 
 ## Steps
 
@@ -75,4 +76,4 @@ One commit each, pushed after each:
 - [x] 03.10 `test(web): add playwright flows, offline resync and storage scan`
 - [x] 03.11 `build(web): add csp and sri` (Playwright runs against the production build)
 - [x] 03.12 `build: add deploy config` (decision B: Worker `preview` env, `vercel.json` with security headers, `docs/deploy.md` runbook; no account needed)
-- [ ] 03.13 `chore: deploy preview` (waits for the owner's Cloudflare and Vercel accounts: fills the D1 id and web origin, deploys, sets `Status: done` after the preview is up)
+- [x] 03.13 `chore: deploy preview` (waits for the owner's Cloudflare and Vercel accounts: fills the D1 id and web origin, deploys, sets `Status: done` after the preview is up)

@@ -58,7 +58,7 @@ export function deviceRoutes(deps: Deps) {
         id: d.id,
         label: d.label,
         platform: d.platform,
-        status: d.status === 'active' ? 'active' : 'pending',
+        status: d.status === 'active' ? ('active' as const) : ('pending' as const),
         current: d.id === deviceId,
         createdAt: seconds(d.created_at),
         lastSeenAt: d.last_seen_at === null ? null : seconds(d.last_seen_at),

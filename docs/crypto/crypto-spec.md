@@ -47,7 +47,9 @@ Decryption failure is never shown as an empty entry. It is logged locally (witho
 | Device seed | 32 random bytes, made on the device, never sent |
 | Keys | `crypto_kdf_derive_from_key`, context `tenggoDV`: id 1 seeds `crypto_box_seed_keypair` (X25519), id 2 seeds `crypto_sign_seed_keypair` (Ed25519) |
 | iPhone storage | The seed in the Keychain through `expo-secure-store` with `requireAuthentication` |
-| Web storage | The seed wrapped with XChaCha20-Poly1305 under `kek` (or the passkey PRF key), AAD `tenggo/device-wrap/v1|<deviceId>`, in IndexedDB |
+| Web storage | The seed wrapped with XChaCha20-Poly1305 under `kek`, AAD `tenggo/device-wrap/v1|<deviceId>`, in IndexedDB. This wrap always exists, as the fallback |
+| Passkey PRF (web, optional) | The WebAuthn PRF input is UTF-8 `tenggo/passkey-prf/v1|<deviceId>`. Its 32-byte output goes through `crypto_kdf_derive_from_key`, context `tenggoPK`, id 1, to the PRF key. A second wrap of the seed under it uses AAD `tenggo/device-wrap-prf/v1|<deviceId>` |
+| Recovery key on the setup browser | The 15 recovery key bytes wrapped with XChaCha20-Poly1305 under subkey id 3 of the device seed (context `tenggoDV`), AAD `tenggo/recovery-key-local/v1|<deviceId>`, in IndexedDB. Only this browser can reveal the key |
 
 ## 5. Vault key to a device
 

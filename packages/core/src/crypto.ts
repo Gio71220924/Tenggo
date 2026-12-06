@@ -210,6 +210,43 @@ export const wrapDeviceSeed = (s: Sodium, key: Uint8Array, seed: Uint8Array, dev
 export const unwrapDeviceSeed = (s: Sodium, key: Uint8Array, wrapped: Uint8Array, deviceId: string) =>
   unwrap(s, key, wrapped, deviceWrapAad(deviceId));
 
+// Passkey PRF on web (decision 38): a second, optional wrap of the device seed.
+
+/** What the browser passes to the WebAuthn PRF extension for this device. */
+export const passkeyPrfInput = (deviceId: string) => utf8(`tenggo/passkey-prf/v1|${deviceId}`);
+
+/** The PRF output is never used as a key directly. */
+export const prfKeyFrom = (s: Sodium, prfOutput: Uint8Array) => s.crypto_kdf_derive_from_key(KEY_BYTES, 1, 'tenggoPK', prfOutput);
+
+const prfWrapAad = (deviceId: string) => `tenggo/device-wrap-prf/v1|${deviceId}`;
+
+/** Fixed nonce for the test vectors only. */
+export const wrapDeviceSeedPrfWithNonce = (s: Sodium, prfKey: Uint8Array, seed: Uint8Array, deviceId: string, nonce: Uint8Array) =>
+  wrapWithNonce(s, prfKey, nonce, prfWrapAad(deviceId), seed);
+
+export const wrapDeviceSeedPrf = (s: Sodium, prfKey: Uint8Array, seed: Uint8Array, deviceId: string) =>
+  wrapDeviceSeedPrfWithNonce(s, prfKey, seed, deviceId, s.randombytes_buf(NONCE_BYTES));
+
+export const unwrapDeviceSeedPrf = (s: Sodium, prfKey: Uint8Array, wrapped: Uint8Array, deviceId: string) =>
+  unwrap(s, prfKey, wrapped, prfWrapAad(deviceId));
+
+// The recovery key copy on the setup browser (decision 39), under subkey id 3 of the device seed.
+
+const localRecoveryKey = (s: Sodium, seed: Uint8Array) => s.crypto_kdf_derive_from_key(KEY_BYTES, 3, 'tenggoDV', seed);
+const localRecoveryAad = (deviceId: string) => `tenggo/recovery-key-local/v1|${deviceId}`;
+
+/** Fixed nonce for the test vectors only. */
+export function wrapRecoveryKeyLocalWithNonce(s: Sodium, seed: Uint8Array, recoveryKey: Uint8Array, deviceId: string, nonce: Uint8Array) {
+  if (recoveryKey.length !== RECOVERY_BYTES) throw new RangeError('A recovery key is 15 bytes');
+  return wrapWithNonce(s, localRecoveryKey(s, seed), nonce, localRecoveryAad(deviceId), recoveryKey);
+}
+
+export const wrapRecoveryKeyLocal = (s: Sodium, seed: Uint8Array, recoveryKey: Uint8Array, deviceId: string) =>
+  wrapRecoveryKeyLocalWithNonce(s, seed, recoveryKey, deviceId, s.randombytes_buf(NONCE_BYTES));
+
+export const unwrapRecoveryKeyLocal = (s: Sodium, seed: Uint8Array, wrapped: Uint8Array, deviceId: string) =>
+  unwrap(s, localRecoveryKey(s, seed), wrapped, localRecoveryAad(deviceId));
+
 // 5. Vault key to a device
 
 export const sealVaultKey = (s: Sodium, vaultKey: Uint8Array, boxPublicKey: Uint8Array) =>

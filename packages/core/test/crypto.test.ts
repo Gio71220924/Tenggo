@@ -29,8 +29,12 @@ import {
   verifyApproval,
   verifyAuthHash,
   verifyLoginChallenge,
+  unwrapDeviceSeedPrf,
+  unwrapRecoveryKeyLocal,
   wrapDeviceSeed,
+  wrapDeviceSeedPrf,
   wrapRecovery,
+  wrapRecoveryKeyLocal,
   type ItemMeta,
   type Sodium,
 } from '../src/index';
@@ -151,6 +155,24 @@ describe('wraps and seals', () => {
     const wrapped = wrapDeviceSeed(s, kek, seed, 'd-1');
     expect(toHex(unwrapDeviceSeed(s, kek, wrapped, 'd-1'))).toBe(toHex(seed));
     expect(() => unwrapDeviceSeed(s, kek, wrapped, 'd-2')).toThrow(DecryptionError);
+  });
+
+  it('the passphrase wrap and the passkey wrap of a seed cannot stand in for each other', () => {
+    const key = generateVaultKey(s);
+    const seed = generateDeviceSeed(s);
+    expect(() => unwrapDeviceSeedPrf(s, key, wrapDeviceSeed(s, key, seed, 'd-1'), 'd-1')).toThrow(DecryptionError);
+    expect(() => unwrapDeviceSeed(s, key, wrapDeviceSeedPrf(s, key, seed, 'd-1'), 'd-1')).toThrow(DecryptionError);
+    expect(toHex(unwrapDeviceSeedPrf(s, key, wrapDeviceSeedPrf(s, key, seed, 'd-1'), 'd-1'))).toBe(toHex(seed));
+  });
+
+  it('the local recovery key copy belongs to one device seed and id, and holds 15 bytes', () => {
+    const seed = generateDeviceSeed(s);
+    const key = generateRecoveryKey(s);
+    const wrapped = wrapRecoveryKeyLocal(s, seed, key, 'd-1');
+    expect(toHex(unwrapRecoveryKeyLocal(s, seed, wrapped, 'd-1'))).toBe(toHex(key));
+    expect(() => unwrapRecoveryKeyLocal(s, seed, wrapped, 'd-2')).toThrow(DecryptionError);
+    expect(() => unwrapRecoveryKeyLocal(s, generateDeviceSeed(s), wrapped, 'd-1')).toThrow(DecryptionError);
+    expect(() => wrapRecoveryKeyLocal(s, seed, new Uint8Array(16), 'd-1')).toThrow(RangeError);
   });
 
   it('a seal opens only with the recipient key pair', () => {

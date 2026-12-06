@@ -88,6 +88,36 @@
       "ciphertext": "f90615c4108afcd3901c36fa96d9dda6982d547874f8b85744abe3c05de7ce47146f5586192d807612f774a1b3b3b26c"
     }
   },
+  "passkeyPrf": {
+    "prfInput": "tenggo/passkey-prf/v1|d-0001",
+    "prfOutput": "e0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+    "context": "tenggoPK",
+    "prfKey": {
+      "id": 1,
+      "key": "680c4bb250e99624f98df932e1a3e71dddb358c8952cf253ea901104571af878"
+    },
+    "wrap": {
+      "alg": "crypto_aead_xchacha20poly1305_ietf",
+      "plaintext": "deviceKeys.deviceSeed",
+      "nonce": "707172737475767778797a7b7c7d7e7f8081828384858687",
+      "aad": "tenggo/device-wrap-prf/v1|d-0001",
+      "ciphertext": "f7577f37e6efc650c92a7f82d035213122d3c5f72df314c9aa997171b6763d12b6f671e030f5c2880fe1f07cc2f66361"
+    }
+  },
+  "recoveryKeyLocal": {
+    "context": "tenggoDV",
+    "localKey": {
+      "id": 3,
+      "key": "1ea65e9f6a6b06304276cd5f50af41dd1e963fd3b824ae8a59283a0412fd8a30"
+    },
+    "wrap": {
+      "alg": "crypto_aead_xchacha20poly1305_ietf",
+      "plaintext": "recoveryKey.bytes",
+      "nonce": "909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7",
+      "aad": "tenggo/recovery-key-local/v1|d-0001",
+      "ciphertext": "9ce773e31b64ef7d9107958a6a3704802e67804b826b7f5c1a2a02870a6ad3"
+    }
+  },
   "vaultSeal": {
     "alg": "crypto_box_seal",
     "recipientPublicKey": "893701416d1aecbc70ce84c74f29e50dd1a96bfb3318b49fdbf7c085b7255c66",

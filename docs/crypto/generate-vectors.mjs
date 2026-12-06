@@ -41,6 +41,14 @@ const dWrap=s.crypto_aead_xchacha20poly1305_ietf_encrypt(devSeed,utf8(dAad),null
 V.deviceKeys={deviceSeed:hex(devSeed),context:'tenggoDV',deviceId,x25519:{alg:'crypto_box_seed_keypair',seedId:1,seed:hex(boxSeed),publicKey:hex(boxKp.publicKey),privateKey:hex(boxKp.privateKey)},
  ed25519:{alg:'crypto_sign_seed_keypair',seedId:2,seed:hex(signSeed),publicKey:hex(signKp.publicKey)},
  localWrapWeb:{alg:'crypto_aead_xchacha20poly1305_ietf',key:'passphraseKdf.kek',plaintext:'deviceSeed',nonce:hex(dNonce),aad:dAad,ciphertext:hex(dWrap)}};
+const prfOutput=seq(32,0xe0), prfKey=s.crypto_kdf_derive_from_key(32,1,'tenggoPK',prfOutput);
+const pNonce=seq(24,0x70), pAad=`tenggo/device-wrap-prf/v1|${deviceId}`;
+V.passkeyPrf={prfInput:`tenggo/passkey-prf/v1|${deviceId}`,prfOutput:hex(prfOutput),context:'tenggoPK',prfKey:{id:1,key:hex(prfKey)},
+ wrap:{alg:'crypto_aead_xchacha20poly1305_ietf',plaintext:'deviceKeys.deviceSeed',nonce:hex(pNonce),aad:pAad,ciphertext:hex(s.crypto_aead_xchacha20poly1305_ietf_encrypt(devSeed,utf8(pAad),null,pNonce,prfKey))}};
+const localKey=s.crypto_kdf_derive_from_key(32,3,'tenggoDV',devSeed);
+const lNonce=seq(24,0x90), lAad=`tenggo/recovery-key-local/v1|${deviceId}`;
+V.recoveryKeyLocal={context:'tenggoDV',localKey:{id:3,key:hex(localKey)},
+ wrap:{alg:'crypto_aead_xchacha20poly1305_ietf',plaintext:'recoveryKey.bytes',nonce:hex(lNonce),aad:lAad,ciphertext:hex(s.crypto_aead_xchacha20poly1305_ietf_encrypt(rk,utf8(lAad),null,lNonce,localKey))}};
 const sealed=s.crypto_box_seal(vaultKey,boxKp.publicKey);
 const opened=s.crypto_box_seal_open(sealed,boxKp.publicKey,boxKp.privateKey);
 if(hex(opened)!==hex(vaultKey)) throw new Error('seal');

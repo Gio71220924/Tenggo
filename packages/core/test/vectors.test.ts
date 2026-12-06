@@ -30,7 +30,17 @@ import {
   verifyLoginChallenge,
   type Sodium,
 } from '../src/index';
-import { encryptItemWithNonce, wrapDeviceSeedWithNonce, wrapRecoveryWithNonce } from '../src/crypto';
+import {
+  encryptItemWithNonce,
+  passkeyPrfInput,
+  prfKeyFrom,
+  unwrapDeviceSeedPrf,
+  unwrapRecoveryKeyLocal,
+  wrapDeviceSeedPrfWithNonce,
+  wrapDeviceSeedWithNonce,
+  wrapRecoveryKeyLocalWithNonce,
+  wrapRecoveryWithNonce,
+} from '../src/crypto';
 
 const b = (hex: string) => new Uint8Array(Buffer.from(hex, 'hex'));
 const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString('hex');
@@ -112,6 +122,27 @@ describe('device keys', () => {
     const wrapped = wrapDeviceSeedWithNonce(s, kek, b(d.deviceSeed), d.deviceId, b(d.localWrapWeb.nonce));
     expect(hex(wrapped)).toBe(d.localWrapWeb.nonce + d.localWrapWeb.ciphertext);
     expect(hex(unwrapDeviceSeed(s, kek, wrapped, d.deviceId))).toBe(d.deviceSeed);
+  });
+});
+
+describe('passkey PRF and local recovery key (decisions 38 and 39)', () => {
+  it('PRF input, PRF key and the seed wrap under it', () => {
+    const p = V.passkeyPrf;
+    expect(passkeyPrfInput(V.deviceKeys.deviceId)).toEqual(utf8(p.prfInput));
+    const prfKey = prfKeyFrom(s, b(p.prfOutput));
+    expect(hex(prfKey)).toBe(p.prfKey.key);
+    const wrapped = wrapDeviceSeedPrfWithNonce(s, prfKey, b(V.deviceKeys.deviceSeed), V.deviceKeys.deviceId, b(p.wrap.nonce));
+    expect(hex(wrapped)).toBe(p.wrap.nonce + p.wrap.ciphertext);
+    expect(hex(unwrapDeviceSeedPrf(s, prfKey, wrapped, V.deviceKeys.deviceId))).toBe(V.deviceKeys.deviceSeed);
+  });
+
+  it('recovery key copy under subkey 3 of the device seed', () => {
+    const r = V.recoveryKeyLocal;
+    const seed = b(V.deviceKeys.deviceSeed);
+    const wrapped = wrapRecoveryKeyLocalWithNonce(s, seed, b(V.recoveryKey.bytes), V.deviceKeys.deviceId, b(r.wrap.nonce));
+    expect(hex(wrapped)).toBe(r.wrap.nonce + r.wrap.ciphertext);
+    expect(hex(unwrapRecoveryKeyLocal(s, seed, wrapped, V.deviceKeys.deviceId))).toBe(V.recoveryKey.bytes);
+    expect(hex(s.crypto_kdf_derive_from_key(32, 3, 'tenggoDV', seed))).toBe(r.localKey.key);
   });
 });
 

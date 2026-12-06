@@ -1,0 +1,114 @@
+// Login, rate limits and access tokens (milestone 2 criteria 5 and 6, decisions 21, 28, 29).
+import { env } from 'cloudflare:workers';
+import { describe, expect, it } from 'vitest';
+import { ChallengeResponse, TokenResponse, fromBase64Url, fromHex, loginMessage, readAccessToken } from '@tenggo/core/server';
+import { START, b64, errorOf, harness, login, newDevice, parse, rand, signUp, tokenFor, type Harness } from './helpers';
+
+const MINUTE = 60_000;
+const attempt = (h: Harness, email: string, authKey: string, ip?: string) =>
+  newDevice().then((d) => h.call('POST', '/v1/auth/login', { email, authKey, device: d.body }, ip ? { ip } : {}));
+
+describe('login', () => {
+  it('registers a pending device that expires in 5 minutes', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    const r = await login(h, user);
+    expect(r.expiresAt).toBe((START + 5 * MINUTE) / 1000);
+    const row = await env.DB.prepare('select status, account_id, vk_seal from devices where id = ?').bind(r.deviceId).first();
+    expect(row).toEqual({ status: 'pending', account_id: user.accountId, vk_seal: null });
+  });
+
+  it('answers a wrong passphrase and an unknown email exactly the same way', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    const wrong = await attempt(h, user.email, rand(32));
+    const unknown = await attempt(h, 'nobody@example.com', rand(32));
+    expect(wrong).toEqual({ status: 401, body: { error: 'unauthorized' } });
+    expect(unknown).toEqual(wrong);
+  });
+
+  it('locks an email after 3 wrong tries for 1 minute, then 2, even for the right passphrase', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    for (let i = 0; i < 3; i++) expect((await attempt(h, user.email, rand(32))).status).toBe(401);
+    expect(errorOf(await attempt(h, user.email, b64(user.authKey)))).toEqual({ error: 'rate_limited', retryAfter: 60 });
+    h.tick(MINUTE);
+    expect((await attempt(h, user.email, rand(32))).status).toBe(401);
+    expect(errorOf(await attempt(h, user.email, b64(user.authKey)))).toEqual({ error: 'rate_limited', retryAfter: 120 });
+    h.tick(2 * MINUTE);
+    expect((await attempt(h, user.email, b64(user.authKey))).status).toBe(201);
+  });
+
+  it('locks unknown emails the same way', async () => {
+    const h = harness();
+    for (let i = 0; i < 3; i++) await attempt(h, 'nobody@example.com', rand(32));
+    expect(errorOf(await attempt(h, 'nobody@example.com', rand(32)))).toEqual({ error: 'rate_limited', retryAfter: 60 });
+  });
+
+  it('starts counting again after the right passphrase', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    await attempt(h, user.email, rand(32));
+    await attempt(h, user.email, rand(32));
+    expect((await attempt(h, user.email, b64(user.authKey))).status).toBe(201);
+    await attempt(h, user.email, rand(32));
+    expect((await attempt(h, user.email, rand(32))).status).toBe(401);
+  });
+
+  it('locks an IP after 20 failures for an hour', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    for (let i = 0; i < 20; i++) expect((await attempt(h, `guess${i}@example.com`, rand(32))).status).toBe(401);
+    expect(errorOf(await attempt(h, user.email, b64(user.authKey)))).toEqual({ error: 'rate_limited', retryAfter: 3600 });
+    expect((await attempt(h, user.email, b64(user.authKey), '198.51.100.9')).status).toBe(201);
+  });
+});
+
+describe('access token', () => {
+  it('gives an active device a 15-minute token for its signed challenge', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    const token = await tokenFor(h, user.deviceId, user.device);
+    const claims = await readAccessToken(fromHex(env.ACCESS_TOKEN_SECRET), token, START / 1000);
+    expect(claims).toEqual({ deviceId: user.deviceId, accountId: user.accountId, expiresAt: START / 1000 + 15 * 60 });
+  });
+
+  it('uses each challenge once, and only for 60 seconds', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    const ask = async () => parse(ChallengeResponse, await h.call('POST', '/v1/auth/token', { deviceId: user.deviceId })).challenge;
+    const answer = async (challenge: string) =>
+      h.call('POST', '/v1/auth/token', { deviceId: user.deviceId, challenge, signature: b64(await user.device.sign(loginMessage(user.deviceId, fromBase64Url(challenge)))) });
+    const first = await ask();
+    expect(parse(TokenResponse, await answer(first)).accessToken).toBeTruthy();
+    expect(errorOf(await answer(first))).toEqual({ error: 'unauthorized' });
+    const late = await ask();
+    h.tick(MINUTE);
+    expect(errorOf(await answer(late))).toEqual({ error: 'unauthorized' });
+    const replaced = await ask();
+    await ask();
+    expect(errorOf(await answer(replaced))).toEqual({ error: 'unauthorized' });
+  });
+
+  it('rejects a wrong signature, and pending or unknown devices', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    const { challenge } = parse(ChallengeResponse, await h.call('POST', '/v1/auth/token', { deviceId: user.deviceId }));
+    const stranger = await newDevice();
+    const forged = b64(await stranger.sign(loginMessage(user.deviceId, fromBase64Url(challenge))));
+    expect(errorOf(await h.call('POST', '/v1/auth/token', { deviceId: user.deviceId, challenge, signature: forged }))).toEqual({ error: 'unauthorized' });
+    const pending = await login(h, user);
+    expect(errorOf(await h.call('POST', '/v1/auth/token', { deviceId: pending.deviceId }))).toEqual({ error: 'unauthorized' });
+    expect(errorOf(await h.call('POST', '/v1/auth/token', { deviceId: crypto.randomUUID() }))).toEqual({ error: 'unauthorized' });
+  });
+
+  it('tells a removed device, or one whose account was deleted, that it was removed', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    await env.DB.prepare(`update devices set status = 'removed' where id = ?`).bind(user.deviceId).run();
+    expect(errorOf(await h.call('POST', '/v1/auth/token', { deviceId: user.deviceId }))).toEqual({ error: 'device_removed' });
+    const other = await signUp(h, 'other@example.com', { ip: '198.51.100.9' });
+    await env.DB.prepare('update accounts set deleted_at = 1 where id = ?').bind(other.accountId).run();
+    expect(errorOf(await h.call('POST', '/v1/auth/token', { deviceId: other.deviceId }))).toEqual({ error: 'device_removed' });
+  });
+});

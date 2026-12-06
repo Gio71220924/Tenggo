@@ -4,7 +4,7 @@ import { base64UrlNoPad, fromBase64Url, utf8 } from './bytes';
 import { approvalMessage, loginMessage, statusMessage } from './crypto';
 
 export { base64UrlNoPad, fromBase64Url, fromHex, toHex, utf8 } from './bytes';
-export { normalizeEmail } from './crypto';
+export { approvalMessage, loginMessage, normalizeEmail, statusMessage } from './crypto';
 export * from './wire';
 
 /** WebCrypto wants buffers it owns; copying also detaches callers' views. */

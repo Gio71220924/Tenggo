@@ -2,7 +2,18 @@
 // cannot load in workerd; the server only needs real Ed25519 keys and hashes, which WebCrypto makes).
 import { env } from 'cloudflare:workers';
 import type { z } from 'zod';
-import { CreateAccountResponse, ErrorBody, base64UrlNoPad, randomBytes, sha256 } from '@tenggo/core/server';
+import {
+  ChallengeResponse,
+  CreateAccountResponse,
+  ErrorBody,
+  LoginResponse,
+  TokenResponse,
+  base64UrlNoPad,
+  fromBase64Url,
+  loginMessage,
+  randomBytes,
+  sha256,
+} from '@tenggo/core/server';
 import { createApp, type EmailMessage } from '../src/app';
 
 export const b64 = base64UrlNoPad;
@@ -85,3 +96,17 @@ export async function signUp(h: Harness, email = 'gio@example.com', opts: CallOp
   return { email, authKey, recoveryAuthKey, keys, device, accountId, deviceId };
 }
 export type TestAccount = Awaited<ReturnType<typeof signUp>>;
+
+/** Logs in with a new device, which waits as pending. */
+export async function login(h: Harness, user: TestAccount, opts: CallOptions = {}) {
+  const device = await newDevice();
+  const r = await h.call('POST', '/v1/auth/login', { email: user.email, authKey: b64(user.authKey), device: device.body }, opts);
+  return { device, ...parse(LoginResponse, r) };
+}
+
+/** Both token calls for an active device: answers the challenge with the device's signature. */
+export async function tokenFor(h: Harness, deviceId: string, device: TestDevice): Promise<string> {
+  const { challenge } = parse(ChallengeResponse, await h.call('POST', '/v1/auth/token', { deviceId }));
+  const signature = b64(await device.sign(loginMessage(deviceId, fromBase64Url(challenge))));
+  return parse(TokenResponse, await h.call('POST', '/v1/auth/token', { deviceId, challenge, signature })).accessToken;
+}

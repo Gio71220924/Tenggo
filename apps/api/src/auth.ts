@@ -1,13 +1,21 @@
 // Prelogin, email codes and account creation.
 import { Hono } from 'hono';
 import {
+  ACCESS_TOKEN_SECONDS,
+  ChallengeResponse,
   CreateAccountRequest,
   CreateAccountResponse,
   EmailCodeRequest,
+  LoginRequest,
+  LoginResponse,
   Ok,
   PreloginRequest,
   PreloginResponse,
+  TokenRequest,
+  TokenResponse,
   base64UrlNoPad,
+  checkAuthKey,
+  checkLoginSignature,
   constantTimeEqual,
   emailCodeDigest,
   fakeKdfSalt,
@@ -15,10 +23,11 @@ import {
   fromBase64Url,
   normalizeEmail,
   randomBytes,
+  signAccessToken,
 } from '@tenggo/core/server';
 import en from '../../../docs/strings/en.json';
-import { clientIp, fail, hashKey, readJson, secret, send, type AppEnv, type Deps } from './http';
-import { assertOpen, hit, rules } from './limits';
+import { clientIp, fail, hashKey, readJson, seconds, secret, send, type AppEnv, type Deps } from './http';
+import { assertOpen, clear, hit, rules } from './limits';
 
 const MINUTE = 60_000;
 const CODE_TTL = 10 * MINUTE;
@@ -138,5 +147,80 @@ export function authRoutes(deps: Deps) {
     return send(c, CreateAccountResponse, { accountId, deviceId }, 201);
   });
 
+  // Decision 28: always registers a new pending device. Unknown emails do the same work and fail the same way.
+  app.post('/v1/auth/login', async (c) => {
+    const body = await readJson(c, LoginRequest);
+    const email = normalizeEmail(body.email);
+    const now = deps.now();
+    const emailKey = `login:e:${await hashKey(email)}`;
+    const ipKey = `login:ip:${await hashKey(clientIp(c))}`;
+    await assertOpen(c.env.DB, [emailKey, ipKey], now);
+    const account = await c.env.DB.prepare('select id, auth_hash from accounts where email_norm = ? and deleted_at is null')
+      .bind(email)
+      .first<{ id: string; auth_hash: string }>();
+    const matches = await checkAuthKey(fromBase64Url(body.authKey), account ? fromBase64Url(account.auth_hash) : NO_HASH);
+    if (!account || !matches) {
+      await hit(c.env.DB, emailKey, rules.loginEmail, now);
+      await hit(c.env.DB, ipKey, rules.loginIp, now);
+      throw fail(401, 'unauthorized');
+    }
+    await clear(c.env.DB, emailKey);
+
+    const deviceId = crypto.randomUUID();
+    const d = body.device;
+    await c.env.DB.batch([
+      c.env.DB.prepare(
+        `insert into devices (id, account_id, label, platform, x25519_pub, ed25519_pub, status, push_token, created_at, expires_at)
+         values (?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
+      ).bind(deviceId, account.id, deviceLabel(c.req.header('user-agent'), d.platform), d.platform, d.boxPublicKey, d.signPublicKey, d.pushToken ?? null, now, now + PENDING_TTL),
+      securityEvent(c.env.DB, account.id, 'device_request', deviceId, now),
+    ]);
+    return send(c, LoginResponse, { deviceId, expiresAt: seconds(now + PENDING_TTL) }, 201);
+  });
+
+  // Decision 21: { deviceId } gets a challenge; { deviceId, challenge, signature } gets an access token.
+  app.post('/v1/auth/token', async (c) => {
+    const body = await readJson(c, TokenRequest);
+    const now = deps.now();
+    const device = await c.env.DB.prepare(
+      `select d.account_id, d.status, d.ed25519_pub, d.challenge, d.challenge_expires_at, a.deleted_at
+       from devices d join accounts a on a.id = d.account_id where d.id = ?`,
+    )
+      .bind(body.deviceId)
+      .first<{ account_id: string; status: string; ed25519_pub: string; challenge: string | null; challenge_expires_at: number | null; deleted_at: number | null }>();
+    if (!device) throw fail(401, 'unauthorized');
+    if (device.status === 'removed' || device.deleted_at !== null) throw fail(401, 'device_removed');
+    if (device.status !== 'active') throw fail(401, 'unauthorized');
+
+    if (!('signature' in body)) {
+      const challenge = base64UrlNoPad(randomBytes(32));
+      await c.env.DB.prepare('update devices set challenge = ?, challenge_expires_at = ? where id = ?').bind(challenge, now + CHALLENGE_TTL, body.deviceId).run();
+      return send(c, ChallengeResponse, { challenge, expiresAt: seconds(now + CHALLENGE_TTL) });
+    }
+
+    const fresh = device.challenge === body.challenge && (device.challenge_expires_at ?? 0) > now;
+    const signed = await checkLoginSignature(fromBase64Url(device.ed25519_pub), body.deviceId, fromBase64Url(body.challenge), fromBase64Url(body.signature));
+    if (!fresh || !signed) throw fail(401, 'unauthorized');
+    // One use: only the request that clears this exact challenge gets a token.
+    const used = await c.env.DB.prepare(
+      `update devices set challenge = null, challenge_expires_at = null, last_seen_at = ?, push_token = coalesce(?, push_token)
+       where id = ? and challenge = ?`,
+    )
+      .bind(now, body.pushToken ?? null, body.deviceId, body.challenge)
+      .run();
+    if (used.meta.changes !== 1) throw fail(401, 'unauthorized');
+    const expiresAt = seconds(now) + ACCESS_TOKEN_SECONDS;
+    const accessToken = await signAccessToken(secret(c.env.ACCESS_TOKEN_SECRET), { deviceId: body.deviceId, accountId: device.account_id, expiresAt });
+    return send(c, TokenResponse, { accessToken, expiresAt });
+  });
+
   return app;
 }
+
+/** Compared against when the email is unknown, so both paths hash and compare. */
+const NO_HASH = new Uint8Array(32);
+const PENDING_TTL = 5 * MINUTE;
+const CHALLENGE_TTL = MINUTE;
+
+export const securityEvent = (db: D1Database, accountId: string, type: string, deviceId: string | null, now: number) =>
+  db.prepare('insert into security_events (id, account_id, type, device_id, created_at) values (?, ?, ?, ?, ?)').bind(crypto.randomUUID(), accountId, type, deviceId, now);

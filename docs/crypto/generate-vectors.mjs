@@ -60,11 +60,15 @@ V.loginSignature={alg:'crypto_sign_detached (Ed25519)',deviceId,challenge:hex(ch
 const apprMsg=new Uint8Array([...utf8(`tenggo/approve/v1|${requestId}|vk=1|`),...sealed]);
 const apprSig=s.crypto_sign_detached(apprMsg,signKp.privateKey);
 V.approvalSignature={alg:'crypto_sign_detached (Ed25519)',message:"UTF-8 'tenggo/approve/v1|<requestId>|vk=<vkVersion>|' || sealed bytes from vaultSeal",requestId,signerPublicKey:hex(signKp.publicKey),signature:hex(apprSig)};
+const statusT=Date.UTC(2026,10,30,10,0,0)/1000;
+const statusMsg=`tenggo/status/v1|${deviceId}|${statusT}`;
+V.statusSignature={alg:'crypto_sign_detached (Ed25519)',deviceId,unixSeconds:statusT,message:statusMsg,signature:hex(s.crypto_sign_detached(utf8(statusMsg),signKp.privateKey))};
 const fakeSecret=seq(32,0x00), emailNorm='gio@example.com';
 const fake=s.crypto_auth_hmacsha256(utf8(emailNorm),fakeSecret).slice(0,16);
 const codeSecret=seq(32,0x01);
 const codeHash=s.crypto_auth_hmacsha256(utf8(`${emailNorm}:482913`),codeSecret);
 V.server={emailNormalization:'trim, then lowercase. No dot or plus stripping.',
  fakeSalt:{alg:'HMAC-SHA256(FAKE_SALT_SECRET, email_norm), first 16 bytes',secret:hex(fakeSecret),email:emailNorm,salt:hex(fake)},
+ fakeRecoverySalt:{alg:'HMAC-SHA256(FAKE_SALT_SECRET, "recovery:" + email_norm), first 16 bytes',secret:hex(fakeSecret),email:emailNorm,salt:hex(s.crypto_auth_hmacsha256(utf8(`recovery:${emailNorm}`),fakeSecret).slice(0,16))},
  emailCodeHash:{alg:'HMAC-SHA256(EMAIL_CODE_SECRET, email_norm + ":" + code)',secret:hex(codeSecret),email:emailNorm,code:'482913',hash:hex(codeHash)}};
 console.log(JSON.stringify(V,null,2));

@@ -62,7 +62,8 @@ BLAKE2b-256 (`crypto_generichash`, no key) over: UTF-8 `tenggo/approval-code/v1|
 | Use | Signed message |
 | --- | --- |
 | Login challenge | UTF-8 `tenggo/login/v1|<deviceId>|<challenge as base64url, no padding>`. The server issues a 32-byte random challenge valid for 60 seconds |
-| Approval | UTF-8 `tenggo/approve/v1|<requestId>|vk=<vkVersion>|` followed by the sealed bytes. The server checks it against the approver's stored Ed25519 key before storing the seal |
+| Approval | UTF-8 `tenggo/approve/v1|<requestId>|vk=<vkVersion>|` followed by the sealed bytes. The server checks it against the approver's stored Ed25519 key before storing the seal. The request id is the pending device's id |
+| Status poll | A pending device signs UTF-8 `tenggo/status/v1|<deviceId>|<unix seconds>` for `GET /devices/:id/status`. The server accepts it within 60 seconds of its own clock |
 
 ## 8. Server-side secrets
 
@@ -70,6 +71,9 @@ BLAKE2b-256 (`crypto_generichash`, no key) over: UTF-8 `tenggo/approval-code/v1|
 | --- | --- |
 | Email normalization | Trim, then lowercase. No dot or plus stripping |
 | Fake salt for unknown emails | First 16 bytes of HMAC-SHA256(`FAKE_SALT_SECRET`, email_norm) |
+| Fake recovery salt for unknown emails | First 16 bytes of HMAC-SHA256(`FAKE_SALT_SECRET`, UTF-8 `recovery:` + email_norm) |
+| Access token | base64url (no padding) of the UTF-8 JSON claims `{"d":deviceId,"a":accountId,"e":expiry in unix seconds}`, then `.`, then base64url of HMAC-SHA256(`ACCESS_TOKEN_SECRET`, the first part as UTF-8). Valid 15 minutes. Opaque to clients |
+| Server primitives | The API runs in workerd, where libsodium cannot load. It computes SHA-256, HMAC-SHA256 and Ed25519 verification with WebCrypto, which give the same bytes; the test vectors prove it |
 | Email code | 6 random digits. Stored as HMAC-SHA256(`EMAIL_CODE_SECRET`, email_norm + ":" + code). Valid 10 minutes, 5 tries, resend after 60 seconds |
 
 ## Test vectors

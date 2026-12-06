@@ -1,5 +1,5 @@
 export { loadSodium, type KeyPair, type Sodium } from './sodium';
-export { base64UrlNoPad, concatBytes, fromHex, toHex, utf8 } from './bytes';
+export { base64UrlNoPad, concatBytes, fromBase64Url, fromHex, toHex, utf8 } from './bytes';
 export {
   DEFAULT_KDF_PARAMS,
   DecryptionError,
@@ -29,7 +29,9 @@ export {
   sealVaultKey,
   signApproval,
   signLoginChallenge,
+  signStatus,
   splitMaster,
+  statusMessage,
   unwrapDeviceSeed,
   unwrapRecovery,
   verifyApproval,

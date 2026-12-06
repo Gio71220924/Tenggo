@@ -93,7 +93,7 @@ export function encryptItem(s: Sodium, vaultKey: Uint8Array, meta: ItemMeta, pla
 export function decryptItem(s: Sodium, vaultKey: Uint8Array, meta: ItemMeta, nonce: Uint8Array, ciphertext: Uint8Array) {
   const plain = aeadDecrypt(s, vaultKey, nonce, itemAad(meta), ciphertext);
   try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(plain);
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(plain);
   } catch {
     throw new DecryptionError();
   }
@@ -273,6 +273,12 @@ export const verifyApproval = (
   sealed: Uint8Array,
   signature: Uint8Array,
 ) => verify(s, signPublicKey, approvalMessage(requestId, vkVersion, sealed), signature);
+
+/** Decision 22: a pending device polls its status with this signed message. */
+export const statusMessage = (deviceId: string, unixSeconds: number) => utf8(`tenggo/status/v1|${deviceId}|${unixSeconds}`);
+
+export const signStatus = (s: Sodium, signPrivateKey: Uint8Array, deviceId: string, unixSeconds: number) =>
+  s.crypto_sign_detached(statusMessage(deviceId, unixSeconds), signPrivateKey);
 
 // 8. Server-side secrets
 

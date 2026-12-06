@@ -36,3 +36,22 @@ export function base64UrlNoPad(bytes: Uint8Array): string {
   if (bits > 0) out += B64URL.charAt((value << (6 - bits)) & 63);
   return out;
 }
+
+/** Strict decoder for `base64UrlNoPad`: rejects padding, other alphabets and non-canonical trailing bits. */
+export function fromBase64Url(text: string): Uint8Array {
+  if (!/^[A-Za-z0-9_-]*$/.test(text) || text.length % 4 === 1) throw new RangeError('Invalid base64url');
+  const out = new Uint8Array(Math.floor((text.length * 3) / 4));
+  let bits = 0;
+  let value = 0;
+  let n = 0;
+  for (const ch of text) {
+    value = ((value << 6) | B64URL.indexOf(ch)) & 0xffff;
+    bits += 6;
+    if (bits >= 8) {
+      out[n++] = (value >>> (bits - 8)) & 0xff;
+      bits -= 8;
+    }
+  }
+  if ((value & ((1 << bits) - 1)) !== 0) throw new RangeError('Invalid base64url');
+  return out;
+}

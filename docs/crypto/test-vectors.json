@@ -118,6 +118,13 @@
     "signerPublicKey": "b6d849e448364f9241f755032a2860afe9f17c1b0f301f7e8e19acf2a2f29a14",
     "signature": "baf07d6c2ddb038b950532359dc4a7da5538c51df84948a078e49eadb25c1110fcd1456bc784f5f035753e5d281c14b7c0ed3e07b1ccba005fed3029c6412402"
   },
+  "statusSignature": {
+    "alg": "crypto_sign_detached (Ed25519)",
+    "deviceId": "d-0001",
+    "unixSeconds": 1796032800,
+    "message": "tenggo/status/v1|d-0001|1796032800",
+    "signature": "015ef126ff25431ab0425bc7c6da5b7a7ce5e1679a8c1c5270d30b0f38a7ec298001c051cfeaed1bc6dbbb20cbc859e75be04512202cb0321e0ff234b4597607"
+  },
   "server": {
     "emailNormalization": "trim, then lowercase. No dot or plus stripping.",
     "fakeSalt": {
@@ -125,6 +132,12 @@
       "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
       "email": "gio@example.com",
       "salt": "633c0034efa4940366dd81b6795fdea6"
+    },
+    "fakeRecoverySalt": {
+      "alg": "HMAC-SHA256(FAKE_SALT_SECRET, \"recovery:\" + email_norm), first 16 bytes",
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "email": "gio@example.com",
+      "salt": "c68e1af6d2138c13c77123420c238419"
     },
     "emailCodeHash": {
       "alg": "HMAC-SHA256(EMAIL_CODE_SECRET, email_norm + \":\" + code)",

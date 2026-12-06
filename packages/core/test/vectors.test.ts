@@ -21,7 +21,9 @@ import {
   recoveryKeyText,
   signApproval,
   signLoginChallenge,
+  signStatus,
   splitMaster,
+  statusMessage,
   unwrapDeviceSeed,
   unwrapRecovery,
   verifyApproval,
@@ -138,6 +140,12 @@ describe('signatures', () => {
     const sig = signLoginChallenge(s, keys().sign.privateKey, l.deviceId, b(l.challenge));
     expect(hex(sig)).toBe(l.signature);
     expect(verifyLoginChallenge(s, keys().sign.publicKey, l.deviceId, b(l.challenge), sig)).toBe(true);
+  });
+
+  it('status poll (decision 22)', () => {
+    const st = V.statusSignature;
+    expect(statusMessage(st.deviceId, st.unixSeconds)).toEqual(utf8(st.message));
+    expect(hex(signStatus(s, keys().sign.privateKey, st.deviceId, st.unixSeconds))).toBe(st.signature);
   });
 
   it('approval', () => {

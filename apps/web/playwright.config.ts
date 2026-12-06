@@ -11,6 +11,7 @@ export default defineConfig({
   use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:5173', viewport: { width: 1280, height: 900 }, trace: 'retain-on-failure' },
   webServer: [
     { command: 'node scripts/e2e-serve.mjs', cwd: '../api', port: 8787, timeout: 180_000, stdout: 'ignore' },
-    { command: 'node node_modules/vite/bin/vite.js --port 5173 --strictPort', port: 5173, reuseExistingServer: !process.env.CI },
+    // The production build, so every flow runs under its CSP and SRI.
+    { command: 'node node_modules/vite/bin/vite.js build && node node_modules/vite/bin/vite.js preview --port 5173 --strictPort', port: 5173, timeout: 120_000 },
   ],
 });

@@ -14,8 +14,12 @@ let code = '';
 test.describe.configure({ mode: 'serial' });
 
 let page: Page;
+const cspViolations: string[] = [];
 test.beforeAll(async ({ browser }) => {
   page = await browser.newPage();
+  page.on('console', (m) => {
+    if (m.text().includes('Content Security Policy')) cspViolations.push(m.text());
+  });
 });
 test.afterAll(async () => {
   await page.close();
@@ -123,6 +127,20 @@ test('delete for good after the undo window', async () => {
   await page.waitForTimeout(7_000);
   await synced();
   expect(d1<{ deleted: number }>(`select deleted from items where kind = 'entry'`)[0]?.deleted).toBe(1);
+});
+
+test('strict CSP, SRI on every script, no service worker', async () => {
+  const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+  expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval'");
+  expect(csp).not.toContain('unsafe-inline');
+  const scripts = await page.locator('script').evaluateAll((els) => els.map((e) => ({ src: e.getAttribute('src'), integrity: e.getAttribute('integrity') })));
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const script of scripts) {
+    expect(script.src).toBeTruthy();
+    expect(script.integrity).toMatch(/^sha384-/);
+  }
+  expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
+  expect(cspViolations).toEqual([]);
 });
 
 test('the API log holds no entry text, passphrase or code', () => {

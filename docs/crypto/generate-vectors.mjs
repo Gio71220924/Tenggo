@@ -69,6 +69,6 @@ const codeSecret=seq(32,0x01);
 const codeHash=s.crypto_auth_hmacsha256(utf8(`${emailNorm}:482913`),codeSecret);
 V.server={emailNormalization:'trim, then lowercase. No dot or plus stripping.',
  fakeSalt:{alg:'HMAC-SHA256(FAKE_SALT_SECRET, email_norm), first 16 bytes',secret:hex(fakeSecret),email:emailNorm,salt:hex(fake)},
- fakeRecoverySalt:{alg:'HMAC-SHA256(FAKE_SALT_SECRET, "recovery:" + email_norm), first 16 bytes',secret:hex(fakeSecret),email:emailNorm,salt:hex(s.crypto_auth_hmacsha256(utf8(`recovery:${emailNorm}`),fakeSecret).slice(0,16))},
+ fakeRecoverySalt:{alg:'HMAC-SHA256(HMAC-SHA256(FAKE_SALT_SECRET, "tenggo/fake-recovery-salt/v1"), email_norm), first 16 bytes',secret:hex(fakeSecret),email:emailNorm,salt:hex(s.crypto_auth_hmacsha256(utf8(emailNorm),s.crypto_auth_hmacsha256(utf8('tenggo/fake-recovery-salt/v1'),fakeSecret)).slice(0,16))},
  emailCodeHash:{alg:'HMAC-SHA256(EMAIL_CODE_SECRET, email_norm + ":" + code)',secret:hex(codeSecret),email:emailNorm,code:'482913',hash:hex(codeHash)}};
 console.log(JSON.stringify(V,null,2));

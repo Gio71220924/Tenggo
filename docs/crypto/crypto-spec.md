@@ -71,7 +71,7 @@ BLAKE2b-256 (`crypto_generichash`, no key) over: UTF-8 `tenggo/approval-code/v1|
 | --- | --- |
 | Email normalization | Trim, then lowercase. No dot or plus stripping |
 | Fake salt for unknown emails | First 16 bytes of HMAC-SHA256(`FAKE_SALT_SECRET`, email_norm) |
-| Fake recovery salt for unknown emails | First 16 bytes of HMAC-SHA256(`FAKE_SALT_SECRET`, UTF-8 `recovery:` + email_norm) |
+| Fake recovery salt for unknown emails | First 16 bytes of HMAC-SHA256(K, email_norm), where K = HMAC-SHA256(`FAKE_SALT_SECRET`, UTF-8 `tenggo/fake-recovery-salt/v1`). A separate key, so a fake recovery salt never equals the fake KDF salt of another email |
 | Access token | base64url (no padding) of the UTF-8 JSON claims `{"d":deviceId,"a":accountId,"e":expiry in unix seconds}`, then `.`, then base64url of HMAC-SHA256(`ACCESS_TOKEN_SECRET`, the first part as UTF-8). Valid 15 minutes. Opaque to clients |
 | Server primitives | The API runs in workerd, where libsodium cannot load. It computes SHA-256, HMAC-SHA256 and Ed25519 verification with WebCrypto, which give the same bytes; the test vectors prove it |
 | Email code | 6 random digits. Stored as HMAC-SHA256(`EMAIL_CODE_SECRET`, email_norm + ":" + code). Valid 10 minutes, 5 tries, resend after 60 seconds |

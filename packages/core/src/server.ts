@@ -42,8 +42,9 @@ export const checkAuthKey = async (authKey: Uint8Array, storedHash: Uint8Array) 
 
 // crypto-spec §8.
 export const fakeKdfSalt = async (secret: Uint8Array, emailNorm: string) => (await hmacSha256(secret, utf8(emailNorm))).slice(0, 16);
+/** Its own HMAC key, so it can never equal a fake KDF salt for some other email (no enumeration by comparing them). */
 export const fakeRecoverySalt = async (secret: Uint8Array, emailNorm: string) =>
-  (await hmacSha256(secret, utf8(`recovery:${emailNorm}`))).slice(0, 16);
+  (await hmacSha256(await hmacSha256(secret, utf8('tenggo/fake-recovery-salt/v1')), utf8(emailNorm))).slice(0, 16);
 export const emailCodeDigest = (secret: Uint8Array, emailNorm: string, code: string) => hmacSha256(secret, utf8(`${emailNorm}:${code}`));
 
 // crypto-spec §7.

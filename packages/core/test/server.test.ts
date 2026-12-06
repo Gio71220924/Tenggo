@@ -49,6 +49,11 @@ describe('server crypto reproduces the test vectors', () => {
     expect(hex(await emailCodeDigest(b(c.secret), c.email, c.code))).toBe(c.hash);
   });
 
+  it('a fake recovery salt never equals the fake KDF salt of a crafted email', async () => {
+    const secret = b(V.server.fakeSalt.secret);
+    expect(hex(await fakeKdfSalt(secret, 'recovery:gio@example.com'))).not.toBe(hex(await fakeRecoverySalt(secret, 'gio@example.com')));
+  });
+
   it('login, approval and status signatures', async () => {
     const l = V.loginSignature;
     expect(await checkLoginSignature(signPub, l.deviceId, b(l.challenge), b(l.signature))).toBe(true);

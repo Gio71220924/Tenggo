@@ -134,10 +134,10 @@
       "salt": "633c0034efa4940366dd81b6795fdea6"
     },
     "fakeRecoverySalt": {
-      "alg": "HMAC-SHA256(FAKE_SALT_SECRET, \"recovery:\" + email_norm), first 16 bytes",
+      "alg": "HMAC-SHA256(HMAC-SHA256(FAKE_SALT_SECRET, \"tenggo/fake-recovery-salt/v1\"), email_norm), first 16 bytes",
       "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
       "email": "gio@example.com",
-      "salt": "c68e1af6d2138c13c77123420c238419"
+      "salt": "d1fe8830947f4e19c6465bc564bfb5d1"
     },
     "emailCodeHash": {
       "alg": "HMAC-SHA256(EMAIL_CODE_SECRET, email_norm + \":\" + code)",

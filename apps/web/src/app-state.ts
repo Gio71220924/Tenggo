@@ -46,6 +46,13 @@ export async function boot() {
   set({ device, autoLockMinutes, phase: !device ? 'setup' : currentSession() ? 'unlocked' : 'locked' });
 }
 
+// The browser's own signal, so server-only actions disable at once (docs/screens.md, Offline); a sync corrects it.
+window.addEventListener('offline', () => set({ online: false }));
+window.addEventListener('online', () => {
+  set({ online: true });
+  if (currentSession()) void sync();
+});
+
 /** Rebuilds the decrypted diary from local storage, merging same-day duplicates first (decision 10). */
 export async function refresh() {
   const x = currentSession();

@@ -1,15 +1,19 @@
-// Settings (WebSettings artboard, docs/screens.md). Milestone 3 rows only (decision 43): passkey, Auto-Lock,
-// devices read only, export. Devices come from GET /devices; offline, the last list stays.
+// Settings (WebSettings artboard, docs/screens.md). Rows that work now (decision 43): passkey, Auto-Lock, devices
+// read only, export, plus waiting device requests (milestone 5). Devices come from GET /devices; offline, the last
+// list stays. With no push on web, the list refreshes every 5 s and on focus while Settings is open (decision 52).
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { db, loadDevices, setAutoLockMinutes, setDeviceState, useApp } from '../app-state';
 import { t } from '../i18n';
 import { AUTO_LOCK_CHOICES } from '../lib/autolock';
+import { ago } from '../lib/dates';
 import { setDevice } from '../lib/db';
 import { install, useInstall } from '../lib/install';
 import { addPasskey, passkeysAvailable } from '../lib/passkey';
 import { currentSession } from '../lib/session';
+import { useNow } from '../ui';
 import ui from '../ui.module.css';
+import { ApproveDevice } from './ApproveDevice';
 import css from './Settings.module.css';
 import { SyncStatus } from './Shell';
 import shell from './Shell.module.css';
@@ -20,11 +24,21 @@ const when = (unixSeconds: number) =>
 export function Settings() {
   const { device, devices, autoLockMinutes } = useApp();
   const installMode = useInstall();
+  const navigate = useNavigate();
+  const { requestId } = useParams();
+  const now = useNow();
   const [passkeyError, setPasskeyError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     void loadDevices();
+    const timer = setInterval(() => void loadDevices(), 5000);
+    const onFocus = () => void loadDevices();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
   }, []);
 
   if (!device) return null;
@@ -51,11 +65,25 @@ export function Settings() {
   }
 
   const active = (devices ?? []).filter((d) => d.status === 'active');
+  const pending = (devices ?? []).filter((d) => d.status === 'pending' && !d.current && (d.expiresAt ?? 0) * 1000 > now);
 
   return (
     <div className={css.settings}>
       <h1 className={css.title}>{t('settings.title')}</h1>
       <SyncStatus className={shell.phoneStatus} />
+
+      {pending.map((d) => (
+        <Link key={d.id} to={`/settings/approve/${d.id}`} className={css.banner}>
+          <span className={css.rowText}>
+            <span className={css.bannerTitle}>{t(d.platform === 'ios' ? 'approveDevice.bannerPhone' : 'approveDevice.bannerBrowser')}</span>
+            <span className={css.bannerSub}>{t('approveDevice.requestedAgo', { ago: ago(d.createdAt * 1000, now) })}</span>
+          </span>
+          <span className={css.bannerAction}>{t('common.review')}</span>
+        </Link>
+      ))}
+      {requestId && devices ? (
+        <ApproveDevice key={requestId} request={devices.find((d) => d.id === requestId) ?? null} onClose={() => navigate('/settings', { replace: true })} />
+      ) : null}
 
       <section className={css.group} aria-labelledby="security">
         <h2 id="security" className={css.groupTitle}>

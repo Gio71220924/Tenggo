@@ -61,6 +61,7 @@ export const routes: RouteObject[] = [
           { path: '/today/*', element: <Today /> },
           { path: '/history', element: <History /> },
           { path: '/settings', element: <Settings /> },
+          { path: '/settings/approve/:requestId', element: <Settings /> },
           { path: '/settings/export', element: <Export /> },
           { path: '*', element: <Start /> },
         ],

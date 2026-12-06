@@ -80,7 +80,7 @@ One commit each, pushed after each:
 - [x] 02.2 `feat(core): add server crypto helpers and access tokens` (C and D vectors)
 - [x] 02.3 `feat(core): add wire schemas for all api endpoints`
 - [x] 02.4 `feat(api): add d1 migrations`
-- [ ] 02.5 `feat(api): add prelogin, email code and account creation`
+- [x] 02.5 `feat(api): add prelogin, email code and account creation`
 - [ ] 02.6 `feat(api): add login, token challenge and rate limits`
 - [ ] 02.7 `feat(api): add device list, status, approve, deny and remove`
 - [ ] 02.8 `feat(api): add item sync with version cursor and tombstones`

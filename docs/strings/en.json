@@ -579,6 +579,9 @@
   "emails": {
     "_note": "Drafted for the build, not in the design. Security emails never contain entry content.",
     "codeSubject": "Your Tenggo code: {code}",
+    "codeBody": "Enter this code in Tenggo to confirm your email address: {code}\n\nIt works for 10 minutes. If you didn't ask for it, you can ignore this email.",
+    "signupExistingSubject": "Someone tried to create a Tenggo account with your email",
+    "signupExistingBody": "Someone tried to create a new Tenggo account with this email address. You already have an account, so nothing changed.\n\nIf this was you, sign in instead. If it wasn't, you don't need to do anything.",
     "newDeviceSubject": "New device wants access to Tenggo",
     "deviceApprovedSubject": "A new device can now open your Tenggo diary",
     "recoveryUsedSubject": "Your Tenggo recovery key was used",

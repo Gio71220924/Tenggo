@@ -1,8 +1,4 @@
-import { Hono } from 'hono';
+import { createApp } from './app';
+import { sendWithResend } from './email';
 
-const app = new Hono<{ Bindings: Cloudflare.Env }>();
-
-/** Liveness only. Not part of the /v1 API. */
-app.get('/health', (c) => c.json({ ok: true }));
-
-export default app;
+export default createApp({ now: () => Date.now(), sendEmail: sendWithResend });

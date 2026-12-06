@@ -3,7 +3,7 @@
 import { base64UrlNoPad, fromBase64Url, utf8 } from './bytes';
 import { approvalMessage, loginMessage, statusMessage } from './crypto';
 
-export { base64UrlNoPad, fromBase64Url, utf8 } from './bytes';
+export { base64UrlNoPad, fromBase64Url, fromHex, toHex, utf8 } from './bytes';
 export { normalizeEmail } from './crypto';
 export * from './wire';
 

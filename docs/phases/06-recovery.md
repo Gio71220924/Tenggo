@@ -66,7 +66,7 @@ Standing rules:
 One commit each, code and its tests together, pushed after each:
 
 - [x] 06.1 `docs: plan milestone 6 for the web` (decisions A to I, `en.json` key, acceptance)
-- [ ] 06.2 `feat(web): recover with the recovery key` (decision B)
+- [x] 06.2 `feat(web): recover with the recovery key` (decision B)
 - [ ] 06.3 `feat(web): change passphrase and wipe removed devices` (decisions F, H)
 - [ ] 06.4 `feat(web): show and replace the recovery key with vault rotation` (decisions C, D, E)
 - [ ] 06.5 `feat(web): remove a device, with optional rotation`

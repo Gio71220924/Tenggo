@@ -1,0 +1,99 @@
+// Recovery with the recovery key (docs/screens.md, WebRecovery). The key is checked here: the server gets only the
+// recovery auth key, returns the recovery wrap, and this browser registers itself with a new passphrase and a new
+// recovery key (decision 59: a device this browser held before is removed; decision 60: it keeps the new key's copy).
+import {
+  DEFAULT_KDF_PARAMS,
+  Ok,
+  PreloginResponse,
+  RecoveryCompleteResponse,
+  RecoveryStartResponse,
+  authHash,
+  base64UrlNoPad,
+  deriveDeviceKeys,
+  derivePassphraseKeys,
+  deriveRecoveryKeys,
+  formatRecoveryKey,
+  fromBase64Url,
+  generateDeviceSeed,
+  generateRecoveryKey,
+  normalizeEmail,
+  parseRecoveryKey,
+  recoveryKeyText,
+  sealVaultKey,
+  unwrapRecovery,
+  wrapDeviceSeed,
+  wrapRecovery,
+  wrapRecoveryKeyLocal,
+} from '@tenggo/core';
+import { request } from './api';
+import { setDevice, wipeLocal, type DeviceRecord, type TenggoDb } from './db';
+import { accessToken, lock, openSession, sodium } from './session';
+
+/** Thrown when the text isn't a recovery key at all; the API answers 401 for a key that doesn't match. */
+export class BadRecoveryKey extends Error {}
+
+/** Returns the new recovery key, formatted, to show once. */
+export async function recover(db: TenggoDb, email: string, keyText: string, passphrase: string, previous: DeviceRecord | null): Promise<string> {
+  const s = await sodium();
+  const b64 = base64UrlNoPad;
+  let oldKey: Uint8Array;
+  try {
+    oldKey = parseRecoveryKey(keyText);
+  } catch {
+    throw new BadRecoveryKey();
+  }
+  const pre = await request(PreloginResponse, 'POST', '/v1/auth/prelogin', { body: { email } });
+  const old = deriveRecoveryKeys(s, oldKey, fromBase64Url(pre.recoverySalt));
+  const recoveryAuthKey = b64(old.authKey);
+  const start = await request(RecoveryStartResponse, 'POST', '/v1/recovery/start', { body: { email, recoveryAuthKey } });
+  const vaultKey = unwrapRecovery(s, old.wrapKey, fromBase64Url(start.recoveryWrap), start.vkVersion);
+
+  const kdfSalt = s.randombytes_buf(16);
+  const { kek, authKey } = derivePassphraseKeys(s, passphrase, kdfSalt, DEFAULT_KDF_PARAMS);
+  const newKey = generateRecoveryKey(s);
+  const recoverySalt = s.randombytes_buf(16);
+  const fresh = deriveRecoveryKeys(s, newKey, recoverySalt);
+  const seed = generateDeviceSeed(s);
+  const keys = deriveDeviceKeys(s, seed);
+  const vkSeal = b64(sealVaultKey(s, vaultKey, keys.box.publicKey));
+  const { deviceId } = await request(RecoveryCompleteResponse, 'POST', '/v1/recovery/complete', {
+    body: {
+      email,
+      recoveryAuthKey,
+      kdfSalt: b64(kdfSalt),
+      kdfParams: DEFAULT_KDF_PARAMS,
+      authHash: b64(authHash(s, authKey)),
+      recoverySalt: b64(recoverySalt),
+      recoveryAuthHash: b64(authHash(s, fresh.authKey)),
+      recoveryWrap: b64(wrapRecovery(s, fresh.wrapKey, vaultKey, start.vkVersion)),
+      device: { platform: 'web', boxPublicKey: b64(keys.box.publicKey), signPublicKey: b64(keys.sign.publicKey), vkSeal },
+    },
+  });
+
+  // Same account: the local ciphertext stays (same vault key). Another account's data never mixes in.
+  const sameAccount = previous !== null && normalizeEmail(previous.email) === normalizeEmail(email);
+  lock();
+  if (previous && !sameAccount) await wipeLocal(db);
+  const record: DeviceRecord = {
+    accountId: sameAccount ? previous.accountId : null,
+    deviceId,
+    email,
+    kdfSalt: b64(kdfSalt),
+    kdfParams: DEFAULT_KDF_PARAMS,
+    seedWrap: b64(wrapDeviceSeed(s, kek, seed, deviceId)),
+    prfSeedWrap: null,
+    credentialId: null,
+    vkSeal,
+    vkVersion: start.vkVersion,
+    recoveryKeyWrap: b64(wrapRecoveryKeyLocal(s, seed, newKey, deviceId)),
+  };
+  await setDevice(db, record);
+  openSession(s, record, seed);
+  if (sameAccount) {
+    // Decision 59. Best effort: a failure leaves an unused row the owner can remove in Settings.
+    await request(Ok, 'DELETE', `/v1/devices/${previous.deviceId}`, { token: await accessToken() }).catch(() => undefined);
+  }
+  const shown = formatRecoveryKey(recoveryKeyText(newKey));
+  for (const k of [oldKey, old.master, old.wrapKey, old.authKey, vaultKey, kek, authKey, newKey, fresh.master, fresh.wrapKey, fresh.authKey]) k.fill(0);
+  return shown;
+}

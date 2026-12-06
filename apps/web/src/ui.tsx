@@ -2,6 +2,7 @@
 import { useEffect, useId, useState, type InputHTMLAttributes } from 'react';
 import markDark from '../../../docs/assets/logo/tenggo-mark-on-dark.svg';
 import markLight from '../../../docs/assets/logo/tenggo-mark-on-light.svg';
+import { t } from './i18n';
 import ui from './ui.module.css';
 
 export function Mark({ className = ui.mark }: { className?: string | undefined }) {
@@ -44,3 +45,35 @@ export function useNow(ms = 1000) {
 
 /** "1:05" for a countdown in seconds. */
 export const countdown = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.max(0, seconds) % 60).padStart(2, '0')}`;
+
+function download(text: string) {
+  const url = URL.createObjectURL(new Blob([`${text}
+`], { type: 'text/plain' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'tenggo-recovery-key.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/** A recovery key shown once, with Download, Print and Copy. It never leaves this browser except by those. */
+export function KeyBox({ value }: { value: string }) {
+  return (
+    <>
+      <output className={ui.key} aria-live="polite">
+        {value}
+      </output>
+      <div className={ui.row}>
+        <button type="button" className={ui.pill} onClick={() => download(value)}>
+          {t('common.download')}
+        </button>
+        <button type="button" className={ui.pill} onClick={() => window.print()}>
+          {t('common.print')}
+        </button>
+        <button type="button" className={ui.pill} onClick={() => void navigator.clipboard?.writeText(value)}>
+          {t('common.copy')}
+        </button>
+      </div>
+    </>
+  );
+}

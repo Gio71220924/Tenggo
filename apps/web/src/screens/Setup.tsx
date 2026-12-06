@@ -8,7 +8,7 @@ import { finishAccount, prepareAccount, type PendingAccount } from '../lib/accou
 import { ApiError, OfflineError, request } from '../lib/api';
 import { addPasskey, passkeysAvailable } from '../lib/passkey';
 import { currentSession } from '../lib/session';
-import { Field, Mark, countdown, useNow } from '../ui';
+import { Field, KeyBox, Mark, countdown, useNow } from '../ui';
 import ui from '../ui.module.css';
 import css from './Setup.module.css';
 
@@ -99,15 +99,6 @@ export function Setup() {
     } finally {
       setBusy(false);
     }
-  }
-
-  function download() {
-    const url = URL.createObjectURL(new Blob([`${recoveryKey}\n`], { type: 'text/plain' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'tenggo-recovery-key.txt';
-    a.click();
-    URL.revokeObjectURL(url);
   }
 
   async function createPasskey() {
@@ -201,24 +192,11 @@ export function Setup() {
 
           <StepCard n={3} step={step} title={t('setup.recoveryKey.title')}>
             <p className={ui.lead}>{t('setup.recoveryKey.web.body')}</p>
-            <output className={css.key} aria-live="polite">
-              {recoveryKey}
-            </output>
-            <div className={ui.row}>
-              <button type="button" className={ui.pill} onClick={download}>
-                {t('common.download')}
-              </button>
-              <button type="button" className={ui.pill} onClick={() => window.print()}>
-                {t('common.print')}
-              </button>
-              <button type="button" className={ui.pill} onClick={() => void navigator.clipboard?.writeText(recoveryKey)}>
-                {t('common.copy')}
-              </button>
-            </div>
+            <KeyBox value={recoveryKey} />
             <div className={ui.notice}>
               <span className={ui.help}>{t('setup.recoveryKey.web.warning')}</span>
             </div>
-            <label className={css.check}>
+            <label className={ui.check}>
               <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
               {t('setup.recoveryKey.web.savedCheck')}
             </label>

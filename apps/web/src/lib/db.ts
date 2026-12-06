@@ -42,6 +42,9 @@ export class TenggoDb extends Dexie {
 export const getMeta = async <T>(db: TenggoDb, key: string): Promise<T | undefined> => (await db.meta.get(key))?.value as T | undefined;
 export const setMeta = async (db: TenggoDb, key: string, value: unknown) => void (await db.meta.put({ key, value }));
 
+/** Empties every store: the device, its keys' wraps, items, outbox and settings (decision 63, recovery to another account). */
+export const wipeLocal = (db: TenggoDb) => db.transaction('rw', db.meta, db.items, db.outbox, () => Promise.all([db.meta.clear(), db.items.clear(), db.outbox.clear()]));
+
 export const getDevice = (db: TenggoDb) => getMeta<DeviceRecord>(db, 'device');
 export const setDevice = (db: TenggoDb, device: DeviceRecord) => setMeta(db, 'device', device);
 

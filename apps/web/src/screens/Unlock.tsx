@@ -169,6 +169,9 @@ export function Unlock({ autoLockMinutes }: { autoLockMinutes: number }) {
             <span className={ui.help}>{t('lock.web.noteAutoLockBody')}</span>
           </li>
         </ul>
+        <p className={ui.foot}>
+          {t('lock.web.forgotPrefix')} <Link to="/recover">{t('lock.web.useRecoveryKey')}</Link>
+        </p>
         {device ? null : (
           <p className={ui.foot}>
             {t('lock.web.newPrefix')} <Link to="/setup">{t('lock.web.setUp')}</Link>

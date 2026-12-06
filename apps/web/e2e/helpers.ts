@@ -65,8 +65,8 @@ export const outboxSize = (page: Page) =>
       }),
   );
 
-/** Runs Setup for a new account against the local API, reading the code from the test outbox. Ends on Today. */
-export async function setUpAccount(page: Page, email: string, passphrase: string) {
+/** Runs Setup for a new account against the local API, reading the code from the test outbox. Ends on Today; returns the recovery key. */
+export async function setUpAccount(page: Page, email: string, passphrase: string): Promise<string> {
   const visible = (key: string) => page.getByRole('button', { name: exact(key) }).filter({ visible: true });
   const body = () => d1<{ body: string }>(`select body from dev_outbox where to_addr = '${email}' order by id desc limit 1`)[0]?.body ?? '';
   await page.goto('/');
@@ -78,8 +78,10 @@ export async function setUpAccount(page: Page, email: string, passphrase: string
   await page.getByLabel(s('setup.verifyEmail.codeLabel')).fill(/\d{6}/.exec(body())?.[0] ?? '');
   await visible('setup.verifyEmail.verify').click();
   await expect(page.locator('output')).toHaveText(/\S{4,}/, { timeout: 60_000 });
+  const recoveryKey = (await page.locator('output').textContent()) ?? '';
   await page.getByLabel(s('setup.recoveryKey.web.savedCheck')).check();
   await visible('common.continue').click();
   await page.getByRole('button', { name: exact('setup.passkey.skip') }).or(page.getByRole('button', { name: exact('setup.passkey.open') })).click();
   await expect(page).toHaveURL(/\/today$/);
+  return recoveryKey;
 }

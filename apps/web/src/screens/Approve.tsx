@@ -1,7 +1,7 @@
 // Waiting for approval on a new browser (WebApprove artboard, docs/screens.md). Polls every 3 s; approved opens the
-// seal here, denied and expired drop the keys (decision 56). The recovery key link waits for milestone 6 (decision 55).
+// seal here, denied and expired drop the keys (decision 56).
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { db, enterUnlocked } from '../app-state';
 import { t } from '../i18n';
 import { ApiError } from '../lib/api';
@@ -142,6 +142,9 @@ export function Approve() {
             <span className={ui.help}>{t('webApprove.workBody')}</span>
           </li>
         </ul>
+        <p className={ui.foot}>
+          {t('webApprove.lostDeviceBrowser')} <Link to="/recover">{t('webApprove.useRecoveryKey')}</Link>
+        </p>
       </main>
     </div>
   );

@@ -195,3 +195,31 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+/* A recovery key shown once, and the "I saved it" check (Setup, Recover, New recovery key). */
+.key {
+  padding: var(--space-4);
+  border-radius: 14px;
+  background: var(--color-fill);
+  font-family: var(--font-mono);
+  font-size: var(--text-key-size);
+  line-height: var(--text-key-line);
+  font-weight: var(--text-key-weight);
+  letter-spacing: 1px;
+  text-align: center;
+  user-select: all;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-callout-size);
+  line-height: var(--text-callout-line);
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-accent);
+}

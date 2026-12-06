@@ -7,6 +7,7 @@ import { startAutoLock } from './lib/autolock';
 import styles from './routes.module.css';
 import { Approve } from './screens/Approve';
 import { Export } from './screens/Export';
+import { Recover } from './screens/Recover';
 import { History } from './screens/History';
 import { Settings } from './screens/Settings';
 import { Setup } from './screens/Setup';
@@ -42,10 +43,10 @@ function Root() {
 
   if (phase === 'loading') return null;
   // A browser with no device: Setup, or sign in as a new browser and wait for approval (milestone 5).
-  if (phase === 'setup' && !['/setup', '/unlock', '/approve'].includes(pathname)) return <Navigate to="/setup" replace />;
-  if (phase === 'locked' && pathname !== '/unlock') return <Navigate to="/unlock" replace />;
-  if (phase === 'locked' || (phase === 'setup' && pathname === '/unlock')) return <Unlock autoLockMinutes={minutes} />;
-  if (phase === 'unlocked' && (pathname === '/unlock' || pathname === '/setup' || pathname === '/')) return <Navigate to="/today" replace />;
+  if (phase === 'setup' && !['/setup', '/unlock', '/approve', '/recover'].includes(pathname)) return <Navigate to="/setup" replace />;
+  if (phase === 'locked' && !['/unlock', '/recover'].includes(pathname)) return <Navigate to="/unlock" replace />;
+  if ((phase === 'locked' || phase === 'setup') && pathname === '/unlock') return <Unlock autoLockMinutes={minutes} />;
+  if (phase === 'unlocked' && ['/unlock', '/setup', '/recover', '/'].includes(pathname)) return <Navigate to="/today" replace />;
   return <Outlet />;
 }
 
@@ -55,6 +56,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: '/setup', element: <Setup /> },
       { path: '/approve', element: <Approve /> },
+      { path: '/recover', element: <Recover /> },
       {
         element: <Shell />,
         children: [

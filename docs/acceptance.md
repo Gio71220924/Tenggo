@@ -54,12 +54,13 @@ Every milestone also carries these standing rules:
 - [ ] CSP and SRI still pass; a new deploy reaches the installed app on its next launch.
 - [ ] The owner installs it on the iPhone and the laptop and uses it.
 
-## 5. Device approval both ways
+## 5. Device approval, browser to browser
 
-- [ ] A new browser waits, the iPhone gets a push, shows the same 6-digit code, approves with Face ID, and the browser opens the diary.
-- [ ] A new iPhone waits, the web shows the request in Settings, approves with the passphrase, and the iPhone opens the diary.
+Reworded by the owner on 2026-12-06 (decision 51); the iPhone halves are under "Deferred".
+
+- [ ] A new browser waits on `/approve` with a 6-digit code; a browser that already has Tenggo shows the request in Settings with the same code, approves with the passphrase, and the new browser opens the diary.
 - [ ] Both sides compute the code from the keys; a test where the server swaps the public key shows a different code on each side.
-- [ ] Deny and expiry both leave nothing decrypted on the waiting device.
+- [ ] Deny and expiry both leave nothing decrypted on the waiting browser.
 
 ## 6. Recovery and lifecycle
 
@@ -89,3 +90,5 @@ Postponed by the owner on 2026-12-06 (decision 46) until the Apple Developer Pro
 - [ ] Local reminder on weekdays at the chosen time, cancelled for the day once an entry is saved; the three notification actions work, and Skip Today writes a `day_off` item.
 - [ ] The debug-only crypto self-test passes on a real iPhone with `react-native-libsodium`.
 - [ ] Runs on a real iPhone through an EAS development build.
+- [ ] A new browser waits, the iPhone gets a push, shows the same 6-digit code, approves with Face ID, and the browser opens the diary.
+- [ ] A new iPhone waits, the web shows the request in Settings, approves with the passphrase, and the iPhone opens the diary.

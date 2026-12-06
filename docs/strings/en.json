@@ -230,7 +230,14 @@
     "workTitle": "Is this a work computer?",
     "workBody": "Close this tab. Work laptops are often monitored by IT.",
     "lostPhone": "Lost your iPhone?",
-    "useRecoveryKey": "Use your recovery key"
+    "useRecoveryKey": "Use your recovery key",
+    "bodyBrowser": "Tenggo hasn't been opened here before. Confirm it's you from a browser that already has Tenggo.",
+    "codeLabelBrowser": "Your other browser should show this code",
+    "step1Browser": "Open Tenggo in that browser and go to Settings.",
+    "step2Browser": "Click \"New browser wants access\".",
+    "step3Browser": "Check the code matches, then approve with your passphrase.",
+    "approvedTitleBrowser": "Approved from {device}",
+    "expired": "That request expired. Sign in again to send a new one."
   },
   "approveDevice": {
     "ios": {
@@ -252,6 +259,13 @@
       "approve": "Approve",
       "deny": "Deny"
     },
+    "webBrowser": {
+      "title": "Approve new browser?",
+      "body": "Someone signed in with your email and passphrase on a browser Tenggo hasn't seen before.",
+      "match": "Approve only if that browser shows the same code",
+      "workWarning": "Only approve a computer you own. Work laptops are often monitored by IT."
+    },
+    "expired": "This request expired. Nothing was shared.",
     "locationLabel": "Approximate location",
     "requestedAgo": "Requested {ago}",
     "approvedTitle": "{device} approved",

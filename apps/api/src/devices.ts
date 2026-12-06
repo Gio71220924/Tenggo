@@ -1,0 +1,143 @@
+// Devices: list, approval status, approve, deny, remove (spec "Device approval", decisions 22 and 27).
+import { Hono, type Context } from 'hono';
+import { z } from 'zod';
+import {
+  ApproveRequest,
+  DevicesResponse,
+  Ok,
+  RemoveDeviceQuery,
+  StatusQuery,
+  StatusResponse,
+  checkApprovalSignature,
+  checkStatusSignature,
+  fromBase64Url,
+} from '@tenggo/core/server';
+import { securityEvent } from './auth';
+import { fail, readJson, readQuery, seconds, send, type AppEnv, type Deps } from './http';
+import { requireSession } from './session';
+
+const STATUS_SKEW_SECONDS = 60;
+
+const deviceIdParam = (c: Context<AppEnv>) => {
+  const id = z.uuid().safeParse(c.req.param('id'));
+  if (!id.success) throw fail(400, 'bad_request');
+  return id.data;
+};
+
+interface DeviceRow {
+  id: string;
+  account_id: string;
+  label: string;
+  platform: 'ios' | 'web';
+  status: 'pending' | 'active' | 'denied' | 'removed';
+  x25519_pub: string;
+  ed25519_pub: string;
+  vk_seal: string | null;
+  vk_version: number | null;
+  created_at: number;
+  last_seen_at: number | null;
+  expires_at: number | null;
+}
+
+const ownDevice = (db: D1Database, accountId: string, id: string) =>
+  db.prepare('select * from devices where id = ? and account_id = ?').bind(id, accountId).first<DeviceRow>();
+
+export function deviceRoutes(deps: Deps) {
+  const app = new Hono<AppEnv>();
+  const session = requireSession(deps);
+
+  app.get('/v1/devices', session, async (c) => {
+    const { accountId, deviceId } = c.get('session');
+    const { results } = await c.env.DB.prepare(
+      `select * from devices where account_id = ? and (status = 'active' or (status = 'pending' and expires_at > ?)) order by created_at`,
+    )
+      .bind(accountId, deps.now())
+      .all<DeviceRow>();
+    return send(c, DevicesResponse, {
+      devices: results.map((d) => ({
+        id: d.id,
+        label: d.label,
+        platform: d.platform,
+        status: d.status === 'active' ? 'active' : 'pending',
+        current: d.id === deviceId,
+        createdAt: seconds(d.created_at),
+        lastSeenAt: d.last_seen_at === null ? null : seconds(d.last_seen_at),
+        expiresAt: d.status === 'pending' && d.expires_at !== null ? seconds(d.expires_at) : null,
+        boxPublicKey: d.x25519_pub,
+        signPublicKey: d.ed25519_pub,
+      })),
+    });
+  });
+
+  // Polled by the waiting device itself, which has no session yet: it signs the time (decision 22).
+  app.get('/v1/devices/:id/status', async (c) => {
+    const id = deviceIdParam(c);
+    const { t, sig } = readQuery(c, StatusQuery);
+    const now = deps.now();
+    if (Math.abs(t - seconds(now)) > STATUS_SKEW_SECONDS) throw fail(401, 'unauthorized');
+    const d = await c.env.DB.prepare('select * from devices where id = ?').bind(id).first<DeviceRow>();
+    if (!d || !(await checkStatusSignature(fromBase64Url(d.ed25519_pub), id, t, fromBase64Url(sig)))) throw fail(401, 'unauthorized');
+    if (d.status === 'removed') throw fail(401, 'device_removed');
+    if (d.status === 'active' && d.vk_seal !== null && d.vk_version !== null) {
+      return send(c, StatusResponse, { status: 'approved', vkSeal: d.vk_seal, vkVersion: d.vk_version });
+    }
+    if (d.status === 'denied') return send(c, StatusResponse, { status: 'denied' });
+    return send(c, StatusResponse, { status: (d.expires_at ?? 0) > now ? 'pending' : 'expired' });
+  });
+
+  app.post('/v1/devices/:id/approve', session, async (c) => {
+    const id = deviceIdParam(c);
+    const { accountId, deviceId: approverId } = c.get('session');
+    const body = await readJson(c, ApproveRequest);
+    const now = deps.now();
+    const [target, approver, account] = await Promise.all([
+      ownDevice(c.env.DB, accountId, id),
+      ownDevice(c.env.DB, accountId, approverId),
+      c.env.DB.prepare('select vk_version from accounts where id = ?').bind(accountId).first<{ vk_version: number }>(),
+    ]);
+    if (!target || !approver || !account || target.status !== 'pending') throw fail(404, 'not_found');
+    if ((target.expires_at ?? 0) <= now) throw fail(409, 'expired');
+    if (body.vkVersion !== account.vk_version) throw fail(409, 'vault_rotated');
+    const signed = await checkApprovalSignature(fromBase64Url(approver.ed25519_pub), id, body.vkVersion, fromBase64Url(body.vkSeal), fromBase64Url(body.signature));
+    if (!signed) throw fail(400, 'bad_signature');
+    const [update] = await c.env.DB.batch([
+      c.env.DB.prepare(`update devices set status = 'active', vk_seal = ?, vk_version = ?, expires_at = null where id = ? and status = 'pending'`).bind(
+        body.vkSeal,
+        body.vkVersion,
+        id,
+      ),
+      securityEvent(c.env.DB, accountId, 'device_approved', id, now),
+    ]);
+    if (update?.meta.changes !== 1) throw fail(409, 'conflict');
+    return send(c, Ok, { ok: true });
+  });
+
+  app.post('/v1/devices/:id/deny', session, async (c) => {
+    const id = deviceIdParam(c);
+    const { accountId } = c.get('session');
+    const target = await ownDevice(c.env.DB, accountId, id);
+    if (!target || target.status !== 'pending') throw fail(404, 'not_found');
+    await c.env.DB.prepare(`update devices set status = 'denied', expires_at = null where id = ?`).bind(id).run();
+    return send(c, Ok, { ok: true });
+  });
+
+  // With ?rotate=true the client goes on to rotate the vault key (POST /vault/rotate).
+  app.delete('/v1/devices/:id', session, async (c) => {
+    const id = deviceIdParam(c);
+    const { accountId } = c.get('session');
+    const { rotate } = readQuery(c, RemoveDeviceQuery);
+    const target = await ownDevice(c.env.DB, accountId, id);
+    if (!target) throw fail(404, 'not_found');
+    if (target.status !== 'removed') {
+      await c.env.DB.batch([
+        c.env.DB.prepare(
+          `update devices set status = 'removed', vk_seal = null, challenge = null, challenge_expires_at = null, push_token = null, expires_at = null where id = ?`,
+        ).bind(id),
+        securityEvent(c.env.DB, accountId, rotate === 'true' ? 'device_removed_rotate' : 'device_removed', id, deps.now()),
+      ]);
+    }
+    return send(c, Ok, { ok: true });
+  });
+
+  return app;
+}

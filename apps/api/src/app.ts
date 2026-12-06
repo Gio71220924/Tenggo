@@ -4,6 +4,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { authRoutes } from './auth';
+import { deviceRoutes } from './devices';
 import { HttpError, type AppEnv, type Deps } from './http';
 
 export type { Deps, EmailMessage } from './http';
@@ -25,6 +26,7 @@ export function createApp(deps: Deps) {
   app.get('/health', (c) => c.json({ ok: true }));
 
   app.route('/', authRoutes(deps));
+  app.route('/', deviceRoutes(deps));
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404));
   app.onError((err, c) => {

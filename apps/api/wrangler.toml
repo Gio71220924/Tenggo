@@ -1,0 +1,12 @@
+name = "tenggo-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Logs stay off for request bodies (hard rule 3). Observability is configured at deploy (milestone 7).
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tenggo"
+# Placeholder for local runs. The real id comes from `wrangler d1 create tenggo` at deploy (milestone 7).
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

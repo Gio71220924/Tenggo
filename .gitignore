@@ -1,6 +1,7 @@
 node_modules/
 coverage/
 dist/
+.wrangler/
 *.log
 .DS_Store
 

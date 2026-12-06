@@ -5,6 +5,7 @@ import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { authRoutes } from './auth';
 import { deviceRoutes } from './devices';
+import { itemRoutes } from './items';
 import { HttpError, type AppEnv, type Deps } from './http';
 
 export type { Deps, EmailMessage } from './http';
@@ -27,6 +28,7 @@ export function createApp(deps: Deps) {
 
   app.route('/', authRoutes(deps));
   app.route('/', deviceRoutes(deps));
+  app.route('/', itemRoutes(deps));
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404));
   app.onError((err, c) => {

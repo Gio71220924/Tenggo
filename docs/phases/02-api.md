@@ -83,6 +83,6 @@ One commit each, pushed after each:
 - [x] 02.5 `feat(api): add prelogin, email code and account creation`
 - [x] 02.6 `feat(api): add login, token challenge and rate limits`
 - [x] 02.7 `feat(api): add device list, status, approve, deny and remove`
-- [ ] 02.8 `feat(api): add item sync with version cursor and tombstones`
+- [x] 02.8 `feat(api): add item sync with version cursor and tombstones`
 - [ ] 02.9 `feat(api): add vault rotation, passphrase change, recovery and account deletion`
 - [ ] 02.10 `test(api): add end-to-end run with log scan and run api tests in ci` (sets `Status: done`)

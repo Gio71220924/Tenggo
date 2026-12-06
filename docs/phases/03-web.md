@@ -72,5 +72,5 @@ One commit each, pushed after each:
 - [x] 03.7 `feat(web): add today with autosave and add app`
 - [x] 03.8 `feat(web): add history, entry view and delete with undo`
 - [x] 03.9 `feat(web): add settings and json export`
-- [ ] 03.10 `test(web): add playwright flows, offline resync and storage scan`
+- [x] 03.10 `test(web): add playwright flows, offline resync and storage scan`
 - [ ] 03.11 `build(web): add csp, sri and deploy config` (sets `Status: done` after the preview is up)

@@ -1,0 +1,66 @@
+// Playwright helpers: UI copy from en.json, the local D1 through wrangler, and IndexedDB as raw text.
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { Page } from '@playwright/test';
+
+const apiDir = fileURLToPath(new URL('../../api/', import.meta.url));
+const en: unknown = JSON.parse(readFileSync(new URL('../../../docs/strings/en.json', import.meta.url), 'utf8'));
+
+/** The en.json string at `key`. */
+export function s(key: string): string {
+  const value = key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], en);
+  if (typeof value !== 'string') throw new Error(`No string ${key}`);
+  return value;
+}
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Matches the start of a string with placeholders, up to its first `{`. */
+export const startOf = (key: string) => new RegExp(`^${escape(s(key).split('{')[0] ?? '')}`);
+
+export const exact = (key: string) => new RegExp(`^${escape(s(key))}$`);
+
+/** Rows from the run's local D1 (apps/api/scripts/e2e-serve.mjs). */
+export function d1<T>(sql: string): T[] {
+  const out = execFileSync(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'd1', 'execute', 'tenggo', '--local', '--persist-to', '.wrangler/e2e', '--json', '--command', sql], {
+    cwd: apiDir,
+    encoding: 'utf8',
+    env: { ...process.env, CI: 'true', WRANGLER_SEND_METRICS: 'false' },
+  });
+  return (JSON.parse(out) as { results: T[] }[])[0]?.results ?? [];
+}
+
+export const apiLog = () => readFileSync(`${apiDir}.wrangler/e2e/api.log`, 'utf8');
+
+/** Every IndexedDB record of the page's origin as text; byte arrays become Latin-1 so stray plaintext shows up. */
+export const dumpIndexedDb = (page: Page) =>
+  page.evaluate(async () => {
+    const asText = (_k: string, v: unknown) =>
+      v instanceof Uint8Array ? String.fromCharCode(...v) : v instanceof ArrayBuffer ? String.fromCharCode(...new Uint8Array(v)) : v;
+    const req = <T>(r: IDBRequest<T>) => new Promise<T>((resolve, reject) => ((r.onsuccess = () => resolve(r.result)), (r.onerror = () => reject(r.error))));
+    const out: string[] = [];
+    for (const { name } of await indexedDB.databases()) {
+      if (!name) continue;
+      const db = await req(indexedDB.open(name));
+      for (const store of Array.from(db.objectStoreNames)) out.push(JSON.stringify(await req(db.transaction(store).objectStore(store).getAll()), asText));
+      db.close();
+    }
+    return out.join('\n');
+  });
+
+export const outboxSize = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const open = indexedDB.open('tenggo');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const count = open.result.transaction('outbox').objectStore('outbox').count();
+          count.onsuccess = () => {
+            open.result.close();
+            resolve(count.result);
+          };
+        };
+      }),
+  );

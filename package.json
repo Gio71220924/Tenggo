@@ -9,7 +9,7 @@
   "scripts": {
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
-    "lint": "eslint ."
+    "lint": "eslint . --ignore-pattern \"**/.wrangler/\""
   },
   "pnpm": {
     "onlyBuiltDependencies": ["esbuild", "workerd"]

@@ -12,5 +12,5 @@ const tokens = (): Plugin => ({
 
 export default defineConfig({
   plugins: [react(), tokens()],
-  test: { environment: 'node' },
+  test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'] },
 });

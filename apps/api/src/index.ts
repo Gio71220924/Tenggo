@@ -1,4 +1,4 @@
 import { createApp } from './app';
-import { sendWithResend } from './email';
+import { sendEmail } from './email';
 
-export default createApp({ now: () => Date.now(), sendEmail: sendWithResend });
+export default createApp({ now: () => Date.now(), sendEmail });

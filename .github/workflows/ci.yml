@@ -23,4 +23,11 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm --filter @tenggo/api db:migrate
+      - run: pnpm --filter @tenggo/web exec playwright install --with-deps chromium
       - run: pnpm test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: apps/web/test-results/
+          retention-days: 7

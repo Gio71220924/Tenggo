@@ -11,6 +11,8 @@ declare namespace Cloudflare {
     /** Resend API key; unset in tests, which use a fake sender. */
     RESEND_API_KEY?: string;
     EMAIL_FROM: string;
+    /** `resend` (default) or `test-outbox` for the local Playwright run (decision 41). */
+    EMAIL_TRANSPORT?: string;
     /** The web app's origin, the only one allowed by CORS. */
     WEB_ORIGIN: string;
   }

@@ -1,0 +1,86 @@
+// The unlocked session: keys live only here, in memory, and lock() overwrites them (acceptance: locking clears the
+// vault key and every decrypted value). All crypto goes through packages/core (hard rule 1).
+import {
+  ChallengeResponse,
+  TokenResponse,
+  base64UrlNoPad,
+  deriveDeviceKeys,
+  derivePassphraseKeys,
+  fromBase64Url,
+  loadSodium,
+  openVaultKey,
+  signLoginChallenge,
+  unwrapDeviceSeed,
+  type DeviceKeys,
+  type Sodium,
+} from '@tenggo/core';
+import { request } from './api';
+import type { DeviceRecord } from './db';
+
+export interface Session {
+  s: Sodium;
+  device: DeviceRecord;
+  seed: Uint8Array;
+  keys: DeviceKeys;
+  vaultKey: Uint8Array;
+  vkVersion: number;
+  token: { value: string; expiresAt: number } | null;
+}
+
+let session: Session | null = null;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((fn) => fn());
+
+export const subscribeSession = (fn: () => void) => {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+};
+export const currentSession = () => session;
+
+export const sodium = (() => {
+  let loading: Promise<Sodium> | null = null;
+  return () => (loading ??= loadSodium());
+})();
+
+/** Opens the session from the device seed: derives the device keys and opens the sealed vault key, all locally. */
+export function openSession(s: Sodium, device: DeviceRecord, seed: Uint8Array): Session {
+  const keys = deriveDeviceKeys(s, seed);
+  const vaultKey = openVaultKey(s, fromBase64Url(device.vkSeal), keys.box);
+  session = { s, device, seed, keys, vaultKey, vkVersion: device.vkVersion, token: null };
+  emit();
+  return session;
+}
+
+/** Argon2id → kek → device seed. Throws DecryptionError on a wrong passphrase; nothing is sent anywhere. */
+export async function unlockWithPassphrase(device: DeviceRecord, passphrase: string): Promise<Session> {
+  const s = await sodium();
+  const { kek, authKey } = derivePassphraseKeys(s, passphrase, fromBase64Url(device.kdfSalt), device.kdfParams);
+  authKey.fill(0);
+  try {
+    return openSession(s, device, unwrapDeviceSeed(s, kek, fromBase64Url(device.seedWrap), device.deviceId));
+  } finally {
+    kek.fill(0);
+  }
+}
+
+export function lock(): void {
+  if (session) {
+    for (const secret of [session.vaultKey, session.seed, session.keys.box.privateKey, session.keys.sign.privateKey]) secret.fill(0);
+    session.token = null;
+  }
+  session = null;
+  emit();
+}
+
+/** A 15-minute access token, renewed by signing a fresh challenge. */
+export async function accessToken(): Promise<string> {
+  const x = session;
+  if (!x) throw new Error('Locked');
+  if (x.token && x.token.expiresAt - 60 > Date.now() / 1000) return x.token.value;
+  const deviceId = x.device.deviceId;
+  const { challenge } = await request(ChallengeResponse, 'POST', '/v1/auth/token', { body: { deviceId } });
+  const signature = base64UrlNoPad(signLoginChallenge(x.s, x.keys.sign.privateKey, deviceId, fromBase64Url(challenge)));
+  const t = await request(TokenResponse, 'POST', '/v1/auth/token', { body: { deviceId, challenge, signature } });
+  x.token = { value: t.accessToken, expiresAt: t.expiresAt };
+  return t.accessToken;
+}

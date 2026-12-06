@@ -62,14 +62,16 @@ Reworded by the owner on 2026-12-06 (decision 51); the iPhone halves are under "
 - [ ] Both sides compute the code from the keys; a test where the server swaps the public key shows a different code on each side.
 - [ ] Deny and expiry both leave nothing decrypted on the waiting browser.
 
-## 6. Recovery and lifecycle
+## 6. Recovery and lifecycle, web
 
-- [ ] Recover with the recovery key on both platforms; the old key stops working and a new one is shown once.
+Reworded by the owner on 2026-12-06 (decision 58); the iPhone halves are under "Deferred".
+
+- [ ] Recover with the recovery key on the web; the old key stops working and a new one is shown once.
 - [ ] Create New Recovery Key rotates the vault key, re-encrypts every item, reseals to every active device and writes a new recovery wrap, in one batch. A device that was offline during rotation still reads everything after it syncs.
 - [ ] Remove device, with and without "someone else used it" (rotation); a removed device wipes its local data on next contact.
-- [ ] Change passphrase on both platforms; other browsers ask for one approval afterwards, the iPhone keeps working.
+- [ ] Change passphrase on the web; other browsers ask for one approval afterwards.
 - [ ] Delete all data removes every row for the account and wipes local storage; a tombstone signals other devices for 30 days.
-- [ ] Export PDF and JSON on both platforms, matching the export artboards, with the not-encrypted warning on every PDF page.
+- [ ] Export PDF and JSON on the web, matching the export artboards, with the not-encrypted warning on every PDF page.
 
 ## 7. Hardening and release
 
@@ -92,3 +94,5 @@ Postponed by the owner on 2026-12-06 (decision 46) until the Apple Developer Pro
 - [ ] Runs on a real iPhone through an EAS development build.
 - [ ] A new browser waits, the iPhone gets a push, shows the same 6-digit code, approves with Face ID, and the browser opens the diary.
 - [ ] A new iPhone waits, the web shows the request in Settings, approves with the passphrase, and the iPhone opens the diary.
+- [ ] Recover with the recovery key on the iPhone; change passphrase on the iPhone, which keeps working after a change made elsewhere.
+- [ ] Export PDF and JSON on the iPhone, matching the export artboards.

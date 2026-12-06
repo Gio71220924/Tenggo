@@ -237,6 +237,7 @@
     "step2Browser": "Click \"New browser wants access\".",
     "step3Browser": "Check the code matches, then approve with your passphrase.",
     "approvedTitleBrowser": "Approved from your other browser",
+    "lostDeviceBrowser": "Can't reach your other browser?",
     "expired": "That request expired. Sign in again to send a new one."
   },
   "approveDevice": {

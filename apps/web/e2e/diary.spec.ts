@@ -77,7 +77,10 @@ test('lock, then unlock with the passphrase', async () => {
 test('edit offline, then resync on reconnect', async () => {
   await page.context().setOffline(true);
   await page.getByLabel(s('entry.didWeb')).fill(EDITED);
+  // Autosave queues the edit a moment after typing stops; the push then fails offline and it stays queued.
+  await expect.poll(() => outboxSize(page)).toBeGreaterThan(0);
   await expect(page.getByText(s('common.offlineSyncLater'))).toBeVisible();
+  await page.waitForTimeout(3_000);
   expect(await outboxSize(page)).toBeGreaterThan(0);
   expect(d1<{ version: number }>(`select version from items where kind = 'entry'`)[0]?.version).toBe(1);
 

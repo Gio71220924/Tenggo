@@ -1,21 +1,25 @@
 // Vault rotation, passphrase change, recovery and deletion (milestone 2 criterion 9, decision 31).
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { ItemVersionResponse, PreloginResponse, RecoveryCompleteResponse, RecoveryStartResponse, RotateResponse, approvalMessage, fromBase64Url, randomBytes, sha256 } from '@tenggo/core/server';
+import { ItemVersionResponse, LoginResponse, PreloginResponse, RecoveryCompleteResponse, RecoveryStartResponse, RotateResponse, approvalMessage, fromBase64Url, randomBytes, sha256 } from '@tenggo/core/server';
 import { b64, errorOf, harness, kdfParams, login, newDevice, parse, rand, signUp, tokenFor, type Harness, type TestAccount } from './helpers';
 
 const uuid4 = () => crypto.randomUUID();
 const put = (h: Harness, token: string, id: string, baseVersion: number, vkVersion = 1) =>
   h.call('PUT', `/v1/items/${id}`, { kind: 'entry', vkVersion, nonce: rand(24), ciphertext: rand(64), baseVersion }, { token });
 
-/** A user with two active devices and items a (v1), b (v2) and a tombstone c (v4). */
+async function approve(h: Harness, token: string, approver: TestAccount, requestId: string) {
+  const vkSeal = rand(80);
+  const signature = b64(await approver.device.sign(approvalMessage(requestId, 1, fromBase64Url(vkSeal))));
+  expect((await h.call('POST', `/v1/devices/${requestId}/approve`, { vkSeal, vkVersion: 1, signature }, { token })).status).toBe(200);
+}
+
+/** A user with two active browsers and items a (v1), b (v2) and a tombstone c (v4). */
 async function setup(h: Harness) {
   const user = await signUp(h);
   const token = await tokenFor(h, user.deviceId, user.device);
   const second = await login(h, user);
-  const vkSeal = rand(80);
-  const signature = b64(await user.device.sign(approvalMessage(second.deviceId, 1, fromBase64Url(vkSeal))));
-  await h.call('POST', `/v1/devices/${second.deviceId}/approve`, { vkSeal, vkVersion: 1, signature }, { token });
+  await approve(h, token, user, second.deviceId);
   const [a, b, c] = [uuid4(), uuid4(), uuid4()];
   await put(h, token, a, 0);
   await put(h, token, b, 0);
@@ -125,6 +129,21 @@ describe('passphrase change', () => {
     expect((await withKey(newKey)).status).toBe(201);
   });
 
+  it('signs other browsers out and denies waiting requests; iPhones and this device keep working', async () => {
+    const h = harness();
+    const { user, token, second } = await setup(h);
+    const iphone = await newDevice('ios');
+    const iphoneLogin = parse(LoginResponse, await h.call('POST', '/v1/auth/login', { email: user.email, authKey: b64(user.authKey), device: iphone.body }));
+    await approve(h, token, user, iphoneLogin.deviceId);
+    const waiting = await login(h, user);
+    const change = { authKey: b64(user.authKey), kdfSalt: rand(16), kdfParams, authHash: b64(await sha256(randomBytes(32))) };
+    expect((await h.call('PUT', '/v1/account/passphrase', change, { token })).status).toBe(200);
+    expect(errorOf(await h.call('POST', '/v1/auth/token', { deviceId: second.deviceId }))).toEqual({ error: 'device_removed' });
+    expect(await tokenFor(h, iphoneLogin.deviceId, iphone)).toBeTruthy();
+    expect((await h.call('GET', '/v1/devices', undefined, { token })).status).toBe(200);
+    expect((await env.DB.prepare('select status from devices where id = ?').bind(waiting.deviceId).first())?.status).toBe('denied');
+  });
+
   it('counts wrong keys like failed logins', async () => {
     const h = harness();
     const user = await signUp(h);
@@ -182,6 +201,15 @@ describe('recovery', () => {
     expect((await complete(h, user, user.recoveryAuthKey)).reply.status).toBe(401);
     const loggedIn = await h.call('POST', '/v1/auth/login', { email: user.email, authKey: b64(done.authKey), device: (await newDevice()).body });
     expect(loggedIn.status).toBe(201);
+  });
+
+  it('keeps active devices signed in and denies waiting requests', async () => {
+    const h = harness();
+    const { user, second } = await setup(h);
+    const waiting = await login(h, user);
+    expect((await complete(h, user, user.recoveryAuthKey)).reply.status).toBe(201);
+    expect(await tokenFor(h, second.deviceId, second.device)).toBeTruthy();
+    expect((await env.DB.prepare('select status from devices where id = ?').bind(waiting.deviceId).first())?.status).toBe('denied');
   });
 
   it('locks after 3 wrong recovery keys', async () => {

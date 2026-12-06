@@ -61,6 +61,9 @@ interface AccountRow {
   items_version: number;
 }
 
+const denyPending = (db: D1Database, accountId: string) =>
+  db.prepare(`update devices set status = 'denied', expires_at = null where account_id = ? and status = 'pending'`).bind(accountId);
+
 const accountById = (db: D1Database, id: string) => db.prepare('select * from accounts where id = ? and deleted_at is null').bind(id).first<AccountRow>();
 const accountByEmail = (db: D1Database, email: string) =>
   db.prepare('select * from accounts where email_norm = ? and deleted_at is null').bind(email).first<AccountRow>();
@@ -118,7 +121,9 @@ export function accountRoutes(deps: Deps) {
     return send(c, RotateResponse, { vkVersion: newVk, cursor: base + body.items.length });
   });
 
-  // Session plus the current passphrase's authKey. Other browsers re-approve once; the vault key stays.
+  // Session plus the current passphrase's authKey. The vault key stays. Other browsers re-approve once
+  // (decision 36): their device secret was wrapped under the old passphrase, so their rows are removed and
+  // they sign in again. iPhones keep working (Keychain). Waiting requests are denied.
   app.put('/v1/account/passphrase', session, async (c) => {
     const { accountId, deviceId } = c.get('session');
     const body = await readJson(c, PassphraseRequest);
@@ -132,6 +137,11 @@ export function accountRoutes(deps: Deps) {
         body.authHash,
         accountId,
       ),
+      c.env.DB.prepare(
+        `update devices set status = 'removed', vk_seal = null, challenge = null, challenge_expires_at = null, push_token = null
+         where account_id = ? and id != ? and status = 'active' and platform = 'web'`,
+      ).bind(accountId, deviceId),
+      denyPending(c.env.DB, accountId),
       securityEvent(c.env.DB, accountId, 'passphrase_changed', deviceId, deps.now()),
     ]);
     return send(c, Ok, { ok: true });
@@ -159,11 +169,13 @@ export function accountRoutes(deps: Deps) {
     const now = deps.now();
     const deviceId = crypto.randomUUID();
     const d = body.device;
+    // Active devices stay signed in (spec); waiting requests are denied (decision 37).
     const [updated] = await c.env.DB.batch([
       c.env.DB.prepare(
         `update accounts set kdf_salt = ?, kdf_params = ?, auth_hash = ?, recovery_salt = ?, recovery_auth_hash = ?, recovery_wrap = ?
          where id = ? and recovery_auth_hash = ?`,
       ).bind(body.kdfSalt, JSON.stringify(body.kdfParams), body.authHash, body.recoverySalt, body.recoveryAuthHash, body.recoveryWrap, account.id, account.recovery_auth_hash),
+      denyPending(c.env.DB, account.id),
       c.env.DB.prepare(
         `insert into devices (id, account_id, label, platform, x25519_pub, ed25519_pub, status, vk_seal, vk_version, push_token, created_at, last_seen_at)
          select ?, ?, ?, ?, ?, ?, 'active', ?, vk_version, ?, ?, ? from accounts where id = ? and recovery_auth_hash = ?`,

@@ -2,6 +2,9 @@ import { createHash } from 'node:crypto';
 import react from '@vitejs/plugin-react';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import en from '../../docs/strings/en.json';
+// Relative on purpose, like tokens-css.ts: Vite bundles relative imports into the config.
+import { colors } from '../../packages/ui-tokens/src/index';
 import { tokensCss } from './src/theme/tokens-css';
 
 /** `import 'virtual:tokens.css'` gets the design tokens as CSS variables, built at compile time (no inline styles). */
@@ -10,6 +13,45 @@ const tokens = (): Plugin => ({
   resolveId: (id) => (id === 'virtual:tokens.css' ? '\0virtual:tokens.css' : undefined),
   load: (id) => (id === '\0virtual:tokens.css' ? tokensCss() : undefined),
 });
+
+/** The installable app (decision 46): web app manifest and home screen tags, copy from en.json, colors from the tokens. */
+const installable = (): Plugin => {
+  const manifest = JSON.stringify({
+    id: '/',
+    name: en.common.appName,
+    short_name: en.common.appName,
+    description: en.common.tagline,
+    lang: 'en',
+    start_url: '/today',
+    scope: '/',
+    display: 'standalone',
+    background_color: colors.dark.bg,
+    theme_color: colors.dark.bg,
+    icons: [192, 512].map((n) => ({ src: `/icon-${String(n)}.png`, sizes: `${String(n)}x${String(n)}`, type: 'image/png', purpose: 'any' })),
+  });
+  return {
+    name: 'tenggo-installable',
+    configureServer(server) {
+      server.middlewares.use('/manifest.webmanifest', (_req, res) => {
+        res.setHeader('Content-Type', 'application/manifest+json');
+        res.end(manifest);
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest });
+    },
+    transformIndexHtml: () => [
+      { tag: 'meta', injectTo: 'head', attrs: { name: 'description', content: en.common.tagline } },
+      { tag: 'meta', injectTo: 'head', attrs: { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: colors.dark.bg } },
+      { tag: 'meta', injectTo: 'head', attrs: { name: 'theme-color', media: '(prefers-color-scheme: light)', content: colors.light.bg } },
+      { tag: 'meta', injectTo: 'head', attrs: { name: 'apple-mobile-web-app-title', content: en.common.appName } },
+      { tag: 'link', injectTo: 'head', attrs: { rel: 'manifest', href: '/manifest.webmanifest' } },
+      { tag: 'link', injectTo: 'head', attrs: { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' } },
+      { tag: 'link', injectTo: 'head', attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' } },
+      { tag: 'link', injectTo: 'head', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
+    ],
+  };
+};
 
 /**
  * Production build only: a strict CSP and Subresource Integrity on every script and stylesheet in index.html.
@@ -39,7 +81,8 @@ const security = (apiOrigin: string): Plugin => ({
     let source = String(html.source);
     if (!source.includes(charset)) throw new Error('index.html needs its charset meta first');
     source = source.replace(charset, `${charset}\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`);
-    source = source.replace(/<(script|link)\b([^>]*?)\s(src|href)="\/([^"]+)"/g, (tag, el: string, _attrs: string, _attr: string, file: string) => {
+    source = source.replace(/<(script|link)\b([^>]*?)\s(src|href)="\/([^"]+)"/g, (tag, el: string, attrs: string, _attr: string, file: string) => {
+      if (el === 'link' && !/rel="(stylesheet|modulepreload)"/.test(attrs)) return tag;
       const out = bundle[file];
       if (!out && el === 'script') throw new Error(`No bundle file for ${file}`);
       if (!out) return tag;
@@ -51,6 +94,8 @@ const security = (apiOrigin: string): Plugin => ({
 });
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tokens(), security(new URL(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL ?? 'http://localhost:8787').origin)],
+  // Icons are served straight from the handoff assets.
+  publicDir: '../../docs/assets/web',
+  plugins: [react(), tokens(), installable(), security(new URL(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL ?? 'http://localhost:8787').origin)],
   test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'] },
 }));

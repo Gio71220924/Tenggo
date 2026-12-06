@@ -114,6 +114,8 @@ export const setDeviceState = (device: DeviceRecord) => set({ device });
 
 export async function enterUnlocked() {
   set({ phase: 'unlocked', device: currentSession()?.device ?? state.device });
+  // Ask the browser not to evict this device's ciphertext and keys; installed apps usually get it without a prompt.
+  void navigator.storage?.persist?.();
   await refresh();
   void sync();
 }

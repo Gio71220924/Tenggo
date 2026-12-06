@@ -13,3 +13,6 @@ if (root) {
     </StrictMode>,
   );
 }
+
+// The installed app's offline shell (decision 49). Production builds only: the dev server has no sw.js.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js');

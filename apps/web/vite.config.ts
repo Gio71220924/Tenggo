@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -93,9 +94,31 @@ const security = (apiOrigin: string): Plugin => ({
   },
 });
 
+/**
+ * Production build only: the app shell service worker (decision 49), from sw.js with this build's file list and a
+ * version taken from the final index.html, so every deploy gets a fresh cache. Runs after `security` so the hash
+ * covers the CSP and SRI too.
+ */
+const serviceWorker = (): Plugin => ({
+  name: 'tenggo-service-worker',
+  apply: 'build',
+  enforce: 'post',
+  generateBundle(_options, bundle) {
+    const html = bundle['index.html'];
+    if (html?.type !== 'asset') throw new Error('index.html missing from the bundle');
+    const publicFiles = readdirSync(new URL('../../docs/assets/web/', import.meta.url)).map((f) => `/${f}`);
+    const shell = ['/index.html', ...Object.keys(bundle).filter((f) => f !== 'index.html').map((f) => `/${f}`), ...publicFiles].sort();
+    const version = createHash('sha256').update(String(html.source)).digest('hex').slice(0, 16);
+    const source = readFileSync(new URL('./sw.js', import.meta.url), 'utf8')
+      .replace('/* __SHELL__ */ []', JSON.stringify(shell))
+      .replace('__VERSION__', version);
+    this.emitFile({ type: 'asset', fileName: 'sw.js', source });
+  },
+});
+
 export default defineConfig(({ mode }) => ({
   // Icons are served straight from the handoff assets.
   publicDir: '../../docs/assets/web',
-  plugins: [react(), tokens(), installable(), security(new URL(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL ?? 'http://localhost:8787').origin)],
+  plugins: [react(), tokens(), installable(), security(new URL(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL ?? 'http://localhost:8787').origin), serviceWorker()],
   test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'] },
 }));

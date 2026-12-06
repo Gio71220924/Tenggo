@@ -132,7 +132,7 @@ test('delete for good after the undo window', async () => {
   expect(d1<{ deleted: number }>(`select deleted from items where kind = 'entry'`)[0]?.deleted).toBe(1);
 });
 
-test('strict CSP, SRI on every script, no service worker', async () => {
+test('strict CSP and SRI on every script', async () => {
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval'");
   expect(csp).not.toContain('unsafe-inline');
@@ -142,7 +142,6 @@ test('strict CSP, SRI on every script, no service worker', async () => {
     expect(script.src).toBeTruthy();
     expect(script.integrity).toMatch(/^sha384-/);
   }
-  expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
   expect(cspViolations).toEqual([]);
 });
 

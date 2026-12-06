@@ -1,0 +1,101 @@
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.step {
+  overflow: hidden;
+}
+
+.stepHead {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+}
+
+.stepHead h2 {
+  flex: 1;
+}
+
+.badge,
+.badgeNow,
+.badgeDone {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-footnote-size);
+  font-weight: 700;
+}
+
+.badge {
+  background: var(--color-fill);
+  color: var(--color-ink-muted);
+}
+
+.badgeNow {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.badgeDone {
+  background: var(--color-success);
+  color: var(--color-on-accent);
+}
+
+.stepBody,
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stepBody {
+  padding: 0 var(--space-4) var(--space-5) 56px;
+}
+
+.key {
+  padding: var(--space-4);
+  border-radius: 14px;
+  background: var(--color-fill);
+  font-family: var(--font-mono);
+  font-size: var(--text-key-size);
+  line-height: var(--text-key-line);
+  font-weight: var(--text-key-weight);
+  letter-spacing: 1px;
+  text-align: center;
+  user-select: all;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-callout-size);
+  line-height: var(--text-callout-line);
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-accent);
+}
+
+.strong {
+  font-weight: 600;
+}

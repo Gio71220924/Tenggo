@@ -1,7 +1,10 @@
-// Web routes (docs/screens.md "Navigation map"). Screens are added step by step in milestone 3.
-import type { RouteObject } from 'react-router';
+// Web routes (docs/screens.md "Navigation map"). The root sends each phase to its screen.
+import { useEffect } from 'react';
+import { Navigate, Outlet, useLocation, type RouteObject } from 'react-router';
+import { boot, useApp } from './app-state';
 import { t } from './i18n';
 import styles from './routes.module.css';
+import { Setup } from './screens/Setup';
 
 function Start() {
   return (
@@ -12,4 +15,23 @@ function Start() {
   );
 }
 
-export const routes: RouteObject[] = [{ path: '*', element: <Start /> }];
+function Root() {
+  const { phase } = useApp();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    void boot();
+  }, []);
+  if (phase === 'loading') return null;
+  if (phase === 'setup' && pathname !== '/setup') return <Navigate to="/setup" replace />;
+  return <Outlet />;
+}
+
+export const routes: RouteObject[] = [
+  {
+    element: <Root />,
+    children: [
+      { path: '/setup', element: <Setup /> },
+      { path: '*', element: <Start /> },
+    ],
+  },
+];

@@ -41,6 +41,8 @@
     "currentPassphrasePlaceholder": "Your passphrase now",
     "passphraseTip": "Tip: four or more unrelated words are easier to remember than a short, complex password.",
     "offlineSyncLater": "You're offline. It syncs when you reconnect.",
+    "offlineAction": "You're offline. Connect to the internet to continue.",
+    "requestFailed": "Something went wrong. Try again in a moment.",
     "undoWindow": "Undo is available for a few seconds."
   },
   "tabs": {

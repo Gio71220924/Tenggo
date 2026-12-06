@@ -44,15 +44,15 @@ Every milestone also carries these standing rules:
 - [ ] Playwright covers: setup, write an entry, lock, unlock, edit, delete with undo, export JSON.
 - [ ] Deployed to a Vercel preview; the owner uses it daily for at least 3 workdays before milestone 4 starts.
 
-## 4. iPhone (`apps/ios`)
+## 4. PWA and desktop install (`apps/web`)
 
-- [ ] Setup and Sign In, Face ID unlock, Today, New Entry, History, Settings, matching the iOS artboards in both themes.
-- [ ] Native tabs and native stack (no JavaScript tab bar or header); every item of the HIG checklist in the spec passes.
-- [ ] The device seed is in the Keychain with `requireAuthentication`; enrolling a new face makes it unreadable and the app shows the "Face ID settings changed" passphrase screen.
-- [ ] Auto-lock when the app leaves the foreground; the app switcher shows a blurred snapshot.
-- [ ] Local reminder on weekdays at the chosen time, cancelled for the day once an entry is saved; the three notification actions work, and Skip Today writes a `day_off` item.
-- [ ] The debug-only crypto self-test passes on a real iPhone with `react-native-libsodium`.
-- [ ] Runs on a real iPhone through an EAS development build.
+- [ ] Chrome or Edge on the laptop offers to install Tenggo; the installed app opens in its own window with the Tenggo icon and name.
+- [ ] On the iPhone, Add to Home Screen gives the Tenggo icon, and the app opens full screen, in both themes.
+- [ ] After one online visit, the installed app opens with the network off and unlocks with the passphrase; entries written offline sync after reconnect.
+- [ ] The service worker caches only same-origin build files: no API response and no decrypted data.
+- [ ] At a phone width every milestone 3 screen works with no horizontal scroll, no input zoom, and nothing under the notch or the home indicator.
+- [ ] CSP and SRI still pass; a new deploy reaches the installed app on its next launch.
+- [ ] The owner installs it on the iPhone and the laptop and uses it.
 
 ## 5. Device approval both ways
 
@@ -77,3 +77,15 @@ Every milestone also carries these standing rules:
 - [ ] Deploys only from tagged commits on `main`; 2FA on GitHub, Vercel, Cloudflare, Expo and Apple.
 - [ ] App icon (default, dark, tinted) from `docs/assets/app-icon/`; App Store privacy answers say no data is linked to the user beyond email.
 - [ ] TestFlight build used by the owner for one week with no data loss, then App Store submission.
+
+## Deferred: iPhone native (`apps/ios`)
+
+Postponed by the owner on 2026-12-06 (decision 46) until the Apple Developer Program is joined. Contract draft: `docs/phases/deferred-ios.md`.
+
+- [ ] Setup and Sign In, Face ID unlock, Today, New Entry, History, Settings, matching the iOS artboards in both themes.
+- [ ] Native tabs and native stack (no JavaScript tab bar or header); every item of the HIG checklist in the spec passes.
+- [ ] The device seed is in the Keychain with `requireAuthentication`; enrolling a new face makes it unreadable and the app shows the "Face ID settings changed" passphrase screen.
+- [ ] Auto-lock when the app leaves the foreground; the app switcher shows a blurred snapshot.
+- [ ] Local reminder on weekdays at the chosen time, cancelled for the day once an entry is saved; the three notification actions work, and Skip Today writes a `day_off` item.
+- [ ] The debug-only crypto self-test passes on a real iPhone with `react-native-libsodium`.
+- [ ] Runs on a real iPhone through an EAS development build.

@@ -45,8 +45,8 @@ All approved by the owner as recommended (2026-12-06); recorded in `docs/decisio
 
 - [ ] Chrome or Edge on the laptop offers to install Tenggo; the installed app opens in its own window with the Tenggo icon and name.
 - [ ] On the iPhone, Add to Home Screen gives the Tenggo icon, and the app opens full screen (no Safari bars), in both themes.
-- [ ] After one online visit, the installed app opens with the network off and unlocks with the passphrase; entries written offline sync after reconnect.
-- [ ] The service worker cache holds only same-origin build files; a Playwright test lists the cache and finds no API response and none of the sample entry text.
+- [x] After one online visit, the installed app opens with the network off and unlocks with the passphrase; entries written offline sync after reconnect.
+- [x] The service worker cache holds only same-origin build files; a Playwright test lists the cache and finds no API response and none of the sample entry text.
 - [ ] At a phone width (390 × 844) every milestone 3 screen works with no horizontal scroll, inputs don't zoom the page, and nothing sits under the notch or the home indicator.
 - [ ] Passkey unlock works in the installed iPhone app, or the app falls back to the passphrase with the existing copy.
 - [ ] CSP and SRI from milestone 3 still pass; a new deploy reaches the installed app on its next launch.
@@ -54,10 +54,12 @@ All approved by the owner as recommended (2026-12-06); recorded in `docs/decisio
 
 Standing rules:
 
-- [ ] No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs or emails.
-- [ ] All UI text comes from `docs/strings/en.json` keys.
-- [ ] All colors, type, spacing and radii come from `packages/ui-tokens`.
-- [ ] Types check and lint pass in every package.
+- [x] No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs or emails.
+- [x] All UI text comes from `docs/strings/en.json` keys.
+- [x] All colors, type, spacing and radii come from `packages/ui-tokens`.
+- [x] Types check and lint pass in every package.
+
+Automated checks done 2026-12-06 (`e2e/install.spec.ts`, `offline.spec.ts`, `phone.spec.ts`, `diary.spec.ts`). The open items need real hardware and are the owner's UAT, deferred by the owner: install on the iPhone and the laptop, both themes, notch and home indicator, passkey in the installed app, a new deploy reaching the installed app. After the UAT, tick them and set `Status: done`.
 
 ## Steps
 
@@ -68,4 +70,4 @@ One commit each, pushed after each:
 - [x] 04.3 `feat(web): add phone layout with bottom tabs and safe areas` (decision A)
 - [x] 04.4 `feat(web): add app shell service worker and persistent storage` (decision E)
 - [x] 04.5 `feat(web): add install hint in settings` (decision C)
-- [ ] 04.6 `test(web): cover install, offline launch and phone layout` (sets `Status: done` after the owner's install check)
+- [x] 04.6 `test(web): cover install, offline launch and phone layout` (sets `Status: done` after the owner's install check)

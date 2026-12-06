@@ -6,6 +6,7 @@ import { t } from './i18n';
 import { DEFAULT_AUTO_LOCK_MINUTES, startAutoLock } from './lib/autolock';
 import { getMeta } from './lib/db';
 import styles from './routes.module.css';
+import { History } from './screens/History';
 import { Setup } from './screens/Setup';
 import { Shell } from './screens/Shell';
 import { Today } from './screens/Today';
@@ -63,6 +64,7 @@ export const routes: RouteObject[] = [
         element: <Shell />,
         children: [
           { path: '/today/*', element: <Today /> },
+          { path: '/history', element: <History /> },
           { path: '*', element: <Start /> },
         ],
       },

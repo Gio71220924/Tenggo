@@ -363,6 +363,7 @@
     "entries": "Entries",
     "filterOpenA11y": "Only entries with open instructions",
     "filterWithInstructions": "With Instructions",
+    "filterAll": "All",
     "noMatch": "No entries match.",
     "menuSort": "Sort",
     "menuOldestFirst": "Oldest First",

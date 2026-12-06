@@ -1,6 +1,6 @@
 // Today (WebToday artboard, docs/screens.md): the day's form with autosave to the outbox, this week, yesterday.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { isoWithOffset, newInstructionId } from '@tenggo/core';
 import { appState, db, queueSync, refresh, useApp } from '../app-state';
 import { t, type StringKey } from '../i18n';
@@ -24,12 +24,20 @@ function failLocked(): never {
 /** The form always offers one instruction row to type into; blank rows are dropped on save. */
 const withRow = (d: Draft): Draft => (d.instructions.length ? d : { ...d, instructions: [blankInstruction(null)] });
 
+/** `/today?date=YYYY-MM-DD` edits an earlier day (History's Edit); anything else, or a future date, means today. */
 export function Today() {
+  const [params] = useSearchParams();
+  const asked = params.get('date');
+  const now = localDate();
+  const date = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked <= now ? asked : now;
+  return <DayForm key={date} today={date} />;
+}
+
+function DayForm({ today }: { today: string }) {
   const { diary } = useApp();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const now = useNow();
-  const today = localDate();
   const record = diary?.entries.find((e) => e.entry.date === today) ?? null;
 
   const [draft, setDraft] = useState<Draft>(() => withRow(record ? draftFrom(record.entry) : emptyDraft()));
@@ -142,7 +150,7 @@ export function Today() {
                   {app}
                 </button>
               ))}
-              <Link to="/today/apps" className={css.chip}>
+              <Link to={`/today/apps${search}`} className={css.chip}>
                 + {t('entry.addApp')}
               </Link>
             </div>
@@ -239,7 +247,7 @@ export function Today() {
         </div>
       </div>
 
-      {pathname === '/today/apps' ? <AddApp apps={apps} picked={draft.software} onToggle={toggleApp} onAdd={(name) => void addApp(name)} onClose={() => navigate('/today')} /> : null}
+      {pathname === '/today/apps' ? <AddApp apps={apps} picked={draft.software} onToggle={toggleApp} onAdd={(name) => void addApp(name)} onClose={() => navigate(`/today${search}`)} /> : null}
     </div>
   );
 }

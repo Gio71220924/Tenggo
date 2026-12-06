@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { DevicesResponse } from '@tenggo/core';
 import { request } from './lib/api';
 import { TenggoDb, getDevice, getMeta, type DeviceRecord } from './lib/db';
-import { loadDiary, type Diary } from './lib/diary';
+import { loadDiary, mergeDuplicateDays, type Diary } from './lib/diary';
 import { accessToken, currentSession, lock } from './lib/session';
 import { syncNow } from './lib/sync';
 
@@ -42,11 +42,24 @@ export async function boot() {
   set({ device, phase: !device ? 'setup' : currentSession() ? 'unlocked' : 'locked' });
 }
 
-/** Rebuilds the decrypted diary from local storage. */
+/** Rebuilds the decrypted diary from local storage, merging same-day duplicates first (decision 10). */
 export async function refresh() {
   const x = currentSession();
   if (!x) return;
-  set({ diary: await loadDiary(db, x), syncedAt: (await getMeta<number>(db, 'syncedAt')) ?? null });
+  let diary = await loadDiary(db, x);
+  if (await mergeDuplicateDays(db, x, diary)) {
+    diary = await loadDiary(db, x);
+    queueSync();
+  }
+  set({ diary, syncedAt: (await getMeta<number>(db, 'syncedAt')) ?? null });
+}
+
+let queued: ReturnType<typeof setTimeout> | undefined;
+
+/** A sync shortly after local writes stop. */
+export function queueSync(ms = 1500) {
+  clearTimeout(queued);
+  queued = setTimeout(() => void sync(), ms);
 }
 
 let running: Promise<void> | null = null;

@@ -7,6 +7,8 @@ import { DEFAULT_AUTO_LOCK_MINUTES, startAutoLock } from './lib/autolock';
 import { getMeta } from './lib/db';
 import styles from './routes.module.css';
 import { Setup } from './screens/Setup';
+import { Shell } from './screens/Shell';
+import { Today } from './screens/Today';
 import { Unlock } from './screens/Unlock';
 
 function Start() {
@@ -57,7 +59,13 @@ export const routes: RouteObject[] = [
     element: <Root />,
     children: [
       { path: '/setup', element: <Setup /> },
-      { path: '*', element: <Start /> },
+      {
+        element: <Shell />,
+        children: [
+          { path: '/today/*', element: <Today /> },
+          { path: '*', element: <Start /> },
+        ],
+      },
     ],
   },
 ];

@@ -8,9 +8,11 @@ import {
   fromBase64Url,
   isEmptyEntry,
   localView,
+  mergeSameDayEntries,
   parseAppList,
   parseEntry,
   undoDelete,
+  UNDO_WINDOW_MS,
   type AppList,
   type Entry,
   type ItemKind,
@@ -78,6 +80,26 @@ export async function saveAppList(db: TenggoDb, x: Session, current: Diary['appL
   const list: AppList = { schema: 1, editedAt: new Date(now).toISOString(), apps };
   await write(db, x, id, 'app_list', list, current?.baseVersion ?? 0, now);
   return id;
+}
+
+/**
+ * Decision 10: two entries for one date (made offline on two devices) merge into the older id; the newer is
+ * tombstoned at once. Returns whether anything was merged.
+ */
+export async function mergeDuplicateDays(db: TenggoDb, x: Session, diary: Diary, now = Date.now()): Promise<boolean> {
+  const byDate = new Map<string, EntryRecord[]>();
+  for (const r of diary.entries) byDate.set(r.entry.date, [...(byDate.get(r.entry.date) ?? []), r]);
+  let merged = false;
+  for (const group of byDate.values()) {
+    if (group.length < 2) continue;
+    const { keep, tombstone } = mergeSameDayEntries(x.s, group.map((g) => ({ id: g.id, entry: g.entry })));
+    const base = (id: string) => group.find((g) => g.id === id)?.baseVersion ?? 0;
+    await write(db, x, keep.id, 'entry', keep.entry, base(keep.id), now);
+    // Not an Undo-able delete: back-date it past the window so it goes out with the next push.
+    for (const id of tombstone) await enqueueDelete(syncStore(db), { id, kind: 'entry', vkVersion: x.vkVersion }, base(id), now - UNDO_WINDOW_MS);
+    merged = true;
+  }
+  return merged;
 }
 
 export const deleteEntry = (db: TenggoDb, x: Session, record: EntryRecord, now = Date.now()) =>

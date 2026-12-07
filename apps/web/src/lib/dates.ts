@@ -47,3 +47,7 @@ export function ago(ms: number, now = Date.now()) {
   if (Math.abs(s) < 86_400) return rtf.format(Math.round(s / 3600), 'hour');
   return rtf.format(Math.round(s / 86_400), 'day');
 }
+
+/** "6 Dec, 17:42" from unix seconds (device rows, Remove device). */
+export const dayTime = (unixSeconds: number) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(unixSeconds * 1000));

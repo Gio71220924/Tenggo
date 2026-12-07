@@ -66,6 +66,7 @@ export const routes: RouteObject[] = [
           { path: '/history', element: <History /> },
           { path: '/settings', element: <Settings /> },
           { path: '/settings/approve/:requestId', element: <Settings /> },
+          { path: '/settings/devices/:deviceId/remove', element: <Settings /> },
           { path: '/settings/export', element: <Export /> },
           { path: '/settings/passphrase', element: <ChangePassphrase /> },
           { path: '/settings/recovery-key', element: <RecoveryKey /> },

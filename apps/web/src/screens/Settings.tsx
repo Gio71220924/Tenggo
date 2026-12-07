@@ -2,11 +2,12 @@
 // read only, export, plus waiting device requests (milestone 5). Devices come from GET /devices; offline, the last
 // list stays. With no push on web, the list refreshes every 5 s and on focus while Settings is open (decision 52).
 import { useEffect, useState } from 'react';
+import type { DeviceInfoBody } from '@tenggo/core';
 import { Link, useNavigate, useParams } from 'react-router';
 import { db, loadDevices, setAutoLockMinutes, setDeviceState, useApp } from '../app-state';
 import { t } from '../i18n';
 import { AUTO_LOCK_CHOICES } from '../lib/autolock';
-import { ago } from '../lib/dates';
+import { ago, dayTime } from '../lib/dates';
 import { setDevice } from '../lib/db';
 import { install, useInstall } from '../lib/install';
 import { addPasskey, passkeysAvailable } from '../lib/passkey';
@@ -14,21 +15,25 @@ import { currentSession } from '../lib/session';
 import { useNow } from '../ui';
 import ui from '../ui.module.css';
 import { ApproveDevice } from './ApproveDevice';
+import { RemoveDevice } from './RemoveDevice';
 import css from './Settings.module.css';
 import { SyncStatus } from './Shell';
 import shell from './Shell.module.css';
-
-const when = (unixSeconds: number) =>
-  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(unixSeconds * 1000));
 
 export function Settings() {
   const { device, devices, autoLockMinutes } = useApp();
   const installMode = useInstall();
   const navigate = useNavigate();
-  const { requestId } = useParams();
+  const { requestId, deviceId } = useParams();
   const now = useNow();
   const [passkeyError, setPasskeyError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Kept while the Remove dialog is open, so its done stage survives the list refresh that drops the device.
+  const [removing, setRemoving] = useState<DeviceInfoBody | null>(null);
+  useEffect(() => {
+    const found = devices?.find((d) => d.id === deviceId) ?? null;
+    setRemoving((prev) => (!deviceId ? null : prev?.id === deviceId ? prev : found));
+  }, [deviceId, devices]);
 
   useEffect(() => {
     void loadDevices();
@@ -81,6 +86,7 @@ export function Settings() {
           <span className={css.bannerAction}>{t('common.review')}</span>
         </Link>
       ))}
+      {deviceId && removing ? <RemoveDevice key={deviceId} device={removing} onClose={() => navigate('/settings', { replace: true })} /> : null}
       {requestId && devices ? (
         <ApproveDevice key={requestId} request={devices.find((d) => d.id === requestId) ?? null} onClose={() => navigate('/settings', { replace: true })} />
       ) : null}
@@ -144,9 +150,14 @@ export function Settings() {
                 <span className={css.rowText}>
                   <span className={css.rowLabel}>{d.label}</span>
                   <span className={ui.help}>
-                    {d.current ? t('common.thisDevice') : d.lastSeenAt !== null ? t('settings.lastUnlocked', { datetime: when(d.lastSeenAt) }) : null}
+                    {d.current ? t('common.thisDevice') : d.lastSeenAt !== null ? t('settings.lastUnlocked', { datetime: dayTime(d.lastSeenAt) }) : null}
                   </span>
                 </span>
+                {d.current ? null : (
+                  <Link to={`/settings/devices/${d.id}/remove`} className={`${ui.pill} ${css.pillLink}`} aria-label={t('removeDevice.title', { device: d.label })}>
+                    {t('common.remove')}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

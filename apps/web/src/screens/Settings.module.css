@@ -250,3 +250,9 @@
   font-size: var(--text-callout-size);
   line-height: var(--text-callout-line);
 }
+
+.pillLink {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}

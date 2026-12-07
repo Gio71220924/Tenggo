@@ -6,6 +6,7 @@ import { t } from './i18n';
 import { startAutoLock } from './lib/autolock';
 import styles from './routes.module.css';
 import { Approve } from './screens/Approve';
+import { ChangePassphrase } from './screens/ChangePassphrase';
 import { Export } from './screens/Export';
 import { Recover } from './screens/Recover';
 import { History } from './screens/History';
@@ -65,6 +66,7 @@ export const routes: RouteObject[] = [
           { path: '/settings', element: <Settings /> },
           { path: '/settings/approve/:requestId', element: <Settings /> },
           { path: '/settings/export', element: <Export /> },
+          { path: '/settings/passphrase', element: <ChangePassphrase /> },
           { path: '*', element: <Start /> },
         ],
       },

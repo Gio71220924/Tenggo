@@ -4,32 +4,18 @@ import {
   Ok,
   approvalCode,
   base64UrlNoPad,
-  derivePassphraseKeys,
   formatApprovalCode,
   fromBase64Url,
   sealVaultKey,
   signApproval,
-  unwrapDeviceSeed,
   type DeviceInfoBody,
 } from '@tenggo/core';
 import { request } from './api';
-import { accessToken, type Session } from './session';
+import { accessToken, checkPassphrase, type Session } from './session';
 
 /** The code for a pending request, computed here from the keys the device list carries. */
 export const requestCode = (x: Session, d: DeviceInfoBody) =>
   formatApprovalCode(approvalCode(x.s, fromBase64Url(d.boxPublicKey), fromBase64Url(d.signPublicKey), d.id));
-
-/** Presence check: the passphrase must unwrap this browser's own device seed. Throws DecryptionError if not. */
-function checkPassphrase(x: Session, passphrase: string) {
-  const { s, device } = x;
-  const { kek, authKey } = derivePassphraseKeys(s, passphrase, fromBase64Url(device.kdfSalt), device.kdfParams);
-  authKey.fill(0);
-  try {
-    unwrapDeviceSeed(s, kek, fromBase64Url(device.seedWrap), device.deviceId).fill(0);
-  } finally {
-    kek.fill(0);
-  }
-}
 
 export async function approveDevice(x: Session, target: DeviceInfoBody, passphrase: string) {
   checkPassphrase(x, passphrase);

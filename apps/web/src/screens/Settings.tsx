@@ -112,6 +112,12 @@ export function Settings() {
               ))}
             </select>
           </div>
+          <Link to="/settings/passphrase" className={`${css.row} ${css.link}`}>
+            <span className={css.rowLabel}>{t('settings.changePassphrase')}</span>
+            <span className={css.chevron} aria-hidden="true">
+              ›
+            </span>
+          </Link>
         </div>
         {passkeyError ? (
           <p className={ui.error} role="alert">

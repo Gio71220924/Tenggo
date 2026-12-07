@@ -444,7 +444,8 @@
     "infoIphoneTitle": "Your iPhone stays signed in",
     "infoIphoneBody": "Face ID keeps opening it. It asks for the new passphrase only if Face ID settings change.",
     "infoBrowsersTitle": "Other browsers need one approval",
-    "infoBrowsersBody": "The next time you open Tenggo in another browser, approve it once from your iPhone or this browser."
+    "infoBrowsersBody": "The next time you open Tenggo in another browser, approve it once from your iPhone or this browser.",
+    "infoBrowsersBodyWeb": "The next time you open Tenggo in another browser, approve it once from this browser."
   },
   "recoveryKey": {
     "title": "Recovery Key",

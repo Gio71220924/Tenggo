@@ -24,6 +24,10 @@ export class OfflineError extends Error {
   }
 }
 
+let onDeviceRemoved: (() => void) | null = null;
+/** Decision 63: the app wipes this browser when any call says its device was removed or the account is gone. */
+export const whenDeviceRemoved = (fn: () => void) => void (onDeviceRemoved = fn);
+
 export async function request<S extends z.ZodType>(
   schema: S,
   method: string,
@@ -42,6 +46,7 @@ export async function request<S extends z.ZodType>(
   const json: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     const error = ErrorBody.safeParse(json);
+    if (res.status === 401 && error.data?.error === 'device_removed') onDeviceRemoved?.();
     throw new ApiError(res.status, error.success ? error.data.error : res.status === 409 ? 'conflict' : 'internal', json);
   }
   return schema.parse(json);

@@ -231,3 +231,11 @@
   font-size: var(--text-headline-size);
   font-weight: 600;
 }
+
+/* A link styled as a primary or secondary button (done stages of the Settings subpages). */
+.buttonLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

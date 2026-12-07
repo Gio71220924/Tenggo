@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Browser, type Page } from '@playwright/test';
 
 const apiDir = fileURLToPath(new URL('../../api/', import.meta.url));
 const en: unknown = JSON.parse(readFileSync(new URL('../../../docs/strings/en.json', import.meta.url), 'utf8'));
@@ -84,4 +84,26 @@ export async function setUpAccount(page: Page, email: string, passphrase: string
   await page.getByRole('button', { name: exact('setup.passkey.skip') }).or(page.getByRole('button', { name: exact('setup.passkey.open') })).click();
   await expect(page).toHaveURL(/\/today$/);
   return recoveryKey;
+}
+
+/**
+ * Milestone 5 in one call: a fresh browser signs in, the owner (unlocked, any screen) approves it from Settings, and
+ * the new browser opens Today. Returns the new browser's page.
+ */
+export async function approveNewBrowser(browser: Browser, owner: Page, email: string, passphrase: string): Promise<Page> {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto('/unlock');
+  await page.getByLabel(s('common.email')).fill(email);
+  await page.getByLabel(s('common.passphrase')).fill(passphrase);
+  await page.getByRole('button', { name: exact('lock.web.unlock') }).click();
+  await expect(page).toHaveURL(/\/approve$/, { timeout: 30_000 });
+  await owner.getByRole('link', { name: s('tabs.settings') }).click();
+  await owner.getByRole('link', { name: new RegExp(s('approveDevice.bannerBrowser')) }).last().click({ timeout: 15_000 });
+  const dialog = owner.getByRole('dialog');
+  await dialog.getByLabel(s('approveDevice.web.confirmPassphrase')).fill(passphrase);
+  await dialog.getByRole('button', { name: exact('approveDevice.web.approve') }).click();
+  await dialog.getByRole('button', { name: exact('common.done') }).click();
+  await page.getByRole('button', { name: exact('webApprove.open') }).click({ timeout: 15_000 });
+  await expect(page).toHaveURL(/\/today$/);
+  return page;
 }

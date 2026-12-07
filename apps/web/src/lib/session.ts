@@ -63,6 +63,18 @@ export async function unlockWithPassphrase(device: DeviceRecord, passphrase: str
   }
 }
 
+/** Presence check: the passphrase must unwrap this browser's own device seed. Throws DecryptionError if not. */
+export function checkPassphrase(x: Session, passphrase: string): void {
+  const { s, device } = x;
+  const { kek, authKey } = derivePassphraseKeys(s, passphrase, fromBase64Url(device.kdfSalt), device.kdfParams);
+  authKey.fill(0);
+  try {
+    unwrapDeviceSeed(s, kek, fromBase64Url(device.seedWrap), device.deviceId).fill(0);
+  } finally {
+    kek.fill(0);
+  }
+}
+
 export function lock(): void {
   if (session) {
     for (const secret of [session.vaultKey, session.seed, session.keys.box.privateKey, session.keys.sign.privateKey]) secret.fill(0);

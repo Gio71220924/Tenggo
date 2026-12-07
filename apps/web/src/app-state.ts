@@ -2,8 +2,8 @@
 import { useSyncExternalStore } from 'react';
 import { DevicesResponse, type DeviceInfoBody } from '@tenggo/core';
 import { DEFAULT_AUTO_LOCK_MINUTES } from './lib/autolock';
-import { request } from './lib/api';
-import { TenggoDb, getDevice, getMeta, setMeta, type DeviceRecord } from './lib/db';
+import { request, whenDeviceRemoved } from './lib/api';
+import { TenggoDb, getDevice, getMeta, setMeta, wipeLocal, type DeviceRecord } from './lib/db';
 import { loadDiary, mergeDuplicateDays, type Diary } from './lib/diary';
 import { accessToken, currentSession, lock } from './lib/session';
 import { syncNow } from './lib/sync';
@@ -126,6 +126,14 @@ export async function enterUnlocked() {
   await refresh();
   void sync();
 }
+
+/** Decision 63: this device was removed, or the account deleted. Keys, decrypted data and IndexedDB go; Setup opens. */
+export async function wipeDevice() {
+  lock();
+  await wipeLocal(db);
+  set({ phase: 'setup', device: null, diary: null, devices: null, syncedAt: null });
+}
+whenDeviceRemoved(() => void wipeDevice());
 
 /** Drops the keys and every decrypted value, then shows the lock screen. */
 export function lockApp() {

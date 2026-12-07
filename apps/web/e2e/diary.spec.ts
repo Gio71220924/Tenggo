@@ -114,6 +114,7 @@ test('history shows the entry; delete it and undo', async () => {
 test('export JSON', async () => {
   await page.getByRole('link', { name: s('tabs.settings') }).click();
   await page.getByRole('link', { name: s('settings.exportAll') }).click();
+  await page.getByRole('button', { name: exact('export.formatJson') }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: s('export.exportAs').replace('{format}', s('export.formatJson')) }).click();
   const file = await download;

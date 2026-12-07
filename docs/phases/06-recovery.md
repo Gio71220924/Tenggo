@@ -1,6 +1,6 @@
 # Phase 06 — Recovery and lifecycle, web (`apps/web`)
 
-Status: in-progress
+Status: done
 
 ## Goal
 
@@ -41,6 +41,8 @@ All approved by the owner as recommended (2026-12-06); recorded in `docs/decisio
 
 Scope change approved by the owner on 2026-12-07 (decision 67): `POST /vault/rotate` takes the new recovery key's `recoverySalt` and `recoveryAuthHash` (core wire schema, API batch, API tests), every rotation makes a new recovery key, and Remove device with rotation ends by showing it once. Done in 06.4 and 06.5.
 
+Decision G changed on 2026-12-07 (decision 68, owner's choice): the PDF is core's `buildExportHtml` document, printed with a constructed stylesheet; the CSP is unchanged.
+
 ## Deliverables
 
 - `apps/web`: the six screens above, Settings rows, wipe and key pickup in the sync path, print view
@@ -49,19 +51,21 @@ Scope change approved by the owner on 2026-12-07 (decision 67): `POST /vault/rot
 
 ## Acceptance criteria
 
-- [ ] Recover with the recovery key on a new browser and on a locked one; the old key stops working and the new one is shown once; the browser opens the diary with every entry.
-- [ ] Create New Recovery Key rotates the vault key, re-encrypts every item, reseals to every active device and writes a new recovery wrap, in one batch. A browser that was offline during the rotation reads everything after it syncs, including a change it queued offline.
-- [ ] Remove device, with and without "someone else used it" (rotation); the removed browser wipes its local data on next contact.
-- [ ] Change passphrase; the new one unlocks this browser, the old one doesn't, and other browsers sign in again with one approval.
-- [ ] Delete all data removes every row for the account and wipes this browser; another browser wipes on its next contact.
-- [ ] Export PDF matches the export artboards, with the not-encrypted warning on every page; JSON still works.
+- [x] Recover with the recovery key on a new browser and on a locked one; the old key stops working and the new one is shown once; the browser opens the diary with every entry.
+- [x] Create New Recovery Key rotates the vault key, re-encrypts every item, reseals to every active device and writes a new recovery wrap, in one batch. A browser that was offline during the rotation reads everything after it syncs, including a change it queued offline.
+- [x] Remove device, with and without "someone else used it" (rotation); the removed browser wipes its local data on next contact.
+- [x] Change passphrase; the new one unlocks this browser, the old one doesn't, and other browsers sign in again with one approval.
+- [x] Delete all data removes every row for the account and wipes this browser; another browser wipes on its next contact.
+- [x] Export PDF matches the export artboards, with the not-encrypted warning on every page; JSON still works.
 
 Standing rules:
 
-- [ ] No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs or emails.
-- [ ] All UI text comes from `docs/strings/en.json` keys.
-- [ ] All colors, type, spacing and radii come from `packages/ui-tokens`.
-- [ ] Types check and lint pass in every package.
+- [x] No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs or emails.
+- [x] All UI text comes from `docs/strings/en.json` keys.
+- [x] All colors, type, spacing and radii come from `packages/ui-tokens`.
+- [x] Types check and lint pass in every package.
+
+Verified 2026-12-07 by `e2e/recovery.spec.ts`, `passphrase.spec.ts`, `rotation.spec.ts`, `removal.spec.ts`, `deletion.spec.ts` and `export.spec.ts`, plus `pnpm test`, `pnpm typecheck` and `pnpm lint`. The owner's UAT on the preview follows once the Worker with decision 67 is deployed.
 
 ## Steps
 
@@ -73,4 +77,4 @@ One commit each, code and its tests together, pushed after each:
 - [x] 06.4 `feat(web): show and replace the recovery key with vault rotation` (decisions C, D, E, 67; includes the API change)
 - [x] 06.5 `feat(web): remove a device, with optional rotation`
 - [x] 06.6 `feat(web): delete all data`
-- [ ] 06.7 `feat(web): export pdf through a print view` (decision G; sets `Status: done`)
+- [x] 06.7 `feat(web): export pdf through a print view` (decision G; sets `Status: done`)

@@ -129,8 +129,13 @@ const font = (t: { size: number; lineHeight: number; weight?: number }) =>
 
 const accent = colors.light.accent;
 
-const css = `
+/**
+ * The export document's only stylesheet, in one <style> element and nowhere else (no style attributes). The web
+ * swaps that element for a constructed stylesheet with this text, which its strict CSP allows (decision 68).
+ */
+export const EXPORT_CSS = `
 @page{size:A4;margin:0}
+.defs{position:absolute}
 *{box-sizing:border-box}
 html,body{margin:0;background:${C.paper};color:${C.ink};font-family:${fontFamily.sans};-webkit-print-color-adjust:exact;print-color-adjust:exact}
 h1,h2,p,dl,dd{margin:0}
@@ -172,7 +177,7 @@ td:first-child{font-weight:${T.label.weight}}
 `;
 
 /** Logo mark from the artboards; the sun gradient and its mask are defined once per document. */
-const logoDefs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="tg-sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sunGradient[0]}"/><stop offset="1" stop-color="${sunGradient[1]}"/></linearGradient><mask id="tg-sun-cut" maskUnits="userSpaceOnUse" x="60" y="58" width="26" height="26"><rect x="60" y="58" width="26" height="22" fill="${C.paper}"/></mask></defs></svg>`;
+const logoDefs = `<svg class="defs" width="0" height="0" aria-hidden="true"><defs><linearGradient id="tg-sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sunGradient[0]}"/><stop offset="1" stop-color="${sunGradient[1]}"/></linearGradient><mask id="tg-sun-cut" maskUnits="userSpaceOnUse" x="60" y="58" width="26" height="26"><rect x="60" y="58" width="26" height="22" fill="${C.paper}"/></mask></defs></svg>`;
 const logo = `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none"><line x1="27" y1="26" x2="69" y2="26" stroke-width="12"/><line x1="48" y1="26" x2="48" y2="73" stroke-width="14"/></g><circle cx="73" cy="71" r="11" fill="url(#tg-sun)" mask="url(#tg-sun-cut)"/></svg>`;
 
 function page(kind: 'cover' | 'day', range: string, n: number, total: number, body: string): string {
@@ -231,5 +236,5 @@ export function buildExportHtml(entries: Entry[], o: ExportOptions): string {
   const range = formatRange(o.from, o.to);
   const total = days.length + 1;
   const pages = [page('cover', range, 1, total, coverBody(days, o, range)), ...days.map((e, i) => page('day', range, i + 2, total, dayBody(e)))];
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(fill(S.header, { range }))}</title><style>${css}</style></head><body>${logoDefs}${pages.join('')}</body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(fill(S.header, { range }))}</title><style>${EXPORT_CSS}</style></head><body>${logoDefs}${pages.join('')}</body></html>`;
 }

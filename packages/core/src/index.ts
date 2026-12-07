@@ -73,6 +73,7 @@ export {
 export * from './wire';
 export * from './sync';
 export {
+  EXPORT_CSS,
   buildExportHtml,
   buildExportJson,
   exportFileName,

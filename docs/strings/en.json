@@ -535,6 +535,7 @@
     "format": "Format",
     "pdfHint": "Easy to read and print. One page per day.",
     "jsonHint": "Every field, for backups or moving to another app.",
+    "formatPdf": "PDF",
     "formatJson": "JSON",
     "exportAs": "Export {format}",
     "emptyRange": "No entries in this range.",

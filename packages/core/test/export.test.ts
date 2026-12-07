@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import en from '../../../docs/strings/en.json';
 import {
+  EXPORT_CSS,
   buildExportHtml,
   buildExportJson,
   exportFileName,
@@ -106,6 +107,12 @@ describe('HTML export', () => {
       for (const i of e.instructions) expect(html).toContain(i.text.replace(/'/g, '&#39;'));
     }
     expect(html).not.toContain('Outside the range');
+  });
+
+  it('has one stylesheet, exactly EXPORT_CSS, and no style attribute, so the web can apply it through CSSOM', () => {
+    expect(html.match(/<style>/g)).toHaveLength(1);
+    expect(html).toContain(`<style>${EXPORT_CSS}</style>`);
+    expect(html).not.toMatch(/\sstyle=/);
   });
 
   it('cover page: range, export time, counts, contents with page numbers', () => {

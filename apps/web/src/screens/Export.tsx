@@ -1,12 +1,17 @@
-// Export (WebExport artboard). Milestone 3 offers JSON only; PDF arrives in milestone 6.
+// Export (WebExport artboard): PDF through the print view (decision 68) or a JSON download, for a range.
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useApp } from '../app-state';
 import { t, type StringKey } from '../i18n';
 import { localDate } from '../lib/dates';
-import { downloadJson, exportRange, type RangeKind } from '../lib/export';
+import { downloadJson, exportRange, printPdf, type RangeKind } from '../lib/export';
 import ui from '../ui.module.css';
 import css from './Settings.module.css';
+
+const FORMATS: ['pdf' | 'json', StringKey][] = [
+  ['pdf', 'export.formatPdf'],
+  ['json', 'export.formatJson'],
+];
 
 const RANGES: [RangeKind, StringKey][] = [
   ['all', 'export.rangeAll'],
@@ -16,6 +21,7 @@ const RANGES: [RangeKind, StringKey][] = [
 
 export function Export() {
   const { diary } = useApp();
+  const [format, setFormat] = useState<'pdf' | 'json'>('pdf');
   const [kind, setKind] = useState<RangeKind>('all');
   const [custom, setCustom] = useState({ from: '', to: '' });
   if (!diary) return null;
@@ -39,11 +45,17 @@ export function Export() {
       </div>
 
       <section className={`${ui.card} ${css.panel}`}>
-        <div className={css.group}>
-          <span className={ui.label}>{t('export.format')}</span>
-          <span className={css.chipOn}>{t('export.formatJson')}</span>
-          <p className={ui.help}>{t('export.jsonHint')}</p>
-        </div>
+        <fieldset className={css.group}>
+          <legend className={ui.label}>{t('export.format')}</legend>
+          <div className={css.segments}>
+            {FORMATS.map(([f, key]) => (
+              <button key={f} type="button" className={format === f ? css.segmentOn : css.segment} aria-pressed={format === f} onClick={() => setFormat(f)}>
+                {t(key)}
+              </button>
+            ))}
+          </div>
+          <p className={ui.help}>{t(format === 'pdf' ? 'export.pdfHint' : 'export.jsonHint')}</p>
+        </fieldset>
 
         <fieldset className={css.group}>
           <legend className={ui.label}>{t('export.entries')}</legend>
@@ -69,8 +81,13 @@ export function Export() {
           {range ? null : <p className={ui.help}>{t('export.emptyRange')}</p>}
         </fieldset>
 
-        <button type="button" className={ui.primary} disabled={!range} onClick={() => range && downloadJson(entries, range)}>
-          {t('export.exportAs', { format: t('export.formatJson') })}
+        <button
+          type="button"
+          className={ui.primary}
+          disabled={!range}
+          onClick={() => range && (format === 'pdf' ? printPdf(entries, range) : downloadJson(entries, range))}
+        >
+          {t('export.exportAs', { format: t(format === 'pdf' ? 'export.formatPdf' : 'export.formatJson') })}
         </button>
 
         <div className={ui.notice}>

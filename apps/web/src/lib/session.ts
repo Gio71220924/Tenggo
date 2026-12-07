@@ -75,6 +75,15 @@ export function checkPassphrase(x: Session, passphrase: string): void {
   }
 }
 
+/** After a rotation: the session moves to the new vault key and device record; the old key is overwritten. */
+export function adoptVaultKey(x: Session, device: DeviceRecord, vaultKey: Uint8Array): void {
+  x.vaultKey.fill(0);
+  x.vaultKey = vaultKey;
+  x.vkVersion = device.vkVersion;
+  x.device = device;
+  emit();
+}
+
 export function lock(): void {
   if (session) {
     for (const secret of [session.vaultKey, session.seed, session.keys.box.privateKey, session.keys.sign.privateKey]) secret.fill(0);

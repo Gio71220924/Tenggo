@@ -162,7 +162,7 @@ Eighteen endpoints under `/v1`, all JSON over HTTPS. "Session" means a valid acc
 | GET | `/items?since=<version>` | Session | Pull changes after a cursor |
 | PUT | `/items/:id` | Session | Create or update with `baseVersion`; 409 on conflict |
 | DELETE | `/items/:id` | Session | Tombstone an item |
-| POST | `/vault/rotate` | Session | Atomic batch: re-encrypted items, new seals, new recovery wrap |
+| POST | `/vault/rotate` | Session | Atomic batch: re-encrypted items, new seals, new recovery wrap with the new recovery key's salt and auth hash (decision 67) |
 | PUT | `/account/passphrase` | Session + old `authKey` | New salt and auth hash |
 | POST | `/recovery/start`, `/recovery/complete` | Recovery auth key | Release the recovery wrap, then set a new passphrase and recovery wrap |
 | DELETE | `/account` | Session + fresh `authKey` | Delete everything |

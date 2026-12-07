@@ -118,6 +118,12 @@ export function Settings() {
               ›
             </span>
           </Link>
+          <Link to="/settings/recovery-key" className={`${css.row} ${css.link}`}>
+            <span className={css.rowLabel}>{t('settings.recoveryKey')}</span>
+            <span className={css.chevron} aria-hidden="true">
+              ›
+            </span>
+          </Link>
         </div>
         {passkeyError ? (
           <p className={ui.error} role="alert">

@@ -39,6 +39,8 @@ All approved by the owner as recommended (2026-12-06); recorded in `docs/decisio
 | H | Change passphrase: a typo in the current passphrase would count against the server's login limit. | Check the current passphrase locally first (unwrap this browser's seed), then `PUT /account/passphrase`, then rewrap the seed under the new key. The passkey wrap stays valid (it doesn't use the passphrase). | 06.3 |
 | I | `/approve` says "Lost your iPhone?". | New key `webApprove.lostDeviceBrowser`: "Can't reach your other browser?". Everything else has web copy already. | 06.1 |
 
+Scope change approved by the owner on 2026-12-07 (decision 67): `POST /vault/rotate` takes the new recovery key's `recoverySalt` and `recoveryAuthHash` (core wire schema, API batch, API tests), every rotation makes a new recovery key, and Remove device with rotation ends by showing it once. Done in 06.4 and 06.5.
+
 ## Deliverables
 
 - `apps/web`: the six screens above, Settings rows, wipe and key pickup in the sync path, print view
@@ -68,7 +70,7 @@ One commit each, code and its tests together, pushed after each:
 - [x] 06.1 `docs: plan milestone 6 for the web` (decisions A to I, `en.json` key, acceptance)
 - [x] 06.2 `feat(web): recover with the recovery key` (decision B)
 - [x] 06.3 `feat(web): change passphrase and wipe removed devices` (decisions F, H)
-- [ ] 06.4 `feat(web): show and replace the recovery key with vault rotation` (decisions C, D, E)
+- [x] 06.4 `feat(web): show and replace the recovery key with vault rotation` (decisions C, D, E, 67; includes the API change)
 - [ ] 06.5 `feat(web): remove a device, with optional rotation`
 - [ ] 06.6 `feat(web): delete all data`
 - [ ] 06.7 `feat(web): export pdf through a print view` (decision G; sets `Status: done`)

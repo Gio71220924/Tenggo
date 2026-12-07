@@ -32,6 +32,8 @@ const rotateBody = (items: [string, number][], deviceIds: string[], vkVersion = 
   vkVersion,
   items: items.map(([id, baseVersion]) => ({ id, nonce: rand(24), ciphertext: rand(64), baseVersion })),
   seals: deviceIds.map((deviceId) => ({ deviceId, vkSeal: rand(80) })),
+  recoverySalt: rand(16),
+  recoveryAuthHash: rand(32),
   recoveryWrap: rand(72),
 });
 
@@ -39,7 +41,7 @@ async function snapshot(accountId: string) {
   const [items, devices, account] = await env.DB.batch<Record<string, string | number | null>>([
     env.DB.prepare('select id, vk_version, version, nonce from items where account_id = ? order by id').bind(accountId),
     env.DB.prepare(`select id, vk_version, vk_seal from devices where account_id = ? and status = 'active' order by id`).bind(accountId),
-    env.DB.prepare('select vk_version, items_version, recovery_wrap from accounts where id = ?').bind(accountId),
+    env.DB.prepare('select vk_version, items_version, recovery_wrap, recovery_salt, recovery_auth_hash from accounts where id = ?').bind(accountId),
   ]);
   return { items: items?.results, devices: devices?.results, account: account?.results };
 }
@@ -57,7 +59,9 @@ describe('vault rotation', () => {
     );
     expect(parse(RotateResponse, await h.call('POST', '/v1/vault/rotate', body, { token }))).toEqual({ vkVersion: 2, cursor: 6 });
     const after = await snapshot(user.accountId);
-    expect(after.account).toEqual([{ vk_version: 2, items_version: 6, recovery_wrap: body.recoveryWrap }]);
+    expect(after.account).toEqual([
+      { vk_version: 2, items_version: 6, recovery_wrap: body.recoveryWrap, recovery_salt: body.recoverySalt, recovery_auth_hash: body.recoveryAuthHash },
+    ]);
     const byId = Object.fromEntries((after.items ?? []).map((i) => [String(i.id), i]));
     expect([byId[a]?.vk_version, byId[a]?.version, byId[b]?.vk_version, byId[b]?.version]).toEqual([2, 5, 2, 6]);
     expect([byId[c]?.vk_version, byId[c]?.version]).toEqual([1, 4]);

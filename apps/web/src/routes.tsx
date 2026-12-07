@@ -9,6 +9,7 @@ import { Approve } from './screens/Approve';
 import { ChangePassphrase } from './screens/ChangePassphrase';
 import { Export } from './screens/Export';
 import { Recover } from './screens/Recover';
+import { NewRecoveryKey, RecoveryKey } from './screens/RecoveryKey';
 import { History } from './screens/History';
 import { Settings } from './screens/Settings';
 import { Setup } from './screens/Setup';
@@ -67,6 +68,8 @@ export const routes: RouteObject[] = [
           { path: '/settings/approve/:requestId', element: <Settings /> },
           { path: '/settings/export', element: <Export /> },
           { path: '/settings/passphrase', element: <ChangePassphrase /> },
+          { path: '/settings/recovery-key', element: <RecoveryKey /> },
+          { path: '/settings/recovery-key/new', element: <NewRecoveryKey /> },
           { path: '*', element: <Start /> },
         ],
       },

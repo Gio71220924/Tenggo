@@ -87,7 +87,7 @@ export function sync(): Promise<void> {
       do {
         again = false;
         const outcome = await syncNow(db);
-        set({ online: outcome !== 'offline' });
+        set({ online: outcome !== 'offline', device: currentSession()?.device ?? state.device });
         await refresh();
         if (outcome === 'synced') void loadDevices();
       } while (again);

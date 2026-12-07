@@ -172,6 +172,9 @@ export const RotateRequest = z.strictObject({
   vkVersion,
   items: z.array(z.strictObject({ id: itemId, nonce: b64(24), ciphertext: b64Between(16, MAX_ITEM_BYTES), baseVersion: z.int().min(1) })),
   seals: z.array(z.strictObject({ deviceId, vkSeal: SEAL })).min(1),
+  /** Decision 67: every rotation comes with a new recovery key, since no browser holds the old one. */
+  recoverySalt: SALT,
+  recoveryAuthHash: HASH,
   recoveryWrap: RECOVERY_WRAP,
 });
 export const RotateResponse = z.strictObject({ vkVersion, cursor: z.int().nonnegative() });

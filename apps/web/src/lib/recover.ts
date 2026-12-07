@@ -21,13 +21,14 @@ import {
   recoveryKeyText,
   sealVaultKey,
   unwrapRecovery,
+  unwrapRecoveryKeyLocal,
   wrapDeviceSeed,
   wrapRecovery,
   wrapRecoveryKeyLocal,
 } from '@tenggo/core';
-import { request } from './api';
+import { ApiError, request } from './api';
 import { setDevice, wipeLocal, type DeviceRecord, type TenggoDb } from './db';
-import { accessToken, lock, openSession, sodium } from './session';
+import { accessToken, checkPassphrase, lock, openSession, sodium, type Session } from './session';
 
 /** Thrown when the text isn't a recovery key at all; the API answers 401 for a key that doesn't match. */
 export class BadRecoveryKey extends Error {}
@@ -96,4 +97,32 @@ export async function recover(db: TenggoDb, email: string, keyText: string, pass
   const shown = formatRecoveryKey(recoveryKeyText(newKey));
   for (const k of [oldKey, old.master, old.wrapKey, old.authKey, vaultKey, kek, authKey, newKey, fresh.master, fresh.wrapKey, fresh.authKey]) k.fill(0);
   return shown;
+}
+
+/**
+ * Decision 60: shows this browser's copy of the recovery key after the passphrase, once the server confirms it is
+ * still the working key. A stale copy is dropped and null comes back, so only Create a New Key is offered.
+ */
+export async function revealRecoveryKey(db: TenggoDb, x: Session, passphrase: string): Promise<string | null> {
+  checkPassphrase(x, passphrase);
+  const { s, device } = x;
+  if (!device.recoveryKeyWrap) return null;
+  const key = unwrapRecoveryKeyLocal(s, x.seed, fromBase64Url(device.recoveryKeyWrap), device.deviceId);
+  try {
+    const pre = await request(PreloginResponse, 'POST', '/v1/auth/prelogin', { body: { email: device.email } });
+    const r = deriveRecoveryKeys(s, key, fromBase64Url(pre.recoverySalt));
+    try {
+      await request(RecoveryStartResponse, 'POST', '/v1/recovery/start', { body: { email: device.email, recoveryAuthKey: base64UrlNoPad(r.authKey) } });
+    } catch (err) {
+      if (!(err instanceof ApiError && err.status === 401)) throw err;
+      x.device = { ...device, recoveryKeyWrap: null };
+      await setDevice(db, x.device);
+      return null;
+    } finally {
+      for (const k of [r.master, r.wrapKey, r.authKey]) k.fill(0);
+    }
+    return formatRecoveryKey(recoveryKeyText(key));
+  } finally {
+    key.fill(0);
+  }
 }

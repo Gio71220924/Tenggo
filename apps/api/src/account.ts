@@ -72,7 +72,7 @@ export function accountRoutes(deps: Deps) {
   const app = new Hono<AppEnv>();
   const session = requireSession(deps);
 
-  // All or nothing (decision 31). The last statement sets the new vault key version only if every live item
+  // All or nothing (decision 31), with the new recovery key's salt, hash and wrap (decision 67). The last statement sets the new vault key version only if every live item
   // and every active device moved to it and nothing else wrote in between; otherwise it writes NULL into a
   // NOT NULL column, the batch fails, and D1 rolls every statement back.
   app.post('/v1/vault/rotate', session, async (c) => {
@@ -103,6 +103,8 @@ export function accountRoutes(deps: Deps) {
         .prepare(
           `update accounts set
              recovery_wrap = ?1,
+             recovery_salt = ?7,
+             recovery_auth_hash = ?8,
              items_version = ?2,
              vk_version = case when
                items_version = ?3 and vk_version = ?4
@@ -111,7 +113,7 @@ export function accountRoutes(deps: Deps) {
              then ?6 else null end
            where id = ?5`,
         )
-        .bind(body.recoveryWrap, base + body.items.length, base, oldVk, accountId, newVk),
+        .bind(body.recoveryWrap, base + body.items.length, base, oldVk, accountId, newVk, body.recoverySalt, body.recoveryAuthHash),
     ];
     try {
       await db.batch(statements);

@@ -77,6 +77,9 @@ describe('end-to-end', () => {
         vkVersion: 2,
         items: [{ id: entryId, nonce: rand(24), ciphertext: rand(200), baseVersion: parse(ItemVersionResponse, put).version }],
         seals: devices.map((d) => ({ deviceId: d.id, vkSeal: rand(80) })),
+        // Same recovery key here, so the recovery calls below still use it (decision 67 lets a rotation set a new one).
+        recoverySalt: rand(16),
+        recoveryAuthHash: b64(await sha256(user.recoveryAuthKey)),
         recoveryWrap: rand(72),
       };
       expect(parse(RotateResponse, await h.call('POST', '/v1/vault/rotate', rotate, { token })).vkVersion).toBe(2);

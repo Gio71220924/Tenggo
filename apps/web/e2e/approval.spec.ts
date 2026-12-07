@@ -29,6 +29,8 @@ async function newBrowser(browser: Browser) {
   await page.goto('/');
   await page.getByRole('link', { name: s('setup.web.unlockInstead') }).click();
   await expect(page).toHaveURL(/\/unlock$/);
+  // The URL changes before the route commits; Setup has an email field too, so wait for Unlock's own link.
+  await expect(page.getByRole('link', { name: s('lock.web.setUp') })).toBeVisible();
   await page.getByLabel(s('common.email')).fill(EMAIL);
   await page.getByLabel(s('common.passphrase')).fill(PASSPHRASE);
   await page.getByRole('button', { name: exact('lock.web.unlock') }).click();

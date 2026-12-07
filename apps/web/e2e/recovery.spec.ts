@@ -18,6 +18,8 @@ let key2 = '';
 /** Fills /recover; `email` only on a browser with no device. */
 async function recoverWith(page: Page, key: string, passphrase: string, email?: string) {
   await expect(page).toHaveURL(/\/recover$/);
+  // The URL changes before the route commits; fill only once the Recover form is on screen.
+  await expect(page.getByRole('heading', { name: s('recovery.title'), level: 1 })).toBeVisible();
   if (email) await page.getByLabel(s('common.email')).fill(email);
   await page.getByLabel(s('recovery.keyLabel')).fill(key);
   await page.getByLabel(s('common.newPassphrase'), { exact: true }).fill(passphrase);

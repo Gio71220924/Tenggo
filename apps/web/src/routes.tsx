@@ -7,6 +7,7 @@ import { startAutoLock } from './lib/autolock';
 import styles from './routes.module.css';
 import { Approve } from './screens/Approve';
 import { ChangePassphrase } from './screens/ChangePassphrase';
+import { DeleteData, Deleted } from './screens/DeleteData';
 import { Export } from './screens/Export';
 import { Recover } from './screens/Recover';
 import { NewRecoveryKey, RecoveryKey } from './screens/RecoveryKey';
@@ -45,7 +46,7 @@ function Root() {
 
   if (phase === 'loading') return null;
   // A browser with no device: Setup, or sign in as a new browser and wait for approval (milestone 5).
-  if (phase === 'setup' && !['/setup', '/unlock', '/approve', '/recover'].includes(pathname)) return <Navigate to="/setup" replace />;
+  if (phase === 'setup' && !['/setup', '/unlock', '/approve', '/recover', '/deleted'].includes(pathname)) return <Navigate to="/setup" replace />;
   if (phase === 'locked' && !['/unlock', '/recover'].includes(pathname)) return <Navigate to="/unlock" replace />;
   if ((phase === 'locked' || phase === 'setup') && pathname === '/unlock') return <Unlock autoLockMinutes={minutes} />;
   if (phase === 'unlocked' && ['/unlock', '/setup', '/recover', '/'].includes(pathname)) return <Navigate to="/today" replace />;
@@ -59,6 +60,7 @@ export const routes: RouteObject[] = [
       { path: '/setup', element: <Setup /> },
       { path: '/approve', element: <Approve /> },
       { path: '/recover', element: <Recover /> },
+      { path: '/deleted', element: <Deleted /> },
       {
         element: <Shell />,
         children: [
@@ -69,6 +71,7 @@ export const routes: RouteObject[] = [
           { path: '/settings/devices/:deviceId/remove', element: <Settings /> },
           { path: '/settings/export', element: <Export /> },
           { path: '/settings/passphrase', element: <ChangePassphrase /> },
+          { path: '/settings/delete', element: <DeleteData /> },
           { path: '/settings/recovery-key', element: <RecoveryKey /> },
           { path: '/settings/recovery-key/new', element: <NewRecoveryKey /> },
           { path: '*', element: <Start /> },

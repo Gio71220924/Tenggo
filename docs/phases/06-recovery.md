@@ -72,5 +72,5 @@ One commit each, code and its tests together, pushed after each:
 - [x] 06.3 `feat(web): change passphrase and wipe removed devices` (decisions F, H)
 - [x] 06.4 `feat(web): show and replace the recovery key with vault rotation` (decisions C, D, E, 67; includes the API change)
 - [x] 06.5 `feat(web): remove a device, with optional rotation`
-- [ ] 06.6 `feat(web): delete all data`
+- [x] 06.6 `feat(web): delete all data`
 - [ ] 06.7 `feat(web): export pdf through a print view` (decision G; sets `Status: done`)

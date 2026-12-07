@@ -201,6 +201,13 @@ export function Settings() {
         </div>
         <p className={`${ui.help} ${css.footer}`}>{t('settings.exportFooter')}</p>
       </section>
+
+      <section className={css.group} aria-label={t('settings.deleteAll')}>
+        <Link to="/settings/delete" className={css.dangerRow}>
+          {t('settings.deleteAll')}
+        </Link>
+        <p className={`${ui.help} ${css.footer}`}>{t('settings.deleteFooter')}</p>
+      </section>
     </div>
   );
 }

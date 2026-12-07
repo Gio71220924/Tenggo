@@ -32,3 +32,19 @@ export async function changePassphrase(db: TenggoDb, x: Session, current: string
     for (const k of [old.kek, old.authKey, fresh.kek, fresh.authKey]) k.fill(0);
   }
 }
+
+/**
+ * Delete all data (docs/screens.md, WebDeleteData): a fresh authKey from the passphrase, checked here first so a typo
+ * doesn't count against the server's limit. The caller wipes this browser after (decision 63).
+ */
+export async function deleteAccount(x: Session, passphrase: string) {
+  const { s, device } = x;
+  const { kek, authKey } = derivePassphraseKeys(s, passphrase, fromBase64Url(device.kdfSalt), device.kdfParams);
+  try {
+    unwrapDeviceSeed(s, kek, fromBase64Url(device.seedWrap), device.deviceId).fill(0);
+    await request(Ok, 'DELETE', '/v1/account', { token: await accessToken(), body: { authKey: base64UrlNoPad(authKey) } });
+  } finally {
+    kek.fill(0);
+    authKey.fill(0);
+  }
+}

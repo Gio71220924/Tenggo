@@ -585,6 +585,7 @@
     "removesWeb": "This permanently removes",
     "removes1Ios": "Every entry, here, in your browsers and on the server",
     "removes1Web": "Every entry, on your iPhone, your browsers and the server",
+    "removes1Browser": "Every entry, in this browser, your other browsers and on the server",
     "removes2": "Your devices and the keys they hold",
     "removes3": "Your recovery key",
     "exportFirst": "Export a Copy First",

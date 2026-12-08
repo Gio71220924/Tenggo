@@ -59,6 +59,6 @@ One commit each, code and its tests together, pushed after each:
 
 - [x] 07.1 `docs: plan milestone 7 for the web` (decisions A to F, `en.json` keys)
 - [x] 07.2 `feat(api): send security emails`
-- [ ] 07.3 `feat(api): purge expired data daily`
+- [x] 07.3 `feat(api): purge expired data daily`
 - [ ] 07.4 `ci: back up d1 daily, encrypted, with a restore script`
 - [ ] 07.5 `ci: deploy only from tagged commits on main` (sets `Status: done`)

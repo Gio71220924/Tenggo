@@ -26,6 +26,7 @@ import {
   signAccessToken,
 } from '@tenggo/core/server';
 import en from '../../../docs/strings/en.json';
+import { securityEmail } from './alerts';
 import { clientIp, fail, hashKey, readJson, seconds, secret, send, type AppEnv, type Deps } from './http';
 import { claimAll, clear, release, releaseAll, rules } from './limits';
 
@@ -198,6 +199,7 @@ export function authRoutes(deps: Deps) {
       ).bind(deviceId, account.id, deviceLabel(c.req.header('user-agent'), d.platform), d.platform, d.boxPublicKey, d.signPublicKey, d.pushToken ?? null, now, now + PENDING_TTL),
       securityEvent(c.env.DB, account.id, 'device_request', deviceId, now),
     ]);
+    await securityEmail(c, deps, email, 'newDevice', deviceLabel(c.req.header('user-agent'), d.platform));
     return send(c, LoginResponse, { deviceId, expiresAt: seconds(now + PENDING_TTL) }, 201);
   });
 

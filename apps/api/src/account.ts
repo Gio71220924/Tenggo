@@ -14,6 +14,7 @@ import {
   fromBase64Url,
   normalizeEmail,
 } from '@tenggo/core/server';
+import { securityEmail } from './alerts';
 import { deviceLabel, securityEvent } from './auth';
 import { clientIp, fail, hashKey, readJson, send, type AppEnv, type Deps } from './http';
 import { claimAll, clear, release, releaseAll, rules } from './limits';
@@ -146,6 +147,8 @@ export function accountRoutes(deps: Deps) {
       denyPending(c.env.DB, accountId),
       securityEvent(c.env.DB, accountId, 'passphrase_changed', deviceId, deps.now()),
     ]);
+    const changer = await c.env.DB.prepare('select label from devices where id = ?').bind(deviceId).first<{ label: string }>();
+    await securityEmail(c, deps, account.email_norm, 'passphraseChanged', changer?.label ?? '');
     return send(c, Ok, { ok: true });
   });
 
@@ -198,6 +201,7 @@ export function accountRoutes(deps: Deps) {
       securityEvent(c.env.DB, account.id, 'recovery_used', deviceId, now),
     ]);
     if (updated?.meta.changes !== 1) throw fail(409, 'conflict');
+    await securityEmail(c, deps, email, 'recoveryUsed', deviceLabel(c.req.header('user-agent'), d.platform));
     return send(c, RecoveryCompleteResponse, { deviceId }, 201);
   });
 
@@ -221,6 +225,7 @@ export function accountRoutes(deps: Deps) {
            recovery_auth_hash = null, recovery_wrap = null, deleted_at = ? where id = ?`,
       ).bind(deps.now(), accountId),
     ]);
+    await securityEmail(c, deps, account.email_norm, 'accountDeleted');
     return send(c, Ok, { ok: true });
   });
 

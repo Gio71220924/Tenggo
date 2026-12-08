@@ -17,8 +17,11 @@ import {
   statusMessage,
 } from '@tenggo/core/server';
 import V from '../../../docs/crypto/test-vectors.json';
-import { createApp } from '../src/app';
+import en from '../../../docs/strings/en.json';
+import { createApp, type EmailMessage } from '../src/app';
 import { b64, codeFrom, harness, kdfParams, login, newDevice, parse, rand, signUp, tokenFor } from './helpers';
+
+const ALERTS = ['newDevice', 'deviceApproved', 'passphraseChanged', 'recoveryUsed', 'accountDeleted'] as const;
 
 /** The entry text from the test vectors. The server only ever receives its ciphertext. */
 const SAMPLE = JSON.parse(V.itemEncryption.plaintext).did as string;
@@ -38,10 +41,14 @@ describe('end-to-end', () => {
       seen.add(route);
     };
     let storage: string | undefined;
+    let mails: EmailMessage[] | undefined;
+    let address: string | undefined;
     try {
       const h = harness();
+      mails = h.outbox;
       hit('POST /auth/prelogin', (await h.call('POST', '/v1/auth/prelogin', { email: 'gio@example.com' })).status, 200);
       const user = await signUp(h);
+      address = user.email;
       seen.add('POST /accounts/email-code').add('POST /accounts');
       secrets.push(b64(user.authKey), b64(user.recoveryAuthKey), codeFrom(h.outbox[0]));
       // A rejected body that carries the entry text must not be logged either.
@@ -51,6 +58,23 @@ describe('end-to-end', () => {
       seen.add('POST /auth/token');
       const second = await login(h, user);
       seen.add('POST /auth/login');
+      // Decision 74: a security email that fails to send doesn't fail the action, and only its error name is logged.
+      const failingAlerts = createApp({
+        now: () => h.now(),
+        sendEmail: async () => {
+          throw new Error(`could not send to ${user.email}`);
+        },
+      });
+      const extra = await newDevice();
+      const loginRes = await failingAlerts.fetch(
+        new Request('http://api.test/v1/auth/login', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'cf-connecting-ip': '192.0.2.2' },
+          body: JSON.stringify({ email: user.email, authKey: b64(user.authKey), device: extra.body }),
+        }),
+        env,
+      );
+      expect(loginRes.status).toBe(201);
       const t = Math.floor(h.now() / 1000);
       const statusUrl = `/v1/devices/${second.deviceId}/status?t=${t}&sig=${b64(await second.device.sign(statusMessage(second.deviceId, t)))}`;
       hit('GET /devices/:id/status', (await h.call('GET', statusUrl)).status, 200);
@@ -137,12 +161,23 @@ describe('end-to-end', () => {
 
     expect(seen.size).toBeGreaterThanOrEqual(18);
     const logs = lines.join('\n');
-    expect(lines).toEqual(['Unhandled error: Error']);
+    expect(lines).toEqual(['Security email failed: Error', 'Unhandled error: Error']);
     expect(storage).toBeTypeOf('string');
     for (const s of secrets) {
       expect(logs).not.toContain(s);
       expect(storage).not.toContain(s);
     }
     expect(logs).not.toMatch(/\d{6}/);
+
+    // Decision 73: one email per security event, to the account, from en.json, carrying no secret or entry text.
+    const alerts = (mails ?? []).filter((m) => ALERTS.some((a) => m.subject === en.emails[`${a}Subject`]));
+    // Two sign-ins in this run, so two new-device emails; every other event once.
+    expect(alerts.map((m) => m.subject).sort()).toEqual([...ALERTS, 'newDevice' as const].map((a) => en.emails[`${a}Subject`]).sort());
+    for (const m of alerts) {
+      expect(m.to).toBe(address);
+      expect(m.text).not.toContain('{device}');
+      for (const s of secrets) expect(m.text).not.toContain(s);
+      expect(m.text).not.toMatch(/\d{6}/);
+    }
   });
 });

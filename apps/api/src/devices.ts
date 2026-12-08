@@ -12,6 +12,7 @@ import {
   checkStatusSignature,
   fromBase64Url,
 } from '@tenggo/core/server';
+import { securityEmail } from './alerts';
 import { securityEvent } from './auth';
 import { fail, readJson, readQuery, seconds, send, type AppEnv, type Deps } from './http';
 import { requireSession } from './session';
@@ -93,7 +94,7 @@ export function deviceRoutes(deps: Deps) {
     const [target, approver, account] = await Promise.all([
       ownDevice(c.env.DB, accountId, id),
       ownDevice(c.env.DB, accountId, approverId),
-      c.env.DB.prepare('select vk_version from accounts where id = ?').bind(accountId).first<{ vk_version: number }>(),
+      c.env.DB.prepare('select vk_version, email_norm from accounts where id = ?').bind(accountId).first<{ vk_version: number; email_norm: string }>(),
     ]);
     if (!target || !approver || !account || target.status !== 'pending') throw fail(404, 'not_found');
     if ((target.expires_at ?? 0) <= now) throw fail(409, 'expired');
@@ -109,6 +110,7 @@ export function deviceRoutes(deps: Deps) {
       securityEvent(c.env.DB, accountId, 'device_approved', id, now),
     ]);
     if (update?.meta.changes !== 1) throw fail(409, 'conflict');
+    await securityEmail(c, deps, account.email_norm, 'deviceApproved', target.label);
     return send(c, Ok, { ok: true });
   });
 

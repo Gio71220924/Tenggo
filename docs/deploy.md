@@ -36,3 +36,11 @@ Run from `apps/api`:
 
 - API: `pnpm db:migrate:preview` when `migrations/` changed, then `pnpm deploy:preview` (from `apps/api`).
 - Web: every push to `main` deploys through Vercel's Git integration.
+
+## Backups and restore (decision 71)
+
+- **Every day at 02:30 UTC** `.github/workflows/backup.yml` exports the remote D1, encrypts it with age to `docs/backup-public-key.txt`, and keeps it 30 days as the `d1-backup-<run>` artifact. It skips with a notice until `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exist (see the owner checklist). Run it by hand from the Actions tab with "Run workflow".
+- **The private key** (the age identity) was made with `node scripts/backup.mjs keygen <file>` and saved outside the repo at `C:\Users\stevi\Documents\tenggo-backup-identity.txt`. Move it somewhere offline (a password manager or a USB key) and delete that file. Without it no backup can be opened; with it, every backup can. Never commit it or paste it anywhere.
+- **A mistake in the last 7 days:** D1 Time Travel first (`wrangler d1 time-travel restore tenggo-preview --env preview --timestamp <time>`), no backup needed.
+- **Restore a backup** (from `apps/api`): download the artifact, then `node scripts/backup.mjs restore <file.sql.age> <identity file>`. It builds a fresh local D1 in `.wrangler/restore` and prints the row count of every table. Check it, then load it remotely with `wrangler d1 execute tenggo-preview --remote --env preview --file <dump.sql>` into an empty database.
+- **Restore tested on 2026-12-08:** the preview D1 (empty at the time: 0 rows in every table, matched after restore), and the local Playwright D1 as a copy with data: 11 accounts, 23 devices, 8 items, 22 security events, 15 login attempt rows, 0 email codes, all matched after encrypt, decrypt and import.

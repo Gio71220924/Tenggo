@@ -73,13 +73,14 @@ Reworded by the owner on 2026-12-06 (decision 58); the iPhone halves are under "
 - [ ] Delete all data removes every row for the account and wipes local storage; a tombstone signals other devices for 30 days.
 - [ ] Export PDF and JSON on the web, matching the export artboards, with the not-encrypted warning on every PDF page.
 
-## 7. Hardening and release
+## 7. Hardening and release, web
+
+Reworded by the owner on 2026-12-08 (decision 69); the iPhone release items are under "Deferred".
 
 - [ ] Security emails sent through Resend for: new device request, device approved, recovery key used, passphrase changed, account deleted. None contains entry content.
+- [ ] Expired data is purged daily; account tombstones stay 30 days.
 - [ ] D1 backups scheduled; a restore has been tested once.
-- [ ] Deploys only from tagged commits on `main`; 2FA on GitHub, Vercel, Cloudflare, Expo and Apple.
-- [ ] App icon (default, dark, tinted) from `docs/assets/app-icon/`; App Store privacy answers say no data is linked to the user beyond email.
-- [ ] TestFlight build used by the owner for one week with no data loss, then App Store submission.
+- [ ] Deploys only from tagged commits on `main`; 2FA on GitHub, Vercel, Cloudflare and Resend.
 
 ## Deferred: iPhone native (`apps/ios`)
 
@@ -96,3 +97,5 @@ Postponed by the owner on 2026-12-06 (decision 46) until the Apple Developer Pro
 - [ ] A new iPhone waits, the web shows the request in Settings, approves with the passphrase, and the iPhone opens the diary.
 - [ ] Recover with the recovery key on the iPhone; change passphrase on the iPhone, which keeps working after a change made elsewhere.
 - [ ] Export PDF and JSON on the iPhone, matching the export artboards.
+- [ ] App icon (default, dark, tinted) from `docs/assets/app-icon/`; App Store privacy answers say no data is linked to the user beyond email.
+- [ ] 2FA on Expo and Apple; TestFlight build used by the owner for one week with no data loss, then App Store submission.

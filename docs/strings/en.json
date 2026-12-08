@@ -620,6 +620,11 @@
     "deviceApprovedSubject": "A new device can now open your Tenggo diary",
     "recoveryUsedSubject": "Your Tenggo recovery key was used",
     "passphraseChangedSubject": "Your Tenggo passphrase was changed",
-    "accountDeletedSubject": "Your Tenggo account was deleted"
+    "accountDeletedSubject": "Your Tenggo account was deleted",
+    "newDeviceBody": "Someone signed in to Tenggo with your email and passphrase on {device} and is waiting for approval. Nothing opens until one of your devices approves it.\n\nIf this wasn't you, deny the request in Settings and change your passphrase.",
+    "deviceApprovedBody": "{device} can now open your Tenggo diary.\n\nIf this wasn't you, remove it in Settings with \"Someone else may have used it\" turned on, then change your passphrase.",
+    "recoveryUsedBody": "Your recovery key was used to set a new passphrase on {device}. The old recovery key no longer works, and a new one was shown there once.\n\nIf this wasn't you, remove that device in Settings with \"Someone else may have used it\" turned on, then change your passphrase.",
+    "passphraseChangedBody": "Your Tenggo passphrase was changed on {device}. Other browsers ask for one approval the next time you open Tenggo there.\n\nIf this wasn't you, use your recovery key to set a new passphrase.",
+    "accountDeletedBody": "Your Tenggo account and every entry in it were deleted from the server and your devices. This can't be undone."
   }
 }

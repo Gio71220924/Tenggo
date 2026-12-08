@@ -35,7 +35,7 @@ Run from `apps/api`:
 ## Later deploys
 
 - API: `pnpm db:migrate:preview` when `migrations/` changed, then `pnpm deploy:preview` (from `apps/api`).
-- Web: every push to `main` deploys through Vercel's Git integration.
+- Web: every push to `main` deploys through Vercel's Git integration, until tagged releases take over (below).
 
 ## Backups and restore (decision 71)
 
@@ -44,3 +44,29 @@ Run from `apps/api`:
 - **A mistake in the last 7 days:** D1 Time Travel first (`wrangler d1 time-travel restore tenggo-preview --env preview --timestamp <time>`), no backup needed.
 - **Restore a backup** (from `apps/api`): download the artifact, then `node scripts/backup.mjs restore <file.sql.age> <identity file>`. It builds a fresh local D1 in `.wrangler/restore` and prints the row count of every table. Check it, then load it remotely with `wrangler d1 execute tenggo-preview --remote --env preview --file <dump.sql>` into an empty database.
 - **Restore tested on 2026-12-08:** the preview D1 (empty at the time: 0 rows in every table, matched after restore), and the local Playwright D1 as a copy with data: 11 accounts, 23 devices, 8 items, 22 security events, 15 login attempt rows, 0 email codes, all matched after encrypt, decrypt and import.
+
+## Releases (decision 72)
+
+`.github/workflows/release.yml` runs on a `v*` tag. It refuses a tag whose commit isn't on `main` and stops if a deploy secret is missing, then runs typecheck, lint and every test, applies the D1 migrations, deploys the Worker and deploys the web app with the Vercel CLI. To release, from an up-to-date `main`:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Until the secrets below exist, the Worker is deployed by hand (`pnpm deploy:preview`) and Vercel keeps deploying every push to `main`.
+
+## Owner checklist (milestone 7)
+
+Do these yourself; never paste a secret into chat or a commit.
+
+1. **2FA** on GitHub, Cloudflare, Vercel and Resend.
+2. **Backup key:** move `C:\Users\stevi\Documents\tenggo-backup-identity.txt` offline (password manager or USB key), then delete that file.
+3. **GitHub secrets** (repo, Settings, Secrets and variables, Actions):
+   - `CLOUDFLARE_API_TOKEN`: a Cloudflare API token limited to this account with **Workers Scripts: Edit** and **D1: Edit**.
+   - `CLOUDFLARE_ACCOUNT_ID`: from the Cloudflare dashboard (not secret, kept with the token).
+   - `VERCEL_TOKEN`: a Vercel access token scoped to the project's team.
+   - `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`: from `vercel link` or the project's settings.
+4. **Tell Claude when the Vercel secrets are in:** it then turns off Vercel's Git auto-deploy (`"git": { "deploymentEnabled": false }` in `apps/web/vercel.json`), so only tags deploy.
+5. **First release:** tag `v0.1.0` as above and check the Actions run.
+6. **Later:** a custom domain for the web app and the API, and the Resend domain (SPF, DKIM), so emails reach any address, not only the Resend account's.

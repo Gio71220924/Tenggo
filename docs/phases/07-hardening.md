@@ -1,6 +1,6 @@
 # Phase 07 — Hardening and release, web (`apps/api`, CI)
 
-Status: in-progress
+Status: done
 
 ## Goal
 
@@ -41,17 +41,19 @@ All approved by the owner as recommended (2026-12-08); recorded in `docs/decisio
 
 ## Acceptance criteria
 
-- [ ] Each of the five events sends one email to the account's address (test outbox in tests), with the `en.json` subject and body; a test checks none contains entry text, a key, a code or the passphrase.
-- [ ] The cron removes exactly the rows in decision B and keeps everything younger; tested with the Worker's `scheduled` handler.
-- [ ] The backup workflow produces an encrypted export; the restore script turns one back into a local D1 with matching row counts, done once against the preview D1 and recorded in `docs/deploy.md`.
-- [ ] `release.yml` deploys only from a `v*` tag on `main`, after typecheck, lint and tests pass (checked by reading the workflow and a dry run of the guard).
+- [x] Each of the five events sends one email to the account's address (test outbox in tests), with the `en.json` subject and body; a test checks none contains entry text, a key, a code or the passphrase.
+- [x] The cron removes exactly the rows in decision B and keeps everything younger; tested with the Worker's `scheduled` handler.
+- [x] The backup workflow produces an encrypted export; the restore script turns one back into a local D1 with matching row counts, done once against the preview D1 and recorded in `docs/deploy.md`.
+- [x] `release.yml` deploys only from a `v*` tag on `main`, after typecheck, lint and tests pass (checked by reading the workflow and a dry run of the guard).
 - [ ] Owner: 2FA on GitHub, Cloudflare, Vercel and Resend; deploy secrets added; first tagged release (tracked in `docs/deploy.md`, not blocking `Status: done` of the code).
 
 Standing rules:
 
-- [ ] No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs or emails.
-- [ ] Secrets only in Worker secrets, `.dev.vars` and GitHub secrets.
-- [ ] Types check and lint pass in every package.
+- [x] No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs or emails.
+- [x] Secrets only in Worker secrets, `.dev.vars` and GitHub secrets.
+- [x] Types check and lint pass in every package.
+
+Verified 2026-12-08: `test/e2e.test.ts` (the five emails, no secret in them, a failing sender doesn't fail the action), `test/purge.test.ts`, the restore recorded in `docs/deploy.md`, the release guard's dry run (a commit on `main` passes, one off it is refused), plus `pnpm test`, `pnpm typecheck` and `pnpm lint`. The owner items stay open in `docs/deploy.md`.
 
 ## Steps
 
@@ -61,4 +63,4 @@ One commit each, code and its tests together, pushed after each:
 - [x] 07.2 `feat(api): send security emails`
 - [x] 07.3 `feat(api): purge expired data daily`
 - [x] 07.4 `ci: back up d1 daily, encrypted, with a restore script`
-- [ ] 07.5 `ci: deploy only from tagged commits on main` (sets `Status: done`)
+- [x] 07.5 `ci: deploy only from tagged commits on main` (sets `Status: done`)

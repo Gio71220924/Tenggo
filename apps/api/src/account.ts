@@ -134,6 +134,11 @@ export function accountRoutes(deps: Deps) {
     if (!account) throw fail(401, 'device_removed');
     await checkLimited(c, deps, 'login', account.email_norm, body.authKey, account.auth_hash);
     await c.env.DB.batch([
+      // Decision 36 removes the other web devices below; their reminders go with them.
+      c.env.DB.prepare(`delete from reminders where account_id = ? and device_id != ? and device_id in (select id from devices where platform = 'web')`).bind(
+        accountId,
+        deviceId,
+      ),
       c.env.DB.prepare('update accounts set kdf_salt = ?, kdf_params = ?, auth_hash = ? where id = ?').bind(
         body.kdfSalt,
         JSON.stringify(body.kdfParams),
@@ -215,6 +220,7 @@ export function accountRoutes(deps: Deps) {
     await checkLimited(c, deps, 'login', account.email_norm, body.authKey, account.auth_hash);
     await c.env.DB.batch([
       c.env.DB.prepare('delete from items where account_id = ?').bind(accountId),
+      c.env.DB.prepare('delete from reminders where account_id = ?').bind(accountId),
       c.env.DB.prepare('delete from security_events where account_id = ?').bind(accountId),
       c.env.DB.prepare(
         `update devices set status = 'removed', vk_seal = null, push_token = null, challenge = null, challenge_expires_at = null, expires_at = null

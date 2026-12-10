@@ -11,6 +11,7 @@ export async function purge(db: D1Database, now: number) {
   const cutoff = now - TOMBSTONE_MS;
   const gone = 'select id from accounts where deleted_at is not null and deleted_at < ?';
   await db.batch([
+    db.prepare(`delete from reminders where account_id in (${gone})`).bind(cutoff),
     db.prepare(`delete from devices where account_id in (${gone})`).bind(cutoff),
     db.prepare(`delete from items where account_id in (${gone})`).bind(cutoff),
     db.prepare(`delete from security_events where account_id in (${gone})`).bind(cutoff),

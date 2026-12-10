@@ -16,7 +16,13 @@ run(['d1', 'migrations', 'apply', 'tenggo', '--local', '--persist-to', persist])
 run(['d1', 'execute', 'tenggo', '--local', '--persist-to', persist, '--file', 'test/dev-outbox.sql']);
 
 // Test-only secrets: fixed values, never used anywhere else.
-const vars = { EMAIL_TRANSPORT: 'test-outbox', FAKE_SALT_SECRET: '00'.repeat(32), EMAIL_CODE_SECRET: '01'.repeat(32), ACCESS_TOKEN_SECRET: '02'.repeat(32) };
+const vars = {
+  EMAIL_TRANSPORT: 'test-outbox',
+  FAKE_SALT_SECRET: '00'.repeat(32),
+  EMAIL_CODE_SECRET: '01'.repeat(32),
+  ACCESS_TOKEN_SECRET: '02'.repeat(32),
+  VAPID_PRIVATE_KEY: 'i3J56mcG-SONX9bo2R97HHPsE0mPaPfDVPT4Z7oLzJc',
+};
 const log = createWriteStream(`${cwd}/${persist}/api.log`);
 const child = spawn(
   process.execPath,

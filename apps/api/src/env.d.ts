@@ -15,6 +15,9 @@ declare namespace Cloudflare {
     EMAIL_TRANSPORT?: string;
     /** The web app's origin, the only one allowed by CORS. */
     WEB_ORIGIN: string;
+    /** Web Push sender key (decision 81): the public point (base64url, uncompressed) and the private scalar. */
+    VAPID_PUBLIC_KEY: string;
+    VAPID_PRIVATE_KEY: string;
   }
   interface GlobalProps {
     mainModule: typeof import('./index');

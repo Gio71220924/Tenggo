@@ -88,3 +88,20 @@ export async function readAccessToken(secret: Uint8Array, token: string, nowSeco
     return null;
   }
 }
+
+/**
+ * Web Push sender authorization (RFC 8292, decision 81): an ES256 JWT for the push service's origin, valid 12 hours,
+ * with `sub` naming the sender. Returns the `Authorization` header value. `publicKey` is the uncompressed P-256 point,
+ * `privateKey` its scalar, both base64url.
+ */
+export async function vapidAuthorization(endpoint: string, publicKey: string, privateKey: string, subject: string, nowSeconds: number): Promise<string> {
+  const point = fromBase64Url(publicKey);
+  if (point.length !== 65 || point[0] !== 4) throw new Error('VAPID public key must be an uncompressed P-256 point');
+  const jwk = { kty: 'EC', crv: 'P-256', d: privateKey, x: base64UrlNoPad(point.slice(1, 33)), y: base64UrlNoPad(point.slice(33)) };
+  const key = await subtle().importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const part = (o: object) => base64UrlNoPad(utf8(JSON.stringify(o)));
+  const unsigned = `${part({ typ: 'JWT', alg: 'ES256' })}.${part({ aud: new URL(endpoint).origin, exp: nowSeconds + 12 * 3600, sub: subject })}`;
+  // WebCrypto's ECDSA signature is already r || s (64 bytes), the JWS form.
+  const signature = new Uint8Array(await subtle().sign({ name: 'ECDSA', hash: 'SHA-256' }, key, own(utf8(unsigned))));
+  return `vapid t=${unsigned}.${base64UrlNoPad(signature)}, k=${publicKey}`;
+}

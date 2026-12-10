@@ -132,6 +132,7 @@ export function deviceRoutes(deps: Deps) {
     if (!target) throw fail(404, 'not_found');
     if (target.status !== 'removed') {
       await c.env.DB.batch([
+        c.env.DB.prepare('delete from reminders where device_id = ?').bind(id),
         c.env.DB.prepare(
           `update devices set status = 'removed', vk_seal = null, challenge = null, challenge_expires_at = null, push_token = null, expires_at = null where id = ?`,
         ).bind(id),

@@ -6,9 +6,9 @@ const columns = async (table: string) =>
   (await env.DB.prepare(`select name, "notnull" as nn, pk from pragma_table_info(?)`).bind(table).all<{ name: string; nn: number; pk: number }>()).results;
 
 describe('schema', () => {
-  it('has the five spec tables plus email_codes', async () => {
+  it('has the five spec tables plus email_codes and reminders', async () => {
     const { results } = await env.DB.prepare(`select name from sqlite_master where type = 'table' and name not like '\\_%' escape '\\' and name not like 'sqlite\\_%' escape '\\' and name != 'd1_migrations' order by name`).all<{ name: string }>();
-    expect(results.map((r) => r.name)).toEqual(['accounts', 'auth_attempts', 'devices', 'email_codes', 'items', 'security_events']);
+    expect(results.map((r) => r.name)).toEqual(['accounts', 'auth_attempts', 'devices', 'email_codes', 'items', 'reminders', 'security_events']);
   });
 
   it('keeps a sync counter on accounts and a challenge on devices', async () => {

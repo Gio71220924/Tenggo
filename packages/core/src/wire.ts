@@ -191,3 +191,33 @@ export const DeleteAccountRequest = z.strictObject({ authKey: KEY });
 export type ErrorCode = z.infer<typeof ErrorBody>['error'];
 export type ItemRecordBody = z.infer<typeof ItemRecord>;
 export type DeviceInfoBody = z.infer<typeof DeviceInfo>;
+
+// Web reminders (decisions 80 to 85)
+
+export const PushKeyResponse = z.strictObject({ publicKey: b64(65) });
+
+export const ReminderRequest = z.strictObject({
+  endpoint: z.url({ protocol: /^https$/ }).max(2048),
+  /** Local time in 15-minute steps (decision 83). */
+  time: z.string().regex(/^([01]\d|2[0-3]):(00|15|30|45)$/),
+  /** Bit 0 = Monday ... bit 6 = Sunday. */
+  days: z.int().min(1).max(127),
+  /** IANA time zone; the API checks it is one it knows. */
+  timeZone: z.string().min(1).max(64),
+});
+
+/** Decision 85: only the browsers' own push services, so the API never POSTs to a URL a client made up. */
+export function isPushEndpoint(endpoint: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  const host = url.hostname;
+  return (
+    url.protocol === 'https:' &&
+    !url.port &&
+    (host === 'fcm.googleapis.com' || host === 'updates.push.services.mozilla.com' || host === 'web.push.apple.com' || host.endsWith('.notify.windows.com'))
+  );
+}

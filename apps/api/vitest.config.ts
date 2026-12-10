@@ -14,6 +14,8 @@ export default defineConfig({
           FAKE_SALT_SECRET: '00'.repeat(32),
           EMAIL_CODE_SECRET: '01'.repeat(32),
           ACCESS_TOKEN_SECRET: '02'.repeat(32),
+          // Test-only VAPID private scalar; its public half is VAPID_PUBLIC_KEY in [vars].
+          VAPID_PRIVATE_KEY: 'i3J56mcG-SONX9bo2R97HHPsE0mPaPfDVPT4Z7oLzJc',
         },
       },
     })),

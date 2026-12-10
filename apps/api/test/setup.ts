@@ -6,7 +6,7 @@ import { beforeEach } from 'vitest';
 
 await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
 
-const TABLES = ['items', 'devices', 'security_events', 'auth_attempts', 'email_codes', 'accounts'];
+const TABLES = ['reminders', 'items', 'devices', 'security_events', 'auth_attempts', 'email_codes', 'accounts'];
 
 beforeEach(async () => {
   await env.DB.batch(TABLES.map((t) => env.DB.prepare(`delete from ${t}`)));

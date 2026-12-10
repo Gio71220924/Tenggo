@@ -2,9 +2,9 @@ name = "tenggo-api"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
-# Daily cleanup at 03:00 UTC (decision 70).
+# Every 15 minutes: due web reminders, and the daily cleanup at 03:00 UTC (decisions 70 and 82).
 [triggers]
-crons = ["0 3 * * *"]
+crons = ["*/15 * * * *"]
 
 # Logs stay off for request bodies (hard rule 3). Observability is configured at deploy (milestone 7).
 # Secrets (FAKE_SALT_SECRET, EMAIL_CODE_SECRET, ACCESS_TOKEN_SECRET, RESEND_API_KEY) come from

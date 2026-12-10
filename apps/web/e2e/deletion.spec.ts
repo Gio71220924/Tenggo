@@ -1,7 +1,7 @@
 // Milestone 6, delete all data (decision 63): every row for the account goes, this browser wipes itself at once,
 // and another browser wipes itself on its next contact.
 import { expect, test, type Page } from '@playwright/test';
-import { approveNewBrowser, d1, dumpIndexedDb, exact, outboxSize, s, setUpAccount, startOf } from './helpers';
+import { approveNewBrowser, expectWipedOnNextContact, d1, dumpIndexedDb, exact, outboxSize, s, setUpAccount, startOf } from './helpers';
 
 const EMAIL = `delete-${Date.now()}@example.com`;
 const PASSPHRASE = 'orange river quiet lamp';
@@ -44,10 +44,7 @@ test('delete all data; this browser and another one are wiped', async ({ browser
   await owner.getByRole('link', { name: s('deleteData.startOver') }).click();
   await expect(owner).toHaveURL(/\/setup$/);
 
-  await other.reload();
-  await other.getByLabel(s('common.passphrase')).fill(PASSPHRASE);
-  await other.getByRole('button', { name: exact('lock.web.unlock') }).click();
-  await expect(other).toHaveURL(/\/setup$/, { timeout: 30_000 });
+  await expectWipedOnNextContact(other, PASSPHRASE);
   await nothingLeft(other);
   await other.context().close();
   await owner.close();

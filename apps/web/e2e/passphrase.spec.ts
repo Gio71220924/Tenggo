@@ -1,7 +1,7 @@
 // Milestone 6, change passphrase (decisions 36, 63, 65): the new passphrase unlocks this browser and the old one
 // doesn't; another browser is removed, wipes itself on its next contact, and signs in again with one approval.
 import { expect, test } from '@playwright/test';
-import { approveNewBrowser, dumpIndexedDb, exact, outboxSize, s, setUpAccount, startOf } from './helpers';
+import { approveNewBrowser, expectWipedOnNextContact, dumpIndexedDb, exact, outboxSize, s, setUpAccount, startOf } from './helpers';
 
 const EMAIL = `passphrase-${Date.now()}@example.com`;
 const DID = 'Rotated the shared drive passwords';
@@ -37,10 +37,7 @@ test('change passphrase; another browser wipes itself and asks for one approval'
   await expect(owner.getByLabel(s('entry.didWeb'))).toHaveValue(DID);
 
   // The other browser still opens locally with its old wrap, then its first contact wipes it.
-  await other.reload();
-  await other.getByLabel(s('common.passphrase')).fill(P1);
-  await other.getByRole('button', { name: exact('lock.web.unlock') }).click();
-  await expect(other).toHaveURL(/\/setup$/, { timeout: 30_000 });
+  await expectWipedOnNextContact(other, P1);
   const stored = await dumpIndexedDb(other);
   for (const secret of ['seedWrap', 'vkSeal', 'ciphertext', DID]) expect(stored).not.toContain(secret);
 

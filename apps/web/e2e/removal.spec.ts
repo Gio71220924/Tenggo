@@ -1,7 +1,7 @@
 // Milestone 6, remove a device (decisions 63, 67): without rotation, and with "someone else used it", which rotates
 // the vault key and shows a new recovery key once. The removed browser wipes itself on its next contact.
 import { expect, test, type Page } from '@playwright/test';
-import { approveNewBrowser, d1, dumpIndexedDb, exact, outboxSize, s, setUpAccount, startOf } from './helpers';
+import { approveNewBrowser, expectWipedOnNextContact, d1, dumpIndexedDb, exact, outboxSize, s, setUpAccount, startOf } from './helpers';
 
 const EMAIL = `remove-${Date.now()}@example.com`;
 const PASSPHRASE = 'orange river quiet lamp';
@@ -10,10 +10,7 @@ const ACCOUNT = `(select id from accounts where email_norm = '${EMAIL}')`;
 
 /** The removed browser still opens locally, then its first contact wipes it back to Setup. */
 async function expectWiped(page: Page) {
-  await page.reload();
-  await page.getByLabel(s('common.passphrase')).fill(PASSPHRASE);
-  await page.getByRole('button', { name: exact('lock.web.unlock') }).click();
-  await expect(page).toHaveURL(/\/setup$/, { timeout: 30_000 });
+  await expectWipedOnNextContact(page, PASSPHRASE);
   const stored = await dumpIndexedDb(page);
   for (const secret of ['seedWrap', 'vkSeal', 'ciphertext', DID]) expect(stored).not.toContain(secret);
 }

@@ -107,3 +107,18 @@ export async function approveNewBrowser(browser: Browser, owner: Page, email: st
   await expect(page).toHaveURL(/\/today$/);
   return page;
 }
+
+/**
+ * A browser whose device was removed (or whose account was deleted) wipes itself on its next contact with the API.
+ * That contact may already have happened (the app pulls every 30 s while visible), or it happens after an unlock.
+ * Either way this ends on Setup.
+ */
+export async function expectWipedOnNextContact(page: Page, passphrase: string) {
+  await page.reload();
+  await expect(page).toHaveURL(/\/(unlock|setup)$/);
+  if (page.url().endsWith('/unlock')) {
+    await page.getByLabel(s('common.passphrase'), { exact: true }).fill(passphrase);
+    await page.getByRole('button', { name: exact('lock.web.unlock') }).click();
+  }
+  await expect(page).toHaveURL(/\/setup$/, { timeout: 30_000 });
+}

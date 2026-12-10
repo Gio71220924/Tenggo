@@ -46,7 +46,11 @@ export const DEFAULT_KDF_PARAMS: KdfParams = { opslimit: 3, memlimit: 64 * 1024 
 /** Argon2id13 over the UTF-8 bytes of the NFC-normalized passphrase, so every keyboard gives the same key. */
 export function deriveMaster(s: Sodium, passphrase: string, salt: Uint8Array, params: KdfParams = DEFAULT_KDF_PARAMS) {
   const bytes = utf8(passphrase.normalize('NFC'));
-  return s.crypto_pwhash(KEY_BYTES, bytes, salt, params.opslimit, params.memlimit, s.crypto_pwhash_ALG_ARGON2ID13);
+  try {
+    return s.crypto_pwhash(KEY_BYTES, bytes, salt, params.opslimit, params.memlimit, s.crypto_pwhash_ALG_ARGON2ID13);
+  } finally {
+    bytes.fill(0);
+  }
 }
 
 /** `kek` never leaves the device; `authKey` is sent at login. */
@@ -55,8 +59,14 @@ export const splitMaster = (s: Sodium, master: Uint8Array) => ({
   authKey: s.crypto_kdf_derive_from_key(KEY_BYTES, 2, 'tenggoPW', master),
 });
 
-export const derivePassphraseKeys = (s: Sodium, passphrase: string, salt: Uint8Array, params?: KdfParams) =>
-  splitMaster(s, deriveMaster(s, passphrase, salt, params));
+export function derivePassphraseKeys(s: Sodium, passphrase: string, salt: Uint8Array, params?: KdfParams) {
+  const master = deriveMaster(s, passphrase, salt, params);
+  try {
+    return splitMaster(s, master);
+  } finally {
+    master.fill(0);
+  }
+}
 
 /** SHA-256 of an auth key: what the server stores for `authKey` and the recovery auth key. */
 export const authHash = (s: Sodium, authKey: Uint8Array) => s.crypto_hash_sha256(authKey);

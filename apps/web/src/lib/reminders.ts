@@ -50,3 +50,13 @@ export async function disableReminder(db: TenggoDb) {
   await subscription?.unsubscribe();
   await setMeta(db, 'reminder', null);
 }
+
+/** Wipe or Switch (decision 90): this browser stops receiving the old account's reminders. Best effort. */
+export async function dropPushSubscription() {
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration();
+    await (await registration?.pushManager.getSubscription())?.unsubscribe();
+  } catch {
+    // No service worker or no push here: nothing to drop.
+  }
+}

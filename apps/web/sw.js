@@ -49,7 +49,8 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
       const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
-      return open ? open.focus().then((w) => w.navigate('/today')) : self.clients.openWindow('/today');
+      // Focus only: navigating would reload the page, locking it and dropping a draft (decision 90).
+      return open ? open.focus() : self.clients.openWindow('/today');
     }),
   );
 });

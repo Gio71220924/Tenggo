@@ -10,6 +10,8 @@ test('export PDF prints the export document with the warning on every page', asy
   page.on('console', (m) => {
     if (m.text().includes('Content Security Policy')) cspViolations.push(m.text());
   });
+  // Headless print returns at once and fires afterprint, which removes the frame: keep it to inspect.
+  await page.addInitScript(() => (window.print = () => undefined));
   await setUpAccount(page, `export-${Date.now()}@example.com`, 'orange river quiet lamp');
   await page.getByLabel(s('entry.didWeb')).fill(DID);
   await expect(page.getByText(startOf('entry.savedWeb'))).toBeVisible();
@@ -30,4 +32,9 @@ test('export PDF prints the export document with the warning on every page', asy
   await expect(frame.locator('footer').first()).toHaveCSS('display', 'flex');
   expect(await frame.locator('style').count()).toBe(0);
   expect(cspViolations).toEqual([]);
+
+  // Decision 90: the decrypted print frame goes with the lock.
+  await page.getByRole('button', { name: s('status.lockNowA11y') }).click();
+  await expect(page).toHaveURL(/\/unlock$/);
+  await expect(page.locator('#tenggo-print')).toHaveCount(0);
 });

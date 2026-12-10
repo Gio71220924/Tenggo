@@ -12,6 +12,7 @@ import {
   fromBase64Url,
   generateDeviceSeed,
   keyCheck,
+  normalizeEmail,
   openVaultKey,
   signStatus,
   wrapDeviceSeed,
@@ -20,6 +21,7 @@ import {
 } from '@tenggo/core';
 import { request } from './api';
 import { getDevice, setDevice, wipeLocal, type DeviceRecord, type TenggoDb } from './db';
+import { dropPushSubscription } from './reminders';
 import { openSession, sodium } from './session';
 
 export interface Waiting {
@@ -103,8 +105,13 @@ export async function finishApproval(db: TenggoDb, w: Waiting) {
   };
   // The session now owns the seed and device keys; only kek is left to clear.
   openSession(w.s, record, w.seed);
-  // Switch (decision 77): another account's device and data on this browser go before the new one is stored.
-  if (await getDevice(db)) await wipeLocal(db);
+  // Switch (decision 77): another account's device and data go before the new one is stored; the same account keeps
+  // its items and unsynced changes (decision 90).
+  const previous = await getDevice(db);
+  if (previous && normalizeEmail(previous.email) !== normalizeEmail(w.email)) {
+    await wipeLocal(db);
+    void dropPushSubscription();
+  }
   await setDevice(db, record);
   w.kek.fill(0);
   waiting = null;

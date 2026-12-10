@@ -117,9 +117,18 @@ const serviceWorker = (): Plugin => ({
   },
 });
 
-export default defineConfig(({ mode }) => ({
+/** Decision 90: a build must name its API, over https (plain http only for this machine, as the Playwright run does). */
+function apiOrigin(url: string | undefined) {
+  const parsed = url ? new URL(url) : null;
+  if (!parsed || (parsed.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(parsed.hostname))) {
+    throw new Error('VITE_API_URL must be set to the https address of the API');
+  }
+  return parsed.origin;
+}
+
+export default defineConfig(({ mode, command }) => ({
   // Icons are served straight from the handoff assets.
   publicDir: '../../docs/assets/web',
-  plugins: [react(), tokens(), installable(), security(new URL(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL ?? 'http://localhost:8787').origin), serviceWorker()],
+  plugins: [react(), tokens(), installable(), security(command === 'build' ? apiOrigin(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL) : 'http://localhost:8787'), serviceWorker()],
   test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'] },
 }));

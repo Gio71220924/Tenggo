@@ -12,6 +12,11 @@ export default defineConfig({
   webServer: [
     { command: 'node scripts/e2e-serve.mjs', cwd: '../api', port: 8787, timeout: 180_000, stdout: 'ignore' },
     // The production build, so every flow runs under its CSP and SRI.
-    { command: 'node node_modules/vite/bin/vite.js build && node node_modules/vite/bin/vite.js preview --port 5173 --strictPort', port: 5173, timeout: 120_000 },
+    {
+      command: 'node node_modules/vite/bin/vite.js build && node node_modules/vite/bin/vite.js preview --port 5173 --strictPort',
+      port: 5173,
+      timeout: 120_000,
+      env: { VITE_API_URL: 'http://localhost:8787' },
+    },
   ],
 });

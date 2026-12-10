@@ -77,3 +77,21 @@ test('reveal, create a new key, and an offline browser follows the rotation', as
   await other.context().close();
   await owner.close();
 });
+
+test('a vault key that skips a version is not adopted', async ({ page }) => {
+  const email = `skip-${Date.now()}@example.com`;
+  const account = `(select id from accounts where email_norm = '${email}')`;
+  const warnings: string[] = [];
+  page.on('console', (m) => warnings.push(m.text()));
+  await setUpAccount(page, email, PASSPHRASE);
+  await page.getByLabel(s('entry.didWeb')).fill(DID);
+  await expect(page.getByText(startOf('entry.savedWeb'))).toBeVisible();
+  await expect.poll(() => outboxSize(page), { timeout: 30_000 }).toBe(0);
+
+  // Decision 88: a server claims version 3 while this browser holds version 1.
+  d1(`update accounts set vk_version = 3 where id = ${account}`);
+  d1(`update devices set vk_version = 3 where account_id = ${account}`);
+  await page.getByLabel(s('entry.didWeb')).fill(OFFLINE_DID);
+  await expect.poll(() => warnings.includes('Ignored a vault key that skips a version'), { timeout: 30_000 }).toBe(true);
+  expect(await outboxSize(page)).toBeGreaterThan(0);
+});

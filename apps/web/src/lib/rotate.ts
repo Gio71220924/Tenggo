@@ -68,6 +68,7 @@ export async function rotateVault(db: TenggoDb, x: Session): Promise<string> {
     });
   } catch (err) {
     vaultKey.fill(0);
+    recoveryKey.fill(0);
     throw err;
   } finally {
     for (const k of [recovery.master, recovery.wrapKey, recovery.authKey]) k.fill(0);
@@ -94,6 +95,11 @@ export async function pickUpVaultKey(db: TenggoDb, x: Session): Promise<boolean>
   const sig = base64UrlNoPad(signStatus(x.s, x.keys.sign.privateKey, x.device.deviceId, t));
   const r = await request(StatusResponse, 'GET', `/v1/devices/${x.device.deviceId}/status?t=${t}&sig=${sig}`);
   if (r.status !== 'approved' || !r.vkSeal || !r.vkVersion || r.vkVersion <= x.vkVersion) return false;
+  if (r.vkVersion !== x.vkVersion + 1) {
+    // Decision 88: a rotation moves one version at a time; anything else is not adopted.
+    console.warn('Ignored a vault key that skips a version');
+    return false;
+  }
   const vaultKey = openVaultKey(x.s, fromBase64Url(r.vkSeal), x.keys.box);
   const store = syncStore(db);
   for (const op of await store.outbox()) {

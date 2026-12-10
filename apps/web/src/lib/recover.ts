@@ -7,6 +7,7 @@ import {
   PreloginResponse,
   RecoveryCompleteResponse,
   RecoveryStartResponse,
+  type Sodium,
   authHash,
   base64UrlNoPad,
   deriveDeviceKeys,
@@ -36,24 +37,36 @@ export class BadRecoveryKey extends Error {}
 /** Returns the new recovery key, formatted, to show once. */
 export async function recover(db: TenggoDb, email: string, keyText: string, passphrase: string, previous: DeviceRecord | null): Promise<string> {
   const s = await sodium();
-  const b64 = base64UrlNoPad;
   let oldKey: Uint8Array;
   try {
     oldKey = parseRecoveryKey(keyText);
   } catch {
     throw new BadRecoveryKey();
   }
+  const secrets: Uint8Array[] = [oldKey];
+  try {
+    return await recoverWith(db, s, email, oldKey, passphrase, previous, secrets);
+  } finally {
+    for (const k of secrets) k.fill(0);
+  }
+}
+
+async function recoverWith(db: TenggoDb, s: Sodium, email: string, oldKey: Uint8Array, passphrase: string, previous: DeviceRecord | null, secrets: Uint8Array[]) {
+  const b64 = base64UrlNoPad;
   const pre = await request(PreloginResponse, 'POST', '/v1/auth/prelogin', { body: { email } });
   const old = deriveRecoveryKeys(s, oldKey, fromBase64Url(pre.recoverySalt));
+  secrets.push(old.master, old.wrapKey, old.authKey);
   const recoveryAuthKey = b64(old.authKey);
   const start = await request(RecoveryStartResponse, 'POST', '/v1/recovery/start', { body: { email, recoveryAuthKey } });
   const vaultKey = unwrapRecovery(s, old.wrapKey, fromBase64Url(start.recoveryWrap), start.vkVersion);
+  secrets.push(vaultKey);
 
   const kdfSalt = s.randombytes_buf(16);
   const { kek, authKey } = derivePassphraseKeys(s, passphrase, kdfSalt, DEFAULT_KDF_PARAMS);
   const newKey = generateRecoveryKey(s);
   const recoverySalt = s.randombytes_buf(16);
   const fresh = deriveRecoveryKeys(s, newKey, recoverySalt);
+  secrets.push(kek, authKey, newKey, fresh.master, fresh.wrapKey, fresh.authKey);
   const seed = generateDeviceSeed(s);
   const keys = deriveDeviceKeys(s, seed);
   const vkSeal = b64(sealVaultKey(s, vaultKey, keys.box.publicKey));
@@ -95,9 +108,7 @@ export async function recover(db: TenggoDb, email: string, keyText: string, pass
     // Decision 59. Best effort: a failure leaves an unused row the owner can remove in Settings.
     await request(Ok, 'DELETE', `/v1/devices/${previous.deviceId}`, { token: await accessToken() }).catch(() => undefined);
   }
-  const shown = formatRecoveryKey(recoveryKeyText(newKey));
-  for (const k of [oldKey, old.master, old.wrapKey, old.authKey, vaultKey, kek, authKey, newKey, fresh.master, fresh.wrapKey, fresh.authKey]) k.fill(0);
-  return shown;
+  return formatRecoveryKey(recoveryKeyText(newKey));
 }
 
 /**

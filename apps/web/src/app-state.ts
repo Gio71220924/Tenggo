@@ -5,7 +5,9 @@ import { DEFAULT_AUTO_LOCK_MINUTES } from './lib/autolock';
 import { request, whenDeviceRemoved } from './lib/api';
 import { TenggoDb, getDevice, getMeta, setMeta, wipeLocal, type DeviceRecord } from './lib/db';
 import { loadDiary, mergeDuplicateDays, type Diary } from './lib/diary';
-import { accessToken, currentSession, lock } from './lib/session';
+import { clearPrintFrame } from './lib/export';
+import { dropPushSubscription } from './lib/reminders';
+import { accessToken, currentSession, detachSession, zeroSession } from './lib/session';
 import { syncNow } from './lib/sync';
 
 export const db = new TenggoDb();
@@ -53,16 +55,37 @@ window.addEventListener('online', () => {
   if (currentSession()) void sync();
 });
 
+/**
+ * Work that uses a session's keys or writes the store. Lock and wipe wait for it before zeroing keys or emptying the
+ * database, so nothing is encrypted with a zeroed key or written into a wiped store (decision 90).
+ */
+const inflight = new Set<Promise<unknown>>();
+export function track<T>(work: Promise<T>): Promise<T> {
+  inflight.add(work);
+  void work.then(
+    () => inflight.delete(work),
+    () => inflight.delete(work),
+  );
+  return work;
+}
+const settled = () => Promise.allSettled([...inflight]);
+
 /** Rebuilds the decrypted diary from local storage, merging same-day duplicates first (decision 10). */
-export async function refresh() {
+export function refresh() {
   const x = currentSession();
-  if (!x) return;
-  let diary = await loadDiary(db, x);
-  if (await mergeDuplicateDays(db, x, diary)) {
-    diary = await loadDiary(db, x);
-    queueSync();
-  }
-  set({ diary, syncedAt: (await getMeta<number>(db, 'syncedAt')) ?? null });
+  if (!x) return Promise.resolve();
+  return track(
+    (async () => {
+      let diary = await loadDiary(db, x);
+      if (currentSession() === x && (await mergeDuplicateDays(db, x, diary))) {
+        diary = await loadDiary(db, x);
+        queueSync();
+      }
+      const syncedAt = (await getMeta<number>(db, 'syncedAt')) ?? null;
+      // Locked meanwhile: the decrypted diary must not come back into state.
+      if (currentSession() === x) set({ diary, syncedAt });
+    })(),
+  );
 }
 
 let queued: ReturnType<typeof setTimeout> | undefined;
@@ -82,7 +105,8 @@ export function sync(): Promise<void> {
     again = true;
     return running;
   }
-  running = (async () => {
+  running = track(
+    (async () => {
     try {
       do {
         again = false;
@@ -96,7 +120,8 @@ export function sync(): Promise<void> {
     } finally {
       running = null;
     }
-  })();
+  })(),
+  );
   return running;
 }
 
@@ -127,16 +152,28 @@ export async function enterUnlocked() {
   void sync();
 }
 
-/** Decision 63: this device was removed, or the account deleted. Keys, decrypted data and IndexedDB go; Setup opens. */
+/**
+ * Decision 63: this device was removed, or the account deleted. Keys, decrypted data and IndexedDB go; Setup opens.
+ * Running syncs finish first, so none writes into the emptied store (decision 90); push reminders stop too.
+ */
 export async function wipeDevice() {
-  lock();
+  const x = detachSession();
+  clearPrintFrame();
+  set({ diary: null, devices: null });
+  await settled();
   await wipeLocal(db);
-  set({ phase: 'setup', device: null, diary: null, devices: null, syncedAt: null });
+  // Phase last, as before: a caller that navigated first (Delete all data) lands before the guard sees `setup`.
+  set({ phase: 'setup', device: null, syncedAt: null });
+  if (x) zeroSession(x);
+  void dropPushSubscription();
 }
 whenDeviceRemoved(() => void wipeDevice());
 
 /** Drops the keys and every decrypted value, then shows the lock screen. */
 export function lockApp() {
-  lock();
+  const x = detachSession();
+  clearPrintFrame();
   set({ phase: state.device ? 'locked' : 'setup', diary: null, devices: null });
+  // Keys are overwritten once the work that holds them is done (decision 90).
+  if (x) void settled().then(() => zeroSession(x));
 }

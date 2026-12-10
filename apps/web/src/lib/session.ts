@@ -84,13 +84,23 @@ export function adoptVaultKey(x: Session, device: DeviceRecord, vaultKey: Uint8A
   emit();
 }
 
-export function lock(): void {
-  if (session) {
-    for (const secret of [session.vaultKey, session.seed, session.keys.box.privateKey, session.keys.sign.privateKey]) secret.fill(0);
-    session.token = null;
-  }
+/** Ends the session at once: nothing new can start with it. Its keys stay intact for work already running. */
+export function detachSession(): Session | null {
+  const x = session;
   session = null;
   emit();
+  return x;
+}
+
+/** Overwrites a detached session's keys, once nothing that started with it is still running. */
+export function zeroSession(x: Session): void {
+  for (const secret of [x.vaultKey, x.seed, x.keys.box.privateKey, x.keys.sign.privateKey]) secret.fill(0);
+  x.token = null;
+}
+
+export function lock(): void {
+  const x = detachSession();
+  if (x) zeroSession(x);
 }
 
 /** A 15-minute access token, renewed by signing a fresh challenge. */

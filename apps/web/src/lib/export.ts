@@ -27,10 +27,13 @@ export function downloadJson(entries: Entry[], range: { from: string; to: string
 /**
  * PDF: core's export document in a hidden same-origin frame, then the browser's print view (Save as PDF). The CSP
  * forbids its <style> element, so that element goes and the same text is applied as a constructed stylesheet
- * (decision 68). The frame stays until the next export, so nothing is cut off while the print view is open.
+ * (decision 68). The frame goes once the print view closes.
  */
+/** The print frame holds the decrypted export: it goes after printing, and on lock, wipe and Switch (decision 90). */
+export const clearPrintFrame = () => document.getElementById('tenggo-print')?.remove();
+
 export function printPdf(entries: Entry[], range: { from: string; to: string }) {
-  document.getElementById('tenggo-print')?.remove();
+  clearPrintFrame();
   const frame = document.createElement('iframe');
   frame.id = 'tenggo-print';
   frame.title = exportFileName(range.from, range.to, 'pdf');
@@ -44,6 +47,7 @@ export function printPdf(entries: Entry[], range: { from: string; to: string }) 
     const sheet = new win.CSSStyleSheet();
     sheet.replaceSync(EXPORT_CSS);
     doc.adoptedStyleSheets = [sheet];
+    win.addEventListener('afterprint', () => frame.remove(), { once: true });
     win.print();
   });
   document.body.append(frame);

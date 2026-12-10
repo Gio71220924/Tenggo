@@ -35,7 +35,7 @@ Run from `apps/api`:
 ## Later deploys
 
 - API: `pnpm db:migrate:preview` when `migrations/` changed, then `pnpm deploy:preview` (from `apps/api`).
-- Web: every push to `main` deploys through Vercel's Git integration, until tagged releases take over (below).
+- Web: only through a tagged release (below).
 
 ## Backups and restore (decision 71)
 
@@ -54,7 +54,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-Until the secrets below exist, the Worker is deployed by hand (`pnpm deploy:preview`) and Vercel keeps deploying every push to `main`.
+Since 2026-12-10 the five deploy secrets exist and Vercel's Git auto-deploy is off (`git.deploymentEnabled: false` in `apps/web/vercel.json`): a push to `main` deploys nothing; a tag does.
 
 ## Owner checklist (milestone 7)
 

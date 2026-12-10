@@ -4,6 +4,9 @@
   "installCommand": "pnpm install --frozen-lockfile --filter @tenggo/web...",
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": false
+  },
   "rewrites": [
     {
       "source": "/(.*)",

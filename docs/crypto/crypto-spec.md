@@ -82,6 +82,30 @@ After an approval both devices show a 6-digit key check (decision 87): BLAKE2b-2
 | Server primitives | The API runs in workerd, where libsodium cannot load. It computes SHA-256, HMAC-SHA256 and Ed25519 verification with WebCrypto, which give the same bytes; the test vectors prove it |
 | Email code | 6 random digits. Stored as HMAC-SHA256(`EMAIL_CODE_SECRET`, email_norm + ":" + code). Valid 10 minutes, 5 tries, resend after 60 seconds |
 
+## 9. Device roster
+
+The list of devices the account trusts (decision 95). Only holders of the vault key can make or change it; the server stores it as an opaque blob and can't add a device to it.
+
+| Step | Rule |
+| --- | --- |
+| Roster key | `crypto_kdf_derive_from_key`, context `tenggoVK`, id 1, of the vault key |
+| Encoding | UTF-8 `tenggo/roster/v1|vk=<vkVersion>|v=<version>`, then for each device, sorted by id in byte order, `
+<id>|<X25519 public key>|<Ed25519 public key>` with both keys base64url without padding |
+| MAC | BLAKE2b-256 (`crypto_generichash`), message = the encoding, key = the roster key. Compared in constant time |
+| Fields | A device id is 1 to 64 characters of `A-Z a-z 0-9 _ -`; each key is the canonical base64url of exactly 32 bytes; no id appears twice. A roster breaking any of these is not made and does not verify, so the encoding has one reading |
+| Version | Starts at 1 and goes up by one with every change (approval, removal, rotation). A device keeps the highest version it verified and ignores a lower one |
+| Key version | A roster is made under one vault key version; after a rotation the next roster is made under the new key |
+
+## 10. Rotation proof
+
+Made by the rotating device with the old vault key, checked by every other device before it adopts a picked-up key (decision 95), so a server can't hand a device a key of its own.
+
+| Step | Rule |
+| --- | --- |
+| Rotation key | `crypto_kdf_derive_from_key`, context `tenggoVK`, id 2, of the old vault key |
+| New key hash | BLAKE2b-256 of the new vault key, no key |
+| Proof | BLAKE2b-256, message = UTF-8 `tenggo/rotation/v1|vk=<new vkVersion>|` followed by the new key hash (32 bytes), key = the rotation key. Compared in constant time |
+
 ## Test vectors
 
 `test-vectors.json` has one block per section above, with fixed inputs and expected outputs. Milestone 1 is done only when a Vitest suite in `packages/core` reproduces every value with `libsodium-wrappers-sumo`. Milestone 4 adds a debug-only self-test in the iPhone app that reproduces the same values with `react-native-libsodium` on a real device.

@@ -185,5 +185,51 @@
       "code": "482913",
       "hash": "ca5344facbc662c38d08ffd12c05ab982aa91aa8ddc164f577ef30de9d9d040d"
     }
+  },
+  "roster": {
+    "context": "tenggoVK",
+    "rosterKey": {
+      "id": 1,
+      "key": "a6ec62209ff1a36e439da325acb95f04d43945cfb321c63bae77a38b9462e752"
+    },
+    "vkVersion": 1,
+    "version": 2,
+    "devices": [
+      {
+        "id": "d-0001",
+        "boxPublicKey": "iTcBQW0a7LxwzoTHTynlDdGpa_szGLSf2_fAhbclXGY",
+        "signPublicKey": "tthJ5Eg2T5JB91UDKihgr-nxfBsPMB9-jhms8qLymhQ"
+      },
+      {
+        "id": "d-0002",
+        "boxPublicKey": "ERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzA",
+        "signPublicKey": "UVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3A"
+      }
+    ],
+    "encoding": "tenggo/roster/v1|vk=1|v=2\nd-0001|iTcBQW0a7LxwzoTHTynlDdGpa_szGLSf2_fAhbclXGY|tthJ5Eg2T5JB91UDKihgr-nxfBsPMB9-jhms8qLymhQ\nd-0002|ERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzA|UVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3A",
+    "encodingRule": "UTF-8 'tenggo/roster/v1|vk=<vkVersion>|v=<version>', then for each device sorted by id (byte order): '\n<id>|<X25519 public key, base64url no padding>|<Ed25519 public key, base64url no padding>'",
+    "mac": {
+      "alg": "crypto_generichash (BLAKE2b-256), message = the encoding, key = rosterKey",
+      "value": "31fa5cf0a5f3daf3bfa9a0ad86b5a1e4f29fafd2c8570873b0710a158a8e8253"
+    }
+  },
+  "rotationProof": {
+    "context": "tenggoVK",
+    "rotationKey": {
+      "id": 2,
+      "key": "70e359e92e0f6dc4d07ea2456c629a1d178a7b26a119391de79424c95c5bab30",
+      "of": "the old vault key (itemEncryption.vaultKey)"
+    },
+    "newVkVersion": 2,
+    "newVaultKey": "909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+    "newKeyHash": {
+      "alg": "crypto_generichash (BLAKE2b-256), no key",
+      "value": "a29816ab0e047fd09a326dd503b4e15786a93115010c548ec318ff301fdfbb61"
+    },
+    "message": "UTF-8 'tenggo/rotation/v1|vk=<newVkVersion>|' || newKeyHash (32 bytes)",
+    "proof": {
+      "alg": "crypto_generichash (BLAKE2b-256), message as above, key = rotationKey",
+      "value": "785af8616c895b6afd29bff8ed7b825c0823ae6f07a64cf5e1e87ed574934074"
+    }
   }
 }

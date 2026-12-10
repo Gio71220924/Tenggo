@@ -412,6 +412,7 @@
     "securityFooterWeb": "Your passphrase and recovery key never leave your devices. If you lose both, nobody can decrypt your entries, including us.",
     "devices": "Devices",
     "lastUnlocked": "Last unlocked {datetime}",
+    "notVerified": "Not verified. Remove it unless you approved it.",
     "devicesFooterIos": "A new browser can't open your entries until you approve it here.",
     "devicesFooterWeb": "Each device holds its own key. Removing one signs it out and stops it from decrypting your entries.",
     "reminders": "Reminders",

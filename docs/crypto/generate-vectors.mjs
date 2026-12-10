@@ -79,4 +79,31 @@ V.server={emailNormalization:'trim, then lowercase. No dot or plus stripping.',
  fakeSalt:{alg:'HMAC-SHA256(FAKE_SALT_SECRET, email_norm), first 16 bytes',secret:hex(fakeSecret),email:emailNorm,salt:hex(fake)},
  fakeRecoverySalt:{alg:'HMAC-SHA256(HMAC-SHA256(FAKE_SALT_SECRET, "tenggo/fake-recovery-salt/v1"), email_norm), first 16 bytes',secret:hex(fakeSecret),email:emailNorm,salt:hex(s.crypto_auth_hmacsha256(utf8(emailNorm),s.crypto_auth_hmacsha256(utf8('tenggo/fake-recovery-salt/v1'),fakeSecret)).slice(0,16))},
  emailCodeHash:{alg:'HMAC-SHA256(EMAIL_CODE_SECRET, email_norm + ":" + code)',secret:hex(codeSecret),email:emailNorm,code:'482913',hash:hex(codeHash)}};
+// Device roster and rotation proof (crypto-spec §9, §10).
+function rosterVectors(s, vaultKey, devicesIn) {
+  const hex=(u)=>s.to_hex(u), utf8=(t)=>s.from_string(t), b64=(u)=>s.to_base64(u,s.base64_variants.URLSAFE_NO_PADDING);
+  const rosterKey=s.crypto_kdf_derive_from_key(32,1,'tenggoVK',vaultKey);
+  const rotationKey=s.crypto_kdf_derive_from_key(32,2,'tenggoVK',vaultKey);
+  const devices=[...devicesIn].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  const encoding=`tenggo/roster/v1|vk=1|v=2`+devices.map((d)=>`\n${d.id}|${b64(d.box)}|${b64(d.sign)}`).join('');
+  const mac=s.crypto_generichash(32,utf8(encoding),rosterKey);
+  const newVaultKey=Uint8Array.from({length:32},(_,i)=>(0x90+i)&255);
+  const keyHash=s.crypto_generichash(32,newVaultKey,null);
+  const proofMsg=new Uint8Array([...utf8('tenggo/rotation/v1|vk=2|'),...keyHash]);
+  const proof=s.crypto_generichash(32,proofMsg,rotationKey);
+  return {
+    roster:{context:'tenggoVK',rosterKey:{id:1,key:hex(rosterKey)},vkVersion:1,version:2,
+      devices:devices.map((d)=>({id:d.id,boxPublicKey:b64(d.box),signPublicKey:b64(d.sign)})),
+      encoding,encodingRule:"UTF-8 'tenggo/roster/v1|vk=<vkVersion>|v=<version>', then for each device sorted by id (byte order): '\n<id>|<X25519 public key, base64url no padding>|<Ed25519 public key, base64url no padding>'",
+      mac:{alg:'crypto_generichash (BLAKE2b-256), message = the encoding, key = rosterKey',value:hex(mac)}},
+    rotationProof:{context:'tenggoVK',rotationKey:{id:2,key:hex(rotationKey),of:'the old vault key (itemEncryption.vaultKey)'},newVkVersion:2,newVaultKey:hex(newVaultKey),
+      newKeyHash:{alg:'crypto_generichash (BLAKE2b-256), no key',value:hex(keyHash)},
+      message:"UTF-8 'tenggo/rotation/v1|vk=<newVkVersion>|' || newKeyHash (32 bytes)",
+      proof:{alg:'crypto_generichash (BLAKE2b-256), message as above, key = rotationKey',value:hex(proof)}},
+  };
+}
+Object.assign(V, rosterVectors(s, vaultKey, [
+  {id:'d-0002',box:Uint8Array.from({length:32},(_,i)=>0x11+i),sign:Uint8Array.from({length:32},(_,i)=>0x51+i)},
+  {id:deviceId,box:boxKp.publicKey,sign:signKp.publicKey},
+]));
 console.log(JSON.stringify(V,null,2));

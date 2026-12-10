@@ -2,7 +2,7 @@
 import type { Context } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { z } from 'zod';
-import { fromHex, sha256, base64UrlNoPad, utf8, type ErrorCode } from '@tenggo/core/server';
+import { fromHex, hmacSha256, base64UrlNoPad, utf8, type ErrorCode } from '@tenggo/core/server';
 
 export interface EmailMessage {
   to: string;
@@ -67,7 +67,23 @@ export function secret(hex: string | undefined): Uint8Array {
   return fromHex(hex);
 }
 
-/** Opaque key for rate limits and email codes: never the address or IP itself. */
-export const hashKey = async (value: string) => base64UrlNoPad(await sha256(utf8(value)));
+/**
+ * Opaque key for rate limits and email codes: never the address or IP itself. An HMAC under a server secret
+ * (decision 91), so a copy of the table can't be matched against guessed addresses.
+ */
+export const hashKey = async (env: Cloudflare.Env, value: string) =>
+  base64UrlNoPad(await hmacSha256(secret(env.EMAIL_CODE_SECRET), utf8(`tenggo/limit-key|${value}`)));
 
-export const clientIp = (c: Context<AppEnv>) => c.req.header('cf-connecting-ip') ?? 'unknown';
+/** The client's network for rate limits: an IPv4 address, or the /64 of an IPv6 one (decision 91). */
+export function clientNetwork(c: Context<AppEnv>): string {
+  const ip = c.req.header('cf-connecting-ip') ?? 'unknown';
+  if (!ip.includes(':') || ip.includes('.')) return ip.slice(ip.lastIndexOf(':') + 1);
+  const [head = '', tail] = ip.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? left : [...left, ...Array<string>(8 - left.length - right.length).fill('0'), ...right];
+  return `${groups
+    .slice(0, 4)
+    .map((g) => parseInt(g, 16).toString(16))
+    .join(':')}::/64`;
+}

@@ -1,10 +1,12 @@
 // Login, rate limits and access tokens (milestone 2 criteria 5 and 6, decisions 21, 28, 29).
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { ChallengeResponse, TokenResponse, fromBase64Url, fromHex, loginMessage, readAccessToken } from '@tenggo/core/server';
+import { ChallengeResponse, TokenResponse, base64UrlNoPad, fromBase64Url, fromHex, loginMessage, readAccessToken, sha256, utf8 } from '@tenggo/core/server';
+import en from '../../../docs/strings/en.json';
 import { START, b64, errorOf, harness, login, newDevice, parse, rand, signUp, tokenFor, type Harness } from './helpers';
 
 const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 const attempt = (h: Harness, email: string, authKey: string, ip?: string) =>
   newDevice().then((d) => h.call('POST', '/v1/auth/login', { email, authKey, device: d.body }, ip ? { ip } : {}));
 
@@ -73,6 +75,74 @@ describe('login', () => {
     for (let i = 0; i < 20; i++) expect((await attempt(h, `guess${i}@example.com`, rand(32))).status).toBe(401);
     expect(errorOf(await attempt(h, user.email, b64(user.authKey)))).toEqual({ error: 'rate_limited', retryAfter: 3600 });
     expect((await attempt(h, user.email, b64(user.authKey), '198.51.100.9')).status).toBe(201);
+  });
+});
+
+describe('login limits (decision 91)', () => {
+  it('caps the lockout at 60 minutes, for this email on this network only', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    for (let i = 0; i < 9; i++) {
+      expect((await attempt(h, user.email, rand(32))).status).toBe(401);
+      h.tick(HOUR);
+    }
+    h.tick(-HOUR);
+    expect(errorOf(await attempt(h, user.email, b64(user.authKey)))).toEqual({ error: 'rate_limited', retryAfter: 3600 });
+    expect((await attempt(h, user.email, b64(user.authKey), '198.51.100.9')).status).toBe(201);
+  });
+
+  it('locks an email for an hour after 20 failures a day across networks', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    for (let i = 0; i < 20; i++) expect((await attempt(h, user.email, rand(32), `198.51.100.${i + 1}`)).status).toBe(401);
+    expect(errorOf(await attempt(h, user.email, b64(user.authKey), '192.0.2.50'))).toEqual({ error: 'rate_limited', retryAfter: 3600 });
+  });
+
+  it('keys an IPv6 client on its /64', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    for (const ip of ['2001:db8::1', '2001:db8:0:0:1::2', '2001:DB8:0000:0000:ffff:0:0:3']) expect((await attempt(h, user.email, rand(32), ip)).status).toBe(401);
+    expect(errorOf(await attempt(h, user.email, b64(user.authKey), '2001:db8::4')).error).toBe('rate_limited');
+    expect((await attempt(h, user.email, b64(user.authKey), '2001:db8:0:1::1')).status).toBe(201);
+  });
+
+  it('counts successful logins: 5 an hour per email and per network', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    for (let i = 0; i < 5; i++) expect((await attempt(h, user.email, b64(user.authKey), `198.51.100.${i + 1}`)).status).toBe(201);
+    expect(errorOf(await attempt(h, user.email, b64(user.authKey), '198.51.100.9')).error).toBe('rate_limited');
+    h.tick(HOUR);
+    for (let i = 0; i < 5; i++) {
+      const other = await signUp(h, `other${i}@example.com`, { ip: `192.0.2.${i + 1}` });
+      expect((await attempt(h, other.email, b64(other.authKey))).status).toBe(201);
+    }
+    expect(errorOf(await attempt(h, user.email, b64(user.authKey))).error).toBe('rate_limited');
+  });
+
+  it('keeps 3 live requests per account and sends one new-device email per 15 minutes', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    const ids: string[] = [];
+    for (let i = 0; i < 4; i++) ids.push((await login(h, user, { ip: `198.51.100.${i + 1}` })).deviceId);
+    const status = async (id: string) => (await env.DB.prepare('select status from devices where id = ?').bind(id).first<{ status: string }>())?.status;
+    expect(await Promise.all(ids.map(status))).toEqual(['denied', 'pending', 'pending', 'pending']);
+    const newDevice = (m: { subject: string }) => m.subject === en.emails.newDeviceSubject;
+    expect(h.outbox.filter(newDevice)).toHaveLength(1);
+    h.tick(15 * MINUTE);
+    await login(h, user, { ip: '198.51.100.9' });
+    expect(h.outbox.filter(newDevice)).toHaveLength(2);
+  });
+
+  it('gives account deletion its own count, and keys rate limits by HMAC', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    const token = await tokenFor(h, user.deviceId, user.device);
+    for (let i = 0; i < 3; i++) expect((await h.call('DELETE', '/v1/account', { authKey: rand(32) }, { token })).status).toBe(401);
+    expect((await attempt(h, user.email, b64(user.authKey))).status).toBe(201);
+    const { results } = await env.DB.prepare('select key from auth_attempts').all<{ key: string }>();
+    expect(results.length).toBeGreaterThan(0);
+    const plain = base64UrlNoPad(await sha256(utf8(user.email)));
+    expect(results.some((r) => r.key.includes(plain))).toBe(false);
   });
 });
 

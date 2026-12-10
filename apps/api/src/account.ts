@@ -16,39 +16,19 @@ import {
 } from '@tenggo/core/server';
 import { securityEmail } from './alerts';
 import { deviceLabel, securityEvent } from './auth';
-import { clientIp, fail, hashKey, readJson, send, type AppEnv, type Deps } from './http';
-import { claimAll, clear, release, releaseAll, rules } from './limits';
+import { fail, readJson, send, type AppEnv, type Deps } from './http';
+import { limitedCheck } from './limits';
 import { requireSession } from './session';
 
 /** Compared against when there is no account, so both paths hash and compare. */
 const NO_HASH = new Uint8Array(32);
 
 /**
- * Checks a key against a stored hash under the login limits for `purpose` (per email and per IP).
- * A wrong key counts as a failure; a right one starts the email's count again.
+ * Checks a key against a stored hash under the failure limits for `purpose` and `subject` (an email, or an account id
+ * for passphrase change and deletion, which get their own key per account: decision 91).
  */
-async function checkLimited(c: Context<AppEnv>, deps: Deps, purpose: string, email: string, key: string, storedHash: string | null) {
-  const now = deps.now();
-  const emailKey = `${purpose}:e:${await hashKey(email)}`;
-  const [emailClaim, ipClaim] = await claimAll(
-    c.env.DB,
-    [
-      [emailKey, rules.loginEmail],
-      [`${purpose}:ip:${await hashKey(clientIp(c))}`, rules.loginIp],
-    ],
-    now,
-  );
-  let ok = false;
-  try {
-    ok = (await checkAuthKey(fromBase64Url(key), storedHash ? fromBase64Url(storedHash) : NO_HASH)) && storedHash !== null;
-  } finally {
-    if (ok) {
-      await clear(c.env.DB, emailKey);
-      if (ipClaim) await release(c.env.DB, ipClaim, now, false);
-    } else {
-      await releaseAll(c.env.DB, [emailClaim, ipClaim].filter((x) => x !== undefined), now, true);
-    }
-  }
+async function checkLimited(c: Context<AppEnv>, deps: Deps, purpose: string, subject: string, key: string, storedHash: string | null) {
+  const ok = await limitedCheck(c, deps.now(), purpose, subject, async () => (await checkAuthKey(fromBase64Url(key), storedHash ? fromBase64Url(storedHash) : NO_HASH)) && storedHash !== null);
   if (!ok) throw fail(401, 'unauthorized');
 }
 
@@ -132,7 +112,7 @@ export function accountRoutes(deps: Deps) {
     const body = await readJson(c, PassphraseRequest);
     const account = await accountById(c.env.DB, accountId);
     if (!account) throw fail(401, 'device_removed');
-    await checkLimited(c, deps, 'login', account.email_norm, body.authKey, account.auth_hash);
+    await checkLimited(c, deps, 'passphrase', account.id, body.authKey, account.auth_hash);
     await c.env.DB.batch([
       // Decision 36 removes the other web devices below; their reminders go with them.
       c.env.DB.prepare(`delete from reminders where account_id = ? and device_id != ? and device_id in (select id from devices where platform = 'web')`).bind(
@@ -217,7 +197,7 @@ export function accountRoutes(deps: Deps) {
     const body = await readJson(c, DeleteAccountRequest);
     const account = await accountById(c.env.DB, accountId);
     if (!account) throw fail(401, 'device_removed');
-    await checkLimited(c, deps, 'login', account.email_norm, body.authKey, account.auth_hash);
+    await checkLimited(c, deps, 'delete', account.id, body.authKey, account.auth_hash);
     await c.env.DB.batch([
       c.env.DB.prepare('delete from items where account_id = ?').bind(accountId),
       c.env.DB.prepare('delete from reminders where account_id = ?').bind(accountId),

@@ -54,10 +54,6 @@ describe('end-to-end', () => {
       // A rejected body that carries the entry text must not be logged either.
       hit('POST /auth/prelogin (bad)', (await h.call('POST', '/v1/auth/prelogin', { email: user.email, did: SAMPLE })).status, 400);
 
-      const token = await tokenFor(h, user.deviceId, user.device);
-      seen.add('POST /auth/token');
-      const second = await login(h, user);
-      seen.add('POST /auth/login');
       // Decision 74: a security email that fails to send doesn't fail the action, and only its error name is logged.
       const failingAlerts = createApp({
         now: () => h.now(),
@@ -75,6 +71,12 @@ describe('end-to-end', () => {
         env,
       );
       expect(loginRes.status).toBe(201);
+      // Decision 91: one new-device email per account per 15 minutes; the failed one above used this window.
+      h.tick(15 * 60_000);
+      const token = await tokenFor(h, user.deviceId, user.device);
+      seen.add('POST /auth/token');
+      const second = await login(h, user);
+      seen.add('POST /auth/login');
       const t = Math.floor(h.now() / 1000);
       const statusUrl = `/v1/devices/${second.deviceId}/status?t=${t}&sig=${b64(await second.device.sign(statusMessage(second.deviceId, t)))}`;
       hit('GET /devices/:id/status', (await h.call('GET', statusUrl)).status, 200);
@@ -171,8 +173,8 @@ describe('end-to-end', () => {
 
     // Decision 73: one email per security event, to the account, from en.json, carrying no secret or entry text.
     const alerts = (mails ?? []).filter((m) => ALERTS.some((a) => m.subject === en.emails[`${a}Subject`]));
-    // Two sign-ins in this run, so two new-device emails; every other event once.
-    expect(alerts.map((m) => m.subject).sort()).toEqual([...ALERTS, 'newDevice' as const].map((a) => en.emails[`${a}Subject`]).sort());
+    // Three sign-ins, but one new-device email per 15 minutes (decision 91): the failed one, then one sent. Every other event once.
+    expect(alerts.map((m) => m.subject).sort()).toEqual(ALERTS.map((a) => en.emails[`${a}Subject`]).sort());
     for (const m of alerts) {
       expect(m.to).toBe(address);
       expect(m.text).not.toContain('{device}');

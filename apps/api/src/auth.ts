@@ -27,8 +27,8 @@ import {
 } from '@tenggo/core/server';
 import en from '../../../docs/strings/en.json';
 import { securityEmail } from './alerts';
-import { clientIp, fail, hashKey, readJson, seconds, secret, send, type AppEnv, type Deps } from './http';
-import { claimAll, clear, release, releaseAll, rules } from './limits';
+import { clientNetwork, fail, hashKey, readJson, seconds, secret, send, type AppEnv, type Deps } from './http';
+import { claimAll, limitedCheck, releaseAll, rules, take } from './limits';
 
 const MINUTE = 60_000;
 const CODE_TTL = 10 * MINUTE;
@@ -84,12 +84,12 @@ export function authRoutes(deps: Deps) {
   app.post('/v1/accounts/email-code', async (c) => {
     const email = normalizeEmail((await readJson(c, EmailCodeRequest)).email);
     const now = deps.now();
-    const emailKey = await hashKey(email);
+    const emailKey = await hashKey(c.env, email);
     const claims = await claimAll(
       c.env.DB,
       [
         [`code:e:${emailKey}`, rules.codeEmail],
-        [`code:ip:${await hashKey(clientIp(c))}`, rules.codeIp],
+        [`code:ip:${await hashKey(c.env, clientNetwork(c))}`, rules.codeIp],
       ],
       now,
     );
@@ -123,7 +123,7 @@ export function authRoutes(deps: Deps) {
     const body = await readJson(c, CreateAccountRequest);
     const email = normalizeEmail(body.email);
     const now = deps.now();
-    const emailKey = await hashKey(email);
+    const emailKey = await hashKey(c.env, email);
     // Spend one try atomically before comparing, so parallel guesses cannot get past the 5 tries.
     const row = await c.env.DB.prepare(
       'update email_codes set tries = tries + 1 where email_hash = ? and tries < ? and expires_at > ? returning code_hash, tries',
@@ -164,42 +164,39 @@ export function authRoutes(deps: Deps) {
     const body = await readJson(c, LoginRequest);
     const email = normalizeEmail(body.email);
     const now = deps.now();
-    const emailKey = `login:e:${await hashKey(email)}`;
-    const [emailClaim, ipClaim] = await claimAll(
-      c.env.DB,
-      [
-        [emailKey, rules.loginEmail],
-        [`login:ip:${await hashKey(clientIp(c))}`, rules.loginIp],
-      ],
+    let account = null as { id: string; auth_hash: string } | null;
+    const ok = await limitedCheck(
+      c,
       now,
+      'login',
+      email,
+      async () => {
+        account = await c.env.DB.prepare('select id, auth_hash from accounts where email_norm = ? and deleted_at is null')
+          .bind(email)
+          .first<{ id: string; auth_hash: string }>();
+        return (await checkAuthKey(fromBase64Url(body.authKey), account ? fromBase64Url(account.auth_hash) : NO_HASH)) && account !== null;
+      },
+      true,
     );
-    let account: { id: string; auth_hash: string } | null | undefined;
-    let ok = false;
-    try {
-      account = await c.env.DB.prepare('select id, auth_hash from accounts where email_norm = ? and deleted_at is null')
-        .bind(email)
-        .first<{ id: string; auth_hash: string }>();
-      ok = (await checkAuthKey(fromBase64Url(body.authKey), account ? fromBase64Url(account.auth_hash) : NO_HASH)) && account !== null;
-    } finally {
-      if (ok) {
-        await clear(c.env.DB, emailKey);
-        if (ipClaim) await release(c.env.DB, ipClaim, now, false);
-      } else {
-        await releaseAll(c.env.DB, [emailClaim, ipClaim].filter((x) => x !== undefined), now, true);
-      }
-    }
     if (!ok || !account) throw fail(401, 'unauthorized');
 
     const deviceId = crypto.randomUUID();
     const d = body.device;
     await c.env.DB.batch([
+      // At most 3 live requests per account (decision 91): a 4th denies the oldest.
+      c.env.DB.prepare(
+        `update devices set status = 'denied', expires_at = null where id in (
+           select id from devices where account_id = ? and status = 'pending' and expires_at > ? order by created_at desc, rowid desc limit -1 offset 2)`,
+      ).bind(account.id, now),
       c.env.DB.prepare(
         `insert into devices (id, account_id, label, platform, x25519_pub, ed25519_pub, status, push_token, created_at, expires_at)
          values (?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
       ).bind(deviceId, account.id, deviceLabel(c.req.header('user-agent'), d.platform), d.platform, d.boxPublicKey, d.signPublicKey, d.pushToken ?? null, now, now + PENDING_TTL),
       securityEvent(c.env.DB, account.id, 'device_request', deviceId, now),
     ]);
-    await securityEmail(c, deps, email, 'newDevice', deviceLabel(c.req.header('user-agent'), d.platform));
+    if (await take(c.env.DB, `alert:nd:${await hashKey(c.env, account.id)}`, rules.newDeviceEmail, now)) {
+      await securityEmail(c, deps, email, 'newDevice', deviceLabel(c.req.header('user-agent'), d.platform));
+    }
     return send(c, LoginResponse, { deviceId, expiresAt: seconds(now + PENDING_TTL) }, 201);
   });
 

@@ -80,7 +80,7 @@ The email identifies the account; the passphrase proves it, without the passphra
 1. **Verify.** The server stores only SHA-256(`authKey`) and compares in constant time.
 1. **Device session.** Each device holds an Ed25519 key pair. After login it signs a server challenge and receives a 15-minute access token, renewed by signing again. A stolen token expires fast; a removed device can never renew.
 
-**Rate limits:** 3 wrong tries per email triggers a 1-minute wait, doubling after each further failure, plus a per-IP limit. Counters live in a D1 table. The error text never says whether the email or the passphrase was wrong.
+**Rate limits:** 3 wrong tries per email on one network trigger a 1-minute wait, doubling after each further failure up to 60 minutes; 20 failures per email a day lock it for an hour; plus a per-network limit (IPv6 by /64). Successful logins are limited too (5 an hour per email and per network), an account keeps at most 3 waiting requests, and sends one new-device email per 15 minutes (decision 91). Counters live in a D1 table, keyed by HMAC. The error text never says whether the email or the passphrase was wrong.
 
 **Passphrase rules:** at least 12 characters, checked on the device. Strength matters less here than usual, because a leaked passphrase alone opens nothing (see Device approval).
 

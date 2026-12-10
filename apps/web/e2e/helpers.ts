@@ -31,6 +31,9 @@ export function d1<T>(sql: string): T[] {
   return (JSON.parse(out) as { results: T[] }[])[0]?.results ?? [];
 }
 
+/** Decision 91 allows 5 successful sign-ins an hour per network, and every test signs in from this machine. */
+export const resetLoginCounts = () => d1(`delete from auth_attempts where key like 'login-ok:%'`);
+
 export const apiLog = () => readFileSync(`${apiDir}.wrangler/e2e/api.log`, 'utf8');
 
 /** Every IndexedDB record of the page's origin as text; byte arrays become Latin-1 so stray plaintext shows up. */
@@ -69,6 +72,7 @@ export const outboxSize = (page: Page) =>
 export async function setUpAccount(page: Page, email: string, passphrase: string): Promise<string> {
   const visible = (key: string) => page.getByRole('button', { name: exact(key) }).filter({ visible: true });
   const body = () => d1<{ body: string }>(`select body from dev_outbox where to_addr = '${email}' order by id desc limit 1`)[0]?.body ?? '';
+  resetLoginCounts();
   await page.goto('/');
   await page.getByLabel(s('common.email')).fill(email);
   await page.getByLabel(s('common.passphrase'), { exact: true }).fill(passphrase);
@@ -92,6 +96,7 @@ export async function setUpAccount(page: Page, email: string, passphrase: string
  */
 export async function approveNewBrowser(browser: Browser, owner: Page, email: string, passphrase: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
+  resetLoginCounts();
   await page.goto('/unlock');
   await page.getByLabel(s('common.email')).fill(email);
   await page.getByLabel(s('common.passphrase')).fill(passphrase);

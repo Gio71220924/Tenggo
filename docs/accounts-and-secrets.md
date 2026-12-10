@@ -28,7 +28,7 @@ Generate random secrets with `openssl rand -hex 32`. Set Worker secrets with `wr
 | --- | --- | --- |
 | `RESEND_API_KEY` | Worker secret | From the Resend dashboard, sending access only |
 | `FAKE_SALT_SECRET` | Worker secret | 32 random bytes. Makes fake salts for unknown emails at prelogin. Never rotate without a plan: it changes every fake salt |
-| `EMAIL_CODE_SECRET` | Worker secret | 32 random bytes. HMAC key for stored email codes |
+| `EMAIL_CODE_SECRET` | Worker secret | 32 random bytes. HMAC key for stored email codes and rate-limit keys |
 | `ACCESS_TOKEN_SECRET` | Worker secret | 32 random bytes. Signs the 15-minute access tokens (HMAC) |
 | `EXPO_ACCESS_TOKEN` | Worker secret | Only if "enhanced push security" is turned on in Expo; lets the Worker send push |
 | APNs key | Stored by EAS | Created by `eas credentials` during the first iOS build. Not in the repo |

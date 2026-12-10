@@ -1,7 +1,7 @@
 // Approve or deny a waiting browser (WebApproveDevice artboard, docs/screens.md), opened from the Settings banner at
 // /settings/approve/:requestId. No location row (decision 54); no Change Passphrase after a deny yet (decision 55).
 import { useEffect, useRef, useState } from 'react';
-import { DecryptionError, type DeviceInfoBody } from '@tenggo/core';
+import { DecryptionError, formatKeyCheck, type DeviceInfoBody } from '@tenggo/core';
 import { loadDevices, useApp } from '../app-state';
 import { t } from '../i18n';
 import { ApiError, OfflineError } from '../lib/api';
@@ -25,6 +25,8 @@ export function ApproveDevice({ request, onClose }: { request: DeviceInfoBody | 
   const [lastFailure, setLastFailure] = useState(0);
   const [failed, setFailed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Shown after approving, for the new browser to compare (decision 87). */
+  const [check, setCheck] = useState('');
 
   useEffect(() => {
     if (ref.current && !ref.current.open) ref.current.showModal();
@@ -41,7 +43,7 @@ export function ApproveDevice({ request, onClose }: { request: DeviceInfoBody | 
     setBusy(true);
     setFailed(null);
     try {
-      if (kind === 'approve') await approveDevice(x, request, passphrase);
+      if (kind === 'approve') setCheck(await approveDevice(x, request, passphrase));
       else await denyDevice(request.id);
       setPassphrase('');
       setResult(kind === 'approve' ? 'approved' : 'denied');
@@ -74,6 +76,14 @@ export function ApproveDevice({ request, onClose }: { request: DeviceInfoBody | 
             </h2>
             <p className={ui.help}>{t('approveDevice.approvedBody')}</p>
           </div>
+          {check ? (
+            <div className={css.codeBox}>
+              <span className={ui.help}>{t('approveDevice.keyCheckLabel')}</span>
+              <span className={css.code} data-testid="key-check">
+                {formatKeyCheck(check)}
+              </span>
+            </div>
+          ) : null}
           <div className={css.actions}>
             <button type="button" className={ui.primary} onClick={() => ref.current?.close()}>
               {t('common.done')}

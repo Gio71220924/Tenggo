@@ -5,13 +5,15 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import { db, enterUnlocked } from '../app-state';
 import { t } from '../i18n';
 import { ApiError } from '../lib/api';
-import { checkStatus, currentWaiting, discardWaiting, finishApproval } from '../lib/signin';
+import { formatKeyCheck } from '@tenggo/core';
+import { checkStatus, currentWaiting, discardWaiting, finishApproval, openApproval } from '../lib/signin';
 import { Mark, countdown, useNow } from '../ui';
 import ui from '../ui.module.css';
 import css from './Approve.module.css';
 import unlock from './Unlock.module.css';
 
-type Status = 'waiting' | 'approved' | 'denied' | 'expired';
+/** checking: approved, the key check is on screen and nothing is stored yet (decision 87). */
+type Status = 'waiting' | 'checking' | 'approved' | 'denied' | 'expired' | 'mismatch';
 
 const STEPS = ['webApprove.step1Browser', 'webApprove.step2Browser', 'webApprove.step3Browser'] as const;
 
@@ -20,6 +22,7 @@ export function Approve() {
   const now = useNow();
   const [w] = useState(currentWaiting);
   const [status, setStatus] = useState<Status>('waiting');
+  const [check, setCheck] = useState('');
   const left = w ? Math.ceil(w.expiresAt - now / 1000) : 0;
   const expired = status === 'expired' || (status === 'waiting' && left <= 0);
 
@@ -31,9 +34,8 @@ export function Approve() {
         const r = await checkStatus(w);
         if (stop) return;
         if (r.status === 'approved' && r.vkSeal && r.vkVersion) {
-          await finishApproval(db, w, r.vkSeal, r.vkVersion);
-          setStatus('approved');
-          await enterUnlocked();
+          setCheck(openApproval(w, r.vkSeal, r.vkVersion));
+          setStatus('checking');
         } else if (r.status === 'denied' || r.status === 'expired') {
           discardWaiting();
           setStatus(r.status);
@@ -63,6 +65,18 @@ export function Approve() {
 
   // Leaving while still waiting drops the keys too.
   useEffect(() => () => void (currentWaiting() === w && discardWaiting()), [w]);
+
+  async function matches() {
+    if (!w) return;
+    await finishApproval(db, w);
+    setStatus('approved');
+    await enterUnlocked();
+  }
+
+  function differs() {
+    discardWaiting();
+    setStatus('mismatch');
+  }
 
   if (!w) return <Navigate to="/unlock" replace />;
 
@@ -97,6 +111,40 @@ export function Approve() {
                 <span className={css.grow}>{t('webApprove.waiting')}</span>
                 <span className={ui.help}>{t('webApprove.expiresIn', { countdown: countdown(Math.max(0, left)) })}</span>
               </div>
+            </>
+          ) : null}
+
+          {status === 'checking' ? (
+            <>
+              <div role="status" className={css.status}>
+                <span className={css.stack}>
+                  <span className={css.strong}>{t('webApprove.keyCheckTitle')}</span>
+                  <span className={ui.help}>{t('webApprove.keyCheckBody')}</span>
+                </span>
+              </div>
+              <span className={css.code} data-testid="key-check">
+                {formatKeyCheck(check)}
+              </span>
+              <button type="button" className={ui.primary} onClick={() => void matches()}>
+                {t('webApprove.keyCheckMatches')}
+              </button>
+              <button type="button" className={ui.secondary} onClick={differs}>
+                {t('webApprove.keyCheckDiffers')}
+              </button>
+            </>
+          ) : null}
+
+          {status === 'mismatch' ? (
+            <>
+              <div role="alert" className={css.status}>
+                <span className={css.stack}>
+                  <span className={css.strong}>{t('webApprove.keyCheckFailedTitle')}</span>
+                  <span className={ui.help}>{t('webApprove.keyCheckFailedBody')}</span>
+                </span>
+              </div>
+              <button type="button" className={ui.secondary} onClick={() => navigate('/unlock', { replace: true })}>
+                {t('webApprove.backToUnlock')}
+              </button>
             </>
           ) : null}
 

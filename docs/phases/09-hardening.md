@@ -64,7 +64,7 @@ Standing rules:
 One commit each, code and its tests together, pushed after each:
 
 - [x] 09.1 `docs: plan security hardening from the audit` (audit report, decisions A to I, crypto-spec v2 and key check, vectors, `en.json`)
-- [ ] 09.2 `feat(core,web): longer approval code and a key check after approval`
+- [x] 09.2 `feat(core,web): longer approval code and a key check after approval`
 - [ ] 09.3 `fix(web): end syncs and drop decrypted data on lock, wipe and switch`
 - [ ] 09.4 `fix(web): keep rolled-back items out of the local store`
 - [ ] 09.5 `fix(api): count successful logins and bound lockouts`

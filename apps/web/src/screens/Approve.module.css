@@ -15,11 +15,14 @@
 }
 
 .code {
+  align-self: center;
   font-family: var(--font-mono);
-  font-size: var(--text-code-display-size);
-  line-height: var(--text-code-display-line);
+  /* 14 characters since decision 86: the title size keeps them on one line at phone width. */
+  font-size: var(--text-title1-size);
+  line-height: var(--text-title1-line);
   font-weight: var(--text-code-display-weight);
-  letter-spacing: 5px;
+  letter-spacing: 2px;
+  white-space: nowrap;
 }
 
 .steps {

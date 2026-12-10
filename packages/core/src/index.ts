@@ -16,6 +16,8 @@ export {
   encryptItem,
   fakeSalt,
   formatApprovalCode,
+  formatKeyCheck,
+  keyCheck,
   formatRecoveryKey,
   generateDeviceSeed,
   generateRecoveryKey,

@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 
 const apiDir = fileURLToPath(new URL('../../api/', import.meta.url));
 const en: unknown = JSON.parse(readFileSync(new URL('../../../docs/strings/en.json', import.meta.url), 'utf8'));
@@ -102,10 +102,19 @@ export async function approveNewBrowser(browser: Browser, owner: Page, email: st
   const dialog = owner.getByRole('dialog');
   await dialog.getByLabel(s('approveDevice.web.confirmPassphrase')).fill(passphrase);
   await dialog.getByRole('button', { name: exact('approveDevice.web.approve') }).click();
+  await compareKeyCheck(dialog, page);
   await dialog.getByRole('button', { name: exact('common.done') }).click();
   await page.getByRole('button', { name: exact('webApprove.open') }).click({ timeout: 15_000 });
   await expect(page).toHaveURL(/\/today$/);
   return page;
+}
+
+/** Decision 87: the approver's dialog and the new browser show the same key check; the owner confirms it. */
+export async function compareKeyCheck(dialog: Locator, page: Page) {
+  const shown = (await dialog.getByTestId('key-check').textContent({ timeout: 15_000 })) ?? '';
+  expect(shown).toMatch(/^\d{3} \d{3}$/);
+  await expect(page.getByTestId('key-check')).toHaveText(shown, { timeout: 15_000 });
+  await page.getByRole('button', { name: exact('webApprove.keyCheckMatches') }).click();
 }
 
 /**

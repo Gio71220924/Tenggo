@@ -126,12 +126,21 @@
     "note": "Sealing is randomized, so tests open this ciphertext instead of comparing a fresh seal."
   },
   "approvalCode": {
-    "input": "UTF-8 'tenggo/approval-code/v1|' || x25519 public key (32 bytes) || ed25519 public key (32 bytes) || UTF-8 request id",
+    "input": "UTF-8 'tenggo/approval-code/v2|' || x25519 public key (32 bytes) || ed25519 public key (32 bytes) || UTF-8 request id",
     "requestId": "req-7f3a",
-    "blake2b256": "eef4940e18c42685508b33df5825c6a2357b2c44f386df2aebddff9dc71e7da3",
+    "blake2b256": "f49d7b37dc6b3813ff96a960d721c89ca779b62a551101d873b65dceebe75a05",
+    "rule": "first 60 bits as 12 Crockford base32 characters, most significant bit first, shown as 4-4-4 with dashes",
+    "code": "YJEQPDYWDCW1",
+    "display": "YJEQ-PDYW-DCW1"
+  },
+  "keyCheck": {
+    "input": "UTF-8 'tenggo/key-check/v1|' || vault key (32 bytes, itemEncryption.vaultKey) || UTF-8 '|<vkVersion>|<requestId>'",
+    "vkVersion": 1,
+    "requestId": "req-7f3a",
+    "blake2b256": "2f547250f10b3b390ade4c8c934f0c267432b5072874a3d4bbab3ff087d56a11",
     "rule": "first 4 bytes as an unsigned big-endian integer, mod 1000000, left-padded to 6 digits, shown as 3 + 3",
-    "code": "006094",
-    "display": "006 094"
+    "code": "063440",
+    "display": "063 440"
   },
   "loginSignature": {
     "alg": "crypto_sign_detached (Ed25519)",

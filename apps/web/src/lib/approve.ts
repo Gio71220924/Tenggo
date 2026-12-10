@@ -5,6 +5,7 @@ import {
   approvalCode,
   base64UrlNoPad,
   formatApprovalCode,
+  keyCheck,
   fromBase64Url,
   sealVaultKey,
   signApproval,
@@ -17,7 +18,8 @@ import { accessToken, checkPassphrase, type Session } from './session';
 export const requestCode = (x: Session, d: DeviceInfoBody) =>
   formatApprovalCode(approvalCode(x.s, fromBase64Url(d.boxPublicKey), fromBase64Url(d.signPublicKey), d.id));
 
-export async function approveDevice(x: Session, target: DeviceInfoBody, passphrase: string) {
+/** Returns the key check both browsers show after the approval (decision 87). */
+export async function approveDevice(x: Session, target: DeviceInfoBody, passphrase: string): Promise<string> {
   checkPassphrase(x, passphrase);
   const sealed = sealVaultKey(x.s, x.vaultKey, fromBase64Url(target.boxPublicKey));
   const signature = signApproval(x.s, x.keys.sign.privateKey, target.id, x.vkVersion, sealed);
@@ -25,6 +27,7 @@ export async function approveDevice(x: Session, target: DeviceInfoBody, passphra
     token: await accessToken(),
     body: { vkSeal: base64UrlNoPad(sealed), vkVersion: x.vkVersion, signature: base64UrlNoPad(signature) },
   });
+  return keyCheck(x.s, x.vaultKey, x.vkVersion, target.id);
 }
 
 export const denyDevice = async (id: string) => request(Ok, 'POST', `/v1/devices/${id}/deny`, { token: await accessToken() });

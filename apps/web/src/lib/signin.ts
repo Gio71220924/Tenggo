@@ -11,6 +11,8 @@ import {
   formatApprovalCode,
   fromBase64Url,
   generateDeviceSeed,
+  keyCheck,
+  openVaultKey,
   signStatus,
   wrapDeviceSeed,
   type DeviceKeys,
@@ -31,8 +33,10 @@ export interface Waiting {
   deviceId: string;
   /** Unix seconds. */
   expiresAt: number;
-  /** "482 913", computed here from this browser's own keys. */
+  /** "YJEQ-PDYW-DCW1", computed here from this browser's own keys (decision 86). */
   code: string;
+  /** The approved seal, opened but not yet trusted: kept until the owner compares the key check (decision 87). */
+  opened?: { vkSeal: string; vkVersion: number; vaultKey: Uint8Array };
 }
 
 let waiting: Waiting | null = null;
@@ -68,8 +72,22 @@ export function checkStatus(w: Waiting) {
   return request(StatusResponse, 'GET', `/v1/devices/${w.deviceId}/status?t=${t}&sig=${sig}`);
 }
 
-/** Approved: opens the seal first (a bad seal stores nothing), then wraps the seed under kek and stores the device. */
-export async function finishApproval(db: TenggoDb, w: Waiting, vkSeal: string, vkVersion: number) {
+/**
+ * Approved: opens the seal (a bad seal throws, nothing stored) and returns the key check to compare with the approving
+ * browser (decision 87). Nothing is stored until `finishApproval`.
+ */
+export function openApproval(w: Waiting, vkSeal: string, vkVersion: number): string {
+  const vaultKey = openVaultKey(w.s, fromBase64Url(vkSeal), w.keys.box);
+  w.opened?.vaultKey.fill(0);
+  w.opened = { vkSeal, vkVersion, vaultKey };
+  return keyCheck(w.s, vaultKey, vkVersion, w.deviceId);
+}
+
+/** The owner saw matching key checks: wrap the seed under kek, store the device, open the session. */
+export async function finishApproval(db: TenggoDb, w: Waiting) {
+  if (!w.opened) throw new Error('Nothing approved yet');
+  const { vkSeal, vkVersion, vaultKey } = w.opened;
+  vaultKey.fill(0);
   const record: DeviceRecord = {
     accountId: null,
     deviceId: w.deviceId,
@@ -96,5 +114,6 @@ export async function finishApproval(db: TenggoDb, w: Waiting, vkSeal: string, v
 export function discardWaiting() {
   if (!waiting) return;
   for (const k of [waiting.kek, waiting.seed, waiting.keys.box.privateKey, waiting.keys.sign.privateKey]) k.fill(0);
+  waiting.opened?.vaultKey.fill(0);
   waiting = null;
 }

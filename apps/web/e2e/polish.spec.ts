@@ -1,7 +1,7 @@
 // Phase 08 polish (decisions 77 to 79): "Added by you" in Add app, "Saved {date}" for the recovery key, and Switch
 // on Unlock, which signs this browser in to another account only after that account approves it.
 import { expect, test } from '@playwright/test';
-import { exact, outboxSize, s, setUpAccount, startOf } from './helpers';
+import { compareKeyCheck, exact, outboxSize, s, setUpAccount, startOf } from './helpers';
 
 const PASSPHRASE = 'orange river quiet lamp';
 
@@ -44,6 +44,7 @@ test('Switch signs this browser in to another account after approval, leaving th
   const dialog = owner.getByRole('dialog');
   await dialog.getByLabel(s('approveDevice.web.confirmPassphrase')).fill(PASSPHRASE);
   await dialog.getByRole('button', { name: exact('approveDevice.web.approve') }).click();
+  await compareKeyCheck(dialog, page);
   await dialog.getByRole('button', { name: exact('common.done') }).click();
 
   await page.getByRole('button', { name: exact('webApprove.open') }).click({ timeout: 15_000 });

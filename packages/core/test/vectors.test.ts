@@ -12,6 +12,8 @@ import {
   emailCodeHash,
   fakeSalt,
   formatApprovalCode,
+  formatKeyCheck,
+  keyCheck,
   formatRecoveryKey,
   loadSodium,
   loginMessage,
@@ -159,6 +161,18 @@ describe('approval code', () => {
     const code = approvalCode(s, k.box.publicKey, k.sign.publicKey, V.approvalCode.requestId);
     expect(code).toBe(V.approvalCode.code);
     expect(formatApprovalCode(code)).toBe(V.approvalCode.display);
+    expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{12}$/);
+  });
+
+  it('key check comes from the vault key, its version and the request id (decision 87)', () => {
+    const vaultKey = b(V.itemEncryption.vaultKey);
+    const check = keyCheck(s, vaultKey, V.keyCheck.vkVersion, V.keyCheck.requestId);
+    expect(check).toBe(V.keyCheck.code);
+    expect(formatKeyCheck(check)).toBe(V.keyCheck.display);
+    expect(keyCheck(s, vaultKey, V.keyCheck.vkVersion + 1, V.keyCheck.requestId)).not.toBe(check);
+    const other = new Uint8Array(vaultKey);
+    other[0] = (other[0] ?? 0) ^ 1;
+    expect(keyCheck(s, other, V.keyCheck.vkVersion, V.keyCheck.requestId)).not.toBe(check);
   });
 });
 

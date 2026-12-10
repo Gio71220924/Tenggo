@@ -262,15 +262,41 @@ export function openVaultKey(s: Sodium, sealed: Uint8Array, box: KeyPair): Uint8
 
 // 6. Approval code
 
-/** Six digits both devices compute from the new device's public keys, never from a code the server sends. */
+/**
+ * Approval code v2 (crypto-spec §6, decision 86): 60 bits as 12 Crockford base32 characters, computed by both devices
+ * from the new device's public keys and the request id, never from a code the server sends.
+ */
 export function approvalCode(s: Sodium, boxPublicKey: Uint8Array, signPublicKey: Uint8Array, requestId: string): string {
-  const message = concatBytes(utf8('tenggo/approval-code/v1|'), boxPublicKey, signPublicKey, utf8(requestId));
-  const hash = s.crypto_generichash(KEY_BYTES, message, null);
+  const hash = s.crypto_generichash(KEY_BYTES, concatBytes(utf8('tenggo/approval-code/v2|'), boxPublicKey, signPublicKey, utf8(requestId)), null);
+  let out = '';
+  let bits = 0;
+  let value = 0;
+  for (const x of hash) {
+    value = ((value << 8) | x) & 0xffff;
+    bits += 8;
+    while (bits >= 5 && out.length < 12) {
+      out += CROCKFORD.charAt((value >>> (bits - 5)) & 31);
+      bits -= 5;
+    }
+    if (out.length === 12) break;
+  }
+  return out;
+}
+
+/** `YJEQPDYWDCW1` to `YJEQ-PDYW-DCW1`. */
+export const formatApprovalCode = (code: string) => code.match(/.{1,4}/g)?.join('-') ?? code;
+
+/**
+ * Key check (crypto-spec §6a, decision 87): six digits from the vault key, its version and the request id. The
+ * approver computes it from the key it sealed, the new device from the key it opened.
+ */
+export function keyCheck(s: Sodium, vaultKey: Uint8Array, vkVersion: number, requestId: string): string {
+  const hash = s.crypto_generichash(KEY_BYTES, concatBytes(utf8('tenggo/key-check/v1|'), vaultKey, utf8(`|${vkVersion}|${requestId}`)), null);
   const n = new DataView(hash.buffer, hash.byteOffset, 4).getUint32(0, false);
   return String(n % 1_000_000).padStart(6, '0');
 }
 
-export const formatApprovalCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
+export const formatKeyCheck = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
 
 // 7. Signatures
 

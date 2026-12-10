@@ -58,10 +58,12 @@
 
 .code {
   font-family: var(--font-mono);
-  font-size: var(--text-large-title-size);
-  line-height: var(--text-large-title-line);
+  /* 14 characters since decision 86. */
+  font-size: var(--text-title2-size);
+  line-height: var(--text-title2-line);
   font-weight: 700;
-  letter-spacing: 4px;
+  letter-spacing: 2px;
+  white-space: nowrap;
 }
 
 .note {

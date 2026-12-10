@@ -2,7 +2,11 @@
 // with the passphrase after comparing the code. Also: deny, a wrong passphrase, a swapped public key, expiry, and
 // offline buttons. A waiting browser stores nothing until it is approved (decision 56).
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { dumpIndexedDb, exact, outboxSize, s, setUpAccount, startOf } from './helpers';
+// Straight to the crypto modules: the package index also loads the export builder, which Node can't run here.
+import { base64UrlNoPad, fromBase64Url } from '../../../packages/core/src/bytes';
+import { sealVaultKey } from '../../../packages/core/src/crypto';
+import { loadSodium } from '../../../packages/core/src/sodium';
+import { compareKeyCheck, dumpIndexedDb, exact, outboxSize, s, setUpAccount, startOf } from './helpers';
 
 const EMAIL = `approve-${Date.now()}@example.com`;
 const PASSPHRASE = 'orange river quiet lamp';
@@ -36,7 +40,7 @@ async function newBrowser(browser: Browser) {
   await page.getByRole('button', { name: exact('lock.web.unlock') }).click();
   await expect(page).toHaveURL(/\/approve$/, { timeout: 30_000 });
   const code = (await page.getByTestId('approval-code').textContent()) ?? '';
-  expect(code).toMatch(/^\d{3} \d{3}$/);
+  expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/);
   return { page, code };
 }
 
@@ -60,6 +64,7 @@ test('a new browser is approved from Settings and opens the diary', async ({ bro
   await dialog.getByLabel(s('approveDevice.web.confirmPassphrase')).fill(PASSPHRASE);
   await dialog.getByRole('button', { name: exact('approveDevice.web.approve') }).click();
   await expect(dialog.getByRole('heading', { name: startOf('approveDevice.approvedTitle') })).toBeVisible();
+  await compareKeyCheck(dialog, page);
   await dialog.getByRole('button', { name: exact('common.done') }).click();
 
   await expect(page.getByText(s('webApprove.approvedTitleBrowser'))).toBeVisible({ timeout: 15_000 });
@@ -112,7 +117,7 @@ test('a public key swapped by the server shows a different code on each side; of
     await route.fulfill({ response: res, json: body });
   });
   const dialog = await review();
-  await expect(dialog.getByTestId('request-code')).toHaveText(/^\d{3} \d{3}$/);
+  await expect(dialog.getByTestId('request-code')).toHaveText(/^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/);
   expect(await dialog.getByTestId('request-code').textContent()).not.toBe(code);
 
   await owner.context().setOffline(true);
@@ -122,6 +127,40 @@ test('a public key swapped by the server shows a different code on each side; of
   await owner.unroute('**/v1/devices');
   await dialog.getByRole('button', { name: exact('approveDevice.web.deny') }).click();
   await dialog.getByRole('button', { name: exact('approveDevice.itWasMe') }).click();
+  await page.context().close();
+});
+
+test('a key sealed by the server shows a different key check, and the new browser keeps nothing', async ({ browser }) => {
+  const sodium = await loadSodium();
+  const page = await (await browser.newContext()).newPage();
+  let boxPublicKey = '';
+  await page.route('**/v1/auth/login', async (route) => {
+    boxPublicKey = (route.request().postDataJSON() as { device: { boxPublicKey: string } }).device.boxPublicKey;
+    await route.continue();
+  });
+  // The server answers the status poll with a vault key of its own, sealed to the new browser (audit A2).
+  await page.route('**/v1/devices/*/status*', async (route) => {
+    const res = await route.fetch();
+    const body = (await res.json()) as { status: string; vkSeal?: string };
+    if (body.status === 'approved') body.vkSeal = base64UrlNoPad(sealVaultKey(sodium, sodium.randombytes_buf(32), fromBase64Url(boxPublicKey)));
+    await route.fulfill({ response: res, json: body });
+  });
+  await page.goto('/unlock');
+  await page.getByLabel(s('common.email')).fill(EMAIL);
+  await page.getByLabel(s('common.passphrase')).fill(PASSPHRASE);
+  await page.getByRole('button', { name: exact('lock.web.unlock') }).click();
+  await expect(page).toHaveURL(/\/approve$/, { timeout: 30_000 });
+
+  const dialog = await review();
+  await dialog.getByLabel(s('approveDevice.web.confirmPassphrase')).fill(PASSPHRASE);
+  await dialog.getByRole('button', { name: exact('approveDevice.web.approve') }).click();
+  const honest = (await dialog.getByTestId('key-check').textContent({ timeout: 15_000 })) ?? '';
+  await expect(page.getByTestId('key-check')).toHaveText(/^\d{3} \d{3}$/, { timeout: 15_000 });
+  expect(await page.getByTestId('key-check').textContent()).not.toBe(honest);
+  await page.getByRole('button', { name: exact('webApprove.keyCheckDiffers') }).click();
+  await expect(page.getByText(s('webApprove.keyCheckFailedTitle'))).toBeVisible();
+  await nothingStored(page);
+  await dialog.getByRole('button', { name: exact('common.done') }).click();
   await page.context().close();
 });
 

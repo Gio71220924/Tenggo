@@ -31,7 +31,7 @@ name = "tenggo-api-preview"
 [env.preview.vars]
 EMAIL_FROM = "Tenggo <onboarding@resend.dev>"
 # The Vercel project's address, once it exists (step 03.13). The only origin CORS allows.
-WEB_ORIGIN = "https://web-omega-nine-21.vercel.app"
+WEB_ORIGIN = "https://tenggo-diary.vercel.app"
 
 [[env.preview.d1_databases]]
 binding = "DB"

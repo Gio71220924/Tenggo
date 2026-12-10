@@ -63,17 +63,26 @@ export async function unlockWithPassphrase(device: DeviceRecord, passphrase: str
   }
 }
 
-/** Presence check: the passphrase must unwrap this browser's own device seed. Throws DecryptionError if not. */
-export function checkPassphrase(x: Session, passphrase: string): void {
+/**
+ * The passphrase's authKey once it unwraps this browser's own device seed; throws DecryptionError if not. For the
+ * actions that need it besides a session (decision 92). The caller zeroes it.
+ */
+export function stepUpKey(x: Session, passphrase: string): Uint8Array {
   const { s, device } = x;
   const { kek, authKey } = derivePassphraseKeys(s, passphrase, fromBase64Url(device.kdfSalt), device.kdfParams);
-  authKey.fill(0);
   try {
     unwrapDeviceSeed(s, kek, fromBase64Url(device.seedWrap), device.deviceId).fill(0);
+    return authKey;
+  } catch (err) {
+    authKey.fill(0);
+    throw err;
   } finally {
     kek.fill(0);
   }
 }
+
+/** Presence check: the passphrase must unwrap this browser's own device seed. Throws DecryptionError if not. */
+export const checkPassphrase = (x: Session, passphrase: string): void => void stepUpKey(x, passphrase).fill(0);
 
 /** After a rotation: the session moves to the new vault key and device record; the old key is overwritten. */
 export function adoptVaultKey(x: Session, device: DeviceRecord, vaultKey: Uint8Array): void {

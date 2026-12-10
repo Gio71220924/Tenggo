@@ -135,6 +135,8 @@ export const StatusResponse = z.strictObject({
 
 export const ApproveRequest = z.strictObject({ vkSeal: SEAL, vkVersion, signature: SIGNATURE });
 export const RemoveDeviceQuery = z.strictObject({ rotate: z.enum(['true', 'false']).optional() });
+/** Decision 92: removing a device needs the current passphrase's authKey too. */
+export const RemoveDeviceRequest = z.strictObject({ authKey: KEY });
 
 // Items
 
@@ -169,6 +171,8 @@ export const ItemConflict = z.strictObject({ error: z.enum(['conflict', 'vault_r
 // Vault, passphrase, recovery, deletion
 
 export const RotateRequest = z.strictObject({
+  /** Decision 92: the current passphrase's authKey, not only a session. */
+  authKey: KEY,
   vkVersion,
   items: z.array(z.strictObject({ id: itemId, nonce: b64(24), ciphertext: b64Between(16, MAX_ITEM_BYTES), baseVersion: z.int().min(1) })),
   seals: z.array(z.strictObject({ deviceId, vkSeal: SEAL })).min(1),

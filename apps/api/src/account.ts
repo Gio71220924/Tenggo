@@ -24,10 +24,11 @@ import { requireSession } from './session';
 const NO_HASH = new Uint8Array(32);
 
 /**
- * Checks a key against a stored hash under the failure limits for `purpose` and `subject` (an email, or an account id
- * for passphrase change and deletion, which get their own key per account: decision 91).
+ * Checks a key against a stored hash under the failure limits for `purpose` and `subject`. Actions behind a session
+ * (passphrase change, deletion, rotation, device removal) share one `stepup` count per account (decisions 91, 92), so a
+ * stolen session can't lock the owner's login, and gets one guessing budget, not one per action.
  */
-async function checkLimited(c: Context<AppEnv>, deps: Deps, purpose: string, subject: string, key: string, storedHash: string | null) {
+export async function checkLimited(c: Context<AppEnv>, deps: Deps, purpose: string, subject: string, key: string, storedHash: string | null) {
   const ok = await limitedCheck(c, deps.now(), purpose, subject, async () => (await checkAuthKey(fromBase64Url(key), storedHash ? fromBase64Url(storedHash) : NO_HASH)) && storedHash !== null);
   if (!ok) throw fail(401, 'unauthorized');
 }
@@ -63,6 +64,7 @@ export function accountRoutes(deps: Deps) {
     if (!account) throw fail(401, 'device_removed');
     const oldVk = account.vk_version;
     const newVk = body.vkVersion;
+    await checkLimited(c, deps, 'stepup', accountId, body.authKey, account.auth_hash);
     if (newVk !== oldVk + 1) throw fail(409, 'conflict');
     const base = account.items_version;
     const now = deps.now();
@@ -112,7 +114,7 @@ export function accountRoutes(deps: Deps) {
     const body = await readJson(c, PassphraseRequest);
     const account = await accountById(c.env.DB, accountId);
     if (!account) throw fail(401, 'device_removed');
-    await checkLimited(c, deps, 'passphrase', account.id, body.authKey, account.auth_hash);
+    await checkLimited(c, deps, 'stepup', account.id, body.authKey, account.auth_hash);
     await c.env.DB.batch([
       // Decision 36 removes the other web devices below; their reminders go with them.
       c.env.DB.prepare(`delete from reminders where account_id = ? and device_id != ? and device_id in (select id from devices where platform = 'web')`).bind(
@@ -197,7 +199,7 @@ export function accountRoutes(deps: Deps) {
     const body = await readJson(c, DeleteAccountRequest);
     const account = await accountById(c.env.DB, accountId);
     if (!account) throw fail(401, 'device_removed');
-    await checkLimited(c, deps, 'delete', account.id, body.authKey, account.auth_hash);
+    await checkLimited(c, deps, 'stepup', account.id, body.authKey, account.auth_hash);
     await c.env.DB.batch([
       c.env.DB.prepare('delete from items where account_id = ?').bind(accountId),
       c.env.DB.prepare('delete from reminders where account_id = ?').bind(accountId),

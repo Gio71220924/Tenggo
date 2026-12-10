@@ -76,8 +76,9 @@ describe('wire schemas', () => {
     expect(() => PutItemRequest.parse({ ...put, ciphertext: b64(15) })).toThrow();
     expect(() => PutItemRequest.parse({ ...put, ciphertext: b64(MAX_ITEM_BYTES + 1) })).toThrow();
     expect(() => PutItemRequest.parse({ ...put, kind: 'note' })).toThrow();
-    const rotate = { vkVersion: 2, items: [{ id: ITEM_ID, nonce: b64(24), ciphertext: b64(40), baseVersion: 3 }], seals: [{ deviceId: DEVICE_ID, vkSeal: b64(80) }], recoverySalt: b64(16), recoveryAuthHash: b64(32), recoveryWrap: b64(72) };
+    const rotate = { authKey: b64(32), vkVersion: 2, items: [{ id: ITEM_ID, nonce: b64(24), ciphertext: b64(40), baseVersion: 3 }], seals: [{ deviceId: DEVICE_ID, vkSeal: b64(80) }], recoverySalt: b64(16), recoveryAuthHash: b64(32), recoveryWrap: b64(72) };
     expect(RotateRequest.safeParse({ ...rotate, recoveryAuthHash: undefined }).success).toBe(false);
+    expect(RotateRequest.safeParse({ ...rotate, authKey: undefined }).success).toBe(false);
     expect(RotateRequest.safeParse(rotate).success).toBe(true);
     expect(RotateRequest.safeParse({ ...rotate, items: [{ ...rotate.items[0], id: 'b1f4' }] }).success).toBe(false);
     expect(RotateRequest.safeParse({ ...rotate, seals: [] }).success).toBe(false);

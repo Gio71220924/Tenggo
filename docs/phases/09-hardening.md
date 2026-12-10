@@ -68,5 +68,5 @@ One commit each, code and its tests together, pushed after each:
 - [x] 09.3 `fix(web): end syncs and drop decrypted data on lock, wipe and switch`
 - [x] 09.4 `fix(web): keep rolled-back items out of the local store`
 - [x] 09.5 `fix(api): count successful logins and bound lockouts`
-- [ ] 09.6 `feat(api,web): ask for the passphrase to rotate or remove a device`
+- [x] 09.6 `feat(api,web): ask for the passphrase to rotate or remove a device`
 - [ ] 09.7 `fix(api): close approval and recovery races, cap input, harden the reminder cron` (sets `Status: done`)

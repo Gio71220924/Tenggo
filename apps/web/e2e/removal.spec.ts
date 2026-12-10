@@ -31,6 +31,7 @@ test('remove a browser, then another with rotation', async ({ browser }) => {
 
   const first = await approveNewBrowser(browser, owner, EMAIL, PASSPHRASE);
   let dialog = await openRemove(owner);
+  await dialog.getByLabel(s('removeDevice.passphrasePrompt')).fill(PASSPHRASE);
   await dialog.getByRole('button', { name: exact('removeDevice.confirm') }).click();
   await expect(dialog.getByRole('status')).toContainText(s('removeDevice.doneBodyWeb'));
   await dialog.getByRole('button', { name: exact('common.done') }).click();
@@ -41,6 +42,7 @@ test('remove a browser, then another with rotation', async ({ browser }) => {
   const second = await approveNewBrowser(browser, owner, EMAIL, PASSPHRASE);
   dialog = await openRemove(owner);
   await dialog.getByLabel(s('removeDevice.someoneElseWeb')).check();
+  await dialog.getByLabel(s('removeDevice.passphrasePrompt')).fill(PASSPHRASE);
   await dialog.getByRole('button', { name: exact('removeDevice.confirm') }).click();
   await expect(dialog.getByText(s('newRecoveryKey.doneTitle'))).toBeVisible({ timeout: 60_000 });
   await expect(dialog.locator('output')).toHaveText(/\S{4,}/);

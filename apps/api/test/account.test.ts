@@ -28,7 +28,8 @@ async function setup(h: Harness) {
   return { user, token, second, a, b, c };
 }
 
-const rotateBody = (items: [string, number][], deviceIds: string[], vkVersion = 2) => ({
+const rotateBody = (user: { authKey: Uint8Array }, items: [string, number][], deviceIds: string[], vkVersion = 2) => ({
+  authKey: b64(user.authKey),
   vkVersion,
   items: items.map(([id, baseVersion]) => ({ id, nonce: rand(24), ciphertext: rand(64), baseVersion })),
   seals: deviceIds.map((deviceId) => ({ deviceId, vkSeal: rand(80) })),
@@ -51,6 +52,7 @@ describe('vault rotation', () => {
     const h = harness();
     const { user, token, second, a, b, c } = await setup(h);
     const body = rotateBody(
+      user,
       [
         [a, 1],
         [b, 2],
@@ -70,12 +72,22 @@ describe('vault rotation', () => {
     expect(parse(ItemVersionResponse, await put(h, token, a, 5, 2))).toEqual({ version: 7 });
   });
 
+  it('needs the current authKey besides the session (decision 92)', async () => {
+    const h = harness();
+    const { user, token, second, a, b } = await setup(h);
+    const before = await snapshot(user.accountId);
+    const body = { ...rotateBody(user, [[a, 1], [b, 2]], [user.deviceId, second.deviceId]), authKey: rand(32) };
+    expect(errorOf(await h.call('POST', '/v1/vault/rotate', body, { token }))).toEqual({ error: 'unauthorized' });
+    expect(await snapshot(user.accountId)).toEqual(before);
+  });
+
   it('changes nothing when an item is stale or missing', async () => {
     const h = harness();
     const { user, token, second, a, b } = await setup(h);
     const before = await snapshot(user.accountId);
     const devices = [user.deviceId, second.deviceId];
     const stale = rotateBody(
+      user,
       [
         [a, 1],
         [b, 1],
@@ -84,7 +96,7 @@ describe('vault rotation', () => {
     );
     expect(errorOf(await h.call('POST', '/v1/vault/rotate', stale, { token }))).toEqual({ error: 'conflict' });
     expect(await snapshot(user.accountId)).toEqual(before);
-    expect(errorOf(await h.call('POST', '/v1/vault/rotate', rotateBody([[a, 1]], devices), { token }))).toEqual({ error: 'conflict' });
+    expect(errorOf(await h.call('POST', '/v1/vault/rotate', rotateBody(user, [[a, 1]], devices), { token }))).toEqual({ error: 'conflict' });
     expect(await snapshot(user.accountId)).toEqual(before);
   });
 
@@ -96,8 +108,8 @@ describe('vault rotation', () => {
       [a, 1],
       [b, 2],
     ];
-    expect(errorOf(await h.call('POST', '/v1/vault/rotate', rotateBody(items, [user.deviceId]), { token }))).toEqual({ error: 'conflict' });
-    expect(errorOf(await h.call('POST', '/v1/vault/rotate', rotateBody(items, [user.deviceId, second.deviceId], 3), { token }))).toEqual({ error: 'conflict' });
+    expect(errorOf(await h.call('POST', '/v1/vault/rotate', rotateBody(user, items, [user.deviceId]), { token }))).toEqual({ error: 'conflict' });
+    expect(errorOf(await h.call('POST', '/v1/vault/rotate', rotateBody(user, items, [user.deviceId, second.deviceId], 3), { token }))).toEqual({ error: 'conflict' });
     expect(await snapshot(user.accountId)).toEqual(before);
   });
 
@@ -105,6 +117,7 @@ describe('vault rotation', () => {
     const h = harness();
     const { user, token, second, a, b } = await setup(h);
     const body = rotateBody(
+      user,
       [
         [a, 1],
         [b, 2],

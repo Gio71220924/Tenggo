@@ -158,11 +158,11 @@ Eighteen endpoints under `/v1`, all JSON over HTTPS. "Session" means a valid acc
 | GET | `/devices/:id/status` | Pending device signature | Poll approval; returns the vault key seal once approved |
 | POST | `/devices/:id/approve` | Session | Upload the vault key sealed to the new device, signed by the approver |
 | POST | `/devices/:id/deny` | Session | Reject a pending request |
-| DELETE | `/devices/:id` | Session | Remove a device; optional `rotate` flag |
+| DELETE | `/devices/:id` | Session + current `authKey` (decision 92) | Remove a device; optional `rotate` flag |
 | GET | `/items?since=<version>` | Session | Pull changes after a cursor |
 | PUT | `/items/:id` | Session | Create or update with `baseVersion`; 409 on conflict |
 | DELETE | `/items/:id` | Session | Tombstone an item |
-| POST | `/vault/rotate` | Session | Atomic batch: re-encrypted items, new seals, new recovery wrap with the new recovery key's salt and auth hash (decision 67) |
+| POST | `/vault/rotate` | Session + current `authKey` (decision 92) | Atomic batch: re-encrypted items, new seals, new recovery wrap with the new recovery key's salt and auth hash (decision 67) |
 | PUT | `/account/passphrase` | Session + old `authKey` | New salt and auth hash |
 | POST | `/recovery/start`, `/recovery/complete` | Recovery auth key | Release the recovery wrap, then set a new passphrase and recovery wrap |
 | DELETE | `/account` | Session + fresh `authKey` | Delete everything |

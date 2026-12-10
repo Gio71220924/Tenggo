@@ -51,7 +51,7 @@ describe('reminders', () => {
     await h.call('PUT', '/v1/reminders', schedule, { token: secondToken });
     expect(await rows()).toHaveLength(2);
 
-    expect((await h.call('DELETE', `/v1/devices/${second.deviceId}`, undefined, { token })).status).toBe(200);
+    expect((await h.call('DELETE', `/v1/devices/${second.deviceId}`, { authKey: b64(user.authKey) }, { token })).status).toBe(200);
     expect((await rows()).map((r) => r.device_id)).toEqual([user.deviceId]);
 
     expect((await h.call('DELETE', '/v1/account', { authKey: b64(user.authKey) }, { token })).status).toBe(200);

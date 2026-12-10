@@ -36,7 +36,7 @@ describe('sessions', () => {
     const token = await tokenFor(h, user.deviceId, user.device);
     await h.call('POST', `/v1/devices/${pending.deviceId}/approve`, await approveBody(user.device, pending.deviceId), { token });
     const other = await tokenFor(h, pending.deviceId, pending.device);
-    expect((await h.call('DELETE', `/v1/devices/${pending.deviceId}`, undefined, { token })).status).toBe(200);
+    expect((await h.call('DELETE', `/v1/devices/${pending.deviceId}`, { authKey: b64(user.authKey) }, { token })).status).toBe(200);
     expect(errorOf(await h.call('GET', '/v1/devices', undefined, { token: other }))).toEqual({ error: 'device_removed' });
     expect(errorOf(await h.call('POST', '/v1/auth/token', { deviceId: pending.deviceId }))).toEqual({ error: 'device_removed' });
     h.tick(60 * MINUTE);
@@ -134,7 +134,7 @@ describe('approve', () => {
       error: 'not_found',
     });
     expect(errorOf(await h.call('POST', `/v1/devices/${theirs.deviceId}/deny`, undefined, { token }))).toEqual({ error: 'not_found' });
-    expect(errorOf(await h.call('DELETE', `/v1/devices/${stranger.deviceId}`, undefined, { token }))).toEqual({ error: 'not_found' });
+    expect(errorOf(await h.call('DELETE', `/v1/devices/${stranger.deviceId}`, { authKey: b64(user.authKey) }, { token }))).toEqual({ error: 'not_found' });
     expect(errorOf(await h.call('POST', '/v1/devices/not-a-uuid/deny', undefined, { token }))).toEqual({ error: 'bad_request' });
   });
 });
@@ -145,8 +145,11 @@ describe('remove', () => {
     const user = await signUp(h);
     const pending = await login(h, user);
     const token = await tokenFor(h, user.deviceId, user.device);
-    expect((await h.call('DELETE', `/v1/devices/${pending.deviceId}?rotate=true`, undefined, { token })).status).toBe(200);
-    expect((await h.call('DELETE', `/v1/devices/${pending.deviceId}`, undefined, { token })).status).toBe(200);
+    // Decision 92: a session alone is not enough.
+    expect(errorOf(await h.call('DELETE', `/v1/devices/${pending.deviceId}`, { authKey: rand(32) }, { token }))).toEqual({ error: 'unauthorized' });
+    expect(errorOf(await h.call('DELETE', `/v1/devices/${pending.deviceId}`, undefined, { token }))).toEqual({ error: 'bad_request' });
+    expect((await h.call('DELETE', `/v1/devices/${pending.deviceId}?rotate=true`, { authKey: b64(user.authKey) }, { token })).status).toBe(200);
+    expect((await h.call('DELETE', `/v1/devices/${pending.deviceId}`, { authKey: b64(user.authKey) }, { token })).status).toBe(200);
     const { devices } = parse(DevicesResponse, await h.call('GET', '/v1/devices', undefined, { token }));
     expect(devices.map((d) => d.id)).toEqual([user.deviceId]);
     const events = await env.DB.prepare('select type from security_events where device_id = ? order by created_at').bind(pending.deviceId).all();

@@ -6,12 +6,14 @@ import {
   DevicesResponse,
   Ok,
   RemoveDeviceQuery,
+  RemoveDeviceRequest,
   StatusQuery,
   StatusResponse,
   checkApprovalSignature,
   checkStatusSignature,
   fromBase64Url,
 } from '@tenggo/core/server';
+import { checkLimited } from './account';
 import { securityEmail } from './alerts';
 import { securityEvent } from './auth';
 import { fail, readJson, readQuery, seconds, send, type AppEnv, type Deps } from './http';
@@ -128,6 +130,10 @@ export function deviceRoutes(deps: Deps) {
     const id = deviceIdParam(c);
     const { accountId } = c.get('session');
     const { rotate } = readQuery(c, RemoveDeviceQuery);
+    const body = await readJson(c, RemoveDeviceRequest);
+    const account = await c.env.DB.prepare('select auth_hash from accounts where id = ? and deleted_at is null').bind(accountId).first<{ auth_hash: string }>();
+    if (!account) throw fail(401, 'device_removed');
+    await checkLimited(c, deps, 'stepup', accountId, body.authKey, account.auth_hash);
     const target = await ownDevice(c.env.DB, accountId, id);
     if (!target) throw fail(404, 'not_found');
     if (target.status !== 'removed') {

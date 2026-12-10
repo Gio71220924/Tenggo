@@ -2,20 +2,23 @@
 // "Someone else used it" also rotates the vault key, which shows the new recovery key once (decision 67).
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { Ok, type DeviceInfoBody } from '@tenggo/core';
+import { DecryptionError, Ok, base64UrlNoPad, type DeviceInfoBody } from '@tenggo/core';
 import { loadDevices, useApp } from '../app-state';
 import { t } from '../i18n';
 import { request } from '../lib/api';
 import { dayTime } from '../lib/dates';
-import { accessToken } from '../lib/session';
+import { accessToken, currentSession, stepUpKey } from '../lib/session';
+import { Field } from '../ui';
 import ui from '../ui.module.css';
 import css from './ApproveDevice.module.css';
-import { NewKeyDone, failure, rotateNow } from './RecoveryKey';
+import { NewKeyDone, failure, rotateNow, useTries } from './RecoveryKey';
 
 export function RemoveDevice({ device, onClose }: { device: DeviceInfoBody; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { online } = useApp();
+  const tries = useTries();
   const [someoneElse, setSomeoneElse] = useState(false);
+  const [passphrase, setPassphrase] = useState('');
   const [done, setDone] = useState(false);
   const [newKey, setNewKey] = useState('');
   const [failed, setFailed] = useState<string | null>(null);
@@ -26,16 +29,26 @@ export function RemoveDevice({ device, onClose }: { device: DeviceInfoBody; onCl
   }, []);
 
   async function remove() {
+    const x = currentSession();
+    if (!x) return;
     setBusy(true);
     setFailed(null);
     try {
-      await request(Ok, 'DELETE', `/v1/devices/${device.id}?rotate=${someoneElse}`, { token: await accessToken() });
+      // Decision 92: the passphrase, checked here first so a typo doesn't count on the server.
+      const authKey = stepUpKey(x, passphrase);
+      try {
+        await request(Ok, 'DELETE', `/v1/devices/${device.id}?rotate=${someoneElse}`, { token: await accessToken(), body: { authKey: base64UrlNoPad(authKey) } });
+      } finally {
+        authKey.fill(0);
+      }
       setDone(true);
       void loadDevices();
-      if (someoneElse) setNewKey(await rotateNow());
+      if (someoneElse) setNewKey(await rotateNow(passphrase));
+      setPassphrase('');
     } catch (err) {
       // A failed rotation after the removal: the device is out, and a new key can be made from Recovery key.
-      setFailed(failure(err));
+      if (err instanceof DecryptionError) tries.miss();
+      else setFailed(failure(err));
     } finally {
       setBusy(false);
     }
@@ -60,12 +73,22 @@ export function RemoveDevice({ device, onClose }: { device: DeviceInfoBody; onCl
             <input type="checkbox" checked={someoneElse} onChange={(e) => setSomeoneElse(e.target.checked)} />
             {t('removeDevice.someoneElseWeb')}
           </label>
+          <Field
+            label={t('removeDevice.passphrasePrompt')}
+            type="password"
+            autoComplete="current-password"
+            placeholder={t('common.passphrasePlaceholder')}
+            value={passphrase}
+            disabled={tries.waiting}
+            onChange={(e) => setPassphrase(e.target.value)}
+            error={tries.message}
+          />
           {online ? error : <p className={ui.error}>{t('common.offlineAction')}</p>}
           <div className={css.actions}>
             <button type="button" className={ui.secondary} onClick={close}>
               {t('common.cancel')}
             </button>
-            <button type="button" className={css.deny} disabled={!online || busy} onClick={() => void remove()}>
+            <button type="button" className={css.deny} disabled={!online || busy || !passphrase || tries.waiting} onClick={() => void remove()}>
               {t('removeDevice.confirm')}
             </button>
           </div>

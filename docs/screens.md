@@ -87,7 +87,7 @@ Routing rule on launch: no account on this device → `setup` (iPhone also offer
 | Change passphrase (`WebChangePassphrase`) | `/settings/passphrase` | Fields and four info rows | As iPhone; this browser rewraps its local secret | **Design states:** stage = form, done |
 | Recovery key (`WebRecoveryKey`) | `/settings/recovery-key` | Hidden key, passphrase to reveal | The web does not keep the recovery key. Reveal is available only on the browser that created it during Setup, where it stays wrapped by the device secret; elsewhere show only Create a New Key | **Design states:** revealed |
 | New recovery key (`WebNewRecoveryKey`) | `/settings/recovery-key/new` | As iPhone, passphrase instead of Face ID | As iPhone | **Design states:** stage = confirm, done; offline |
-| Remove device (`WebRemoveDevice`) | `/settings/devices/:id/remove` (dialog) | As iPhone | As iPhone | **Design states:** stage = confirm, done; someoneElse |
+| Remove device (`WebRemoveDevice`) | `/settings/devices/:id/remove` (dialog) | As iPhone, plus the passphrase (decision 92) | As iPhone, with the passphrase's `authKey` | **Design states:** stage = confirm, done; someoneElse |
 | Export (`WebExport`) | `/settings/export` | Format, range, warning | Local only: same HTML from `packages/core` in a print view, or a JSON download | Range with no entries: disabled |
 | Delete all data (`WebDeleteData`) | `/settings/delete` | As iPhone, passphrase instead of Face ID | As iPhone, then clear IndexedDB | **Design states:** stage = form, done |
 

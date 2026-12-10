@@ -39,7 +39,7 @@ const reseal = (x: Session, key: Uint8Array, m: { id: string; kind: ItemKind; vk
  * Runs a rotation from an empty outbox (the caller syncs first). Returns the new recovery key, formatted, to show once.
  * On a 409 nothing was committed and the old key stays.
  */
-export async function rotateVault(db: TenggoDb, x: Session): Promise<string> {
+export async function rotateVault(db: TenggoDb, x: Session, authKey: Uint8Array): Promise<string> {
   if ((await db.outbox.count()) > 0) throw new OutboxNotEmpty();
   const { s } = x;
   const b64 = base64UrlNoPad;
@@ -58,6 +58,7 @@ export async function rotateVault(db: TenggoDb, x: Session): Promise<string> {
     await request(RotateResponse, 'POST', '/v1/vault/rotate', {
       token,
       body: {
+        authKey: b64(authKey),
         vkVersion,
         items,
         seals,

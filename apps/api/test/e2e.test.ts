@@ -100,6 +100,7 @@ describe('end-to-end', () => {
 
       const devices = parse(DevicesResponse, await h.call('GET', '/v1/devices', undefined, { token })).devices.filter((d) => d.status === 'active');
       const rotate = {
+        authKey: b64(user.authKey),
         vkVersion: 2,
         items: [{ id: entryId, nonce: rand(24), ciphertext: rand(200), baseVersion: parse(ItemVersionResponse, put).version }],
         seals: devices.map((d) => ({ deviceId: d.id, vkSeal: rand(80) })),
@@ -136,7 +137,7 @@ describe('end-to-end', () => {
         }),
       );
       seen.add('POST /recovery/complete');
-      hit('DELETE /devices/:id', (await h.call('DELETE', `/v1/devices/${recovered.deviceId}`, undefined, { token })).status, 200);
+      hit('DELETE /devices/:id', (await h.call('DELETE', `/v1/devices/${recovered.deviceId}`, { authKey: b64(finalAuthKey) }, { token })).status, 200);
 
       storage = await dumpStorage();
       hit('DELETE /account', (await h.call('DELETE', '/v1/account', { authKey: b64(finalAuthKey) }, { token })).status, 200);

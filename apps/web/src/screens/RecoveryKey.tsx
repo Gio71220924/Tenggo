@@ -9,7 +9,7 @@ import { OfflineError } from '../lib/api';
 import { lockedUntil, triesLeft } from '../lib/autolock';
 import { revealRecoveryKey } from '../lib/recover';
 import { rotateVault } from '../lib/rotate';
-import { checkPassphrase, currentSession } from '../lib/session';
+import { currentSession, stepUpKey } from '../lib/session';
 import { Field, KeyBox, countdown, useNow } from '../ui';
 import ui from '../ui.module.css';
 import css from './Settings.module.css';
@@ -150,15 +150,23 @@ export function NewKeyDone({ value, onDone }: { value: string; onDone: () => voi
   );
 }
 
-/** Sync first (the outbox must end empty), rotate in one batch, then pull the renumbered items. Returns the new key. */
-export async function rotateNow(): Promise<string> {
+/**
+ * Checks the passphrase (DecryptionError if wrong), syncs first (the outbox must end empty), rotates in one batch, then
+ * pulls the renumbered items. Returns the new key.
+ */
+export async function rotateNow(passphrase: string): Promise<string> {
   const x = currentSession();
   if (!x) throw new Error('Locked');
-  await sync();
-  const key = await rotateVault(db, x);
-  setDeviceState(x.device);
-  void sync();
-  return key;
+  const authKey = stepUpKey(x, passphrase);
+  try {
+    await sync();
+    const key = await rotateVault(db, x, authKey);
+    setDeviceState(x.device);
+    void sync();
+    return key;
+  } finally {
+    authKey.fill(0);
+  }
 }
 
 export function NewRecoveryKey() {
@@ -171,13 +179,11 @@ export function NewRecoveryKey() {
   const [busy, setBusy] = useState(false);
 
   async function create() {
-    const x = currentSession();
-    if (!x) return;
+    if (!currentSession()) return;
     setBusy(true);
     setFailed(null);
     try {
-      checkPassphrase(x, passphrase);
-      setKey(await rotateNow());
+      setKey(await rotateNow(passphrase));
       setPassphrase('');
     } catch (err) {
       if (err instanceof DecryptionError) tries.miss();

@@ -246,7 +246,9 @@ All four decisions are settled, so nothing here blocks the build. The risks belo
 | `react-native-libsodium` has a single maintainer | Pin the version; the core package wraps it, so a swap stays local |
 | D1 free tier errors once daily limits are hit | One user stays far below 5M reads and 100k writes a day; alert on usage |
 | Losing both passphrase and recovery key loses everything | By design; Setup forces the recovery key to be saved before continuing |
-| A malicious server adds a device of its own to the list a rotation seals to, or hands an approved device a rotated key of its own | Not covered yet (security audit A2, A3): needs a device roster signed by approving devices, planned as hardening stage 2. Until then a rotation trusts the server's device list |
+| A malicious server adds a device of its own to the list a rotation seals to, or hands an approved device a rotated key of its own | Covered (security audit A2, A3; decision 95): a device roster and a rotation proof, both authenticated with the vault key. A rotation seals only to roster devices, and a device adopts a new key only with a valid proof |
+| A malicious server working with a device that was removed without a rotation | Not covered: that device still holds the vault key, so it can make a roster or a proof. Remove with "someone else may have used it" to rotate it away |
+| Offline guessing against a copied IndexedDB | Slowed only by Argon2id (ops 3, 64 MiB) and the 12-character minimum (decision 97); revisit with the iPhone app |
 | Installing on a personal iPhone beyond 7-day builds and sending push | Paid Apple Developer Program membership |
 
 ## Build order

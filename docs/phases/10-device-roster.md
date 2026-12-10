@@ -1,6 +1,6 @@
 # Phase 10 — Security hardening, stage 2: device roster (`packages/core`, `apps/web`, `apps/api`)
 
-Status: in-progress
+Status: done
 
 ## Goal
 
@@ -45,19 +45,19 @@ All approved by the owner as recommended (2026-12-10).
 
 ## Acceptance criteria
 
-- [ ] `packages/core` reproduces the roster MAC and rotation proof vectors; a roster or proof changed in any byte fails to verify.
-- [ ] A rotation seals only to devices in the verified roster: a device the server adds directly to `devices` gets no seal, and the server's check makes the rotation fail rather than include it (test).
-- [ ] A device adopts a picked-up vault key only with a valid rotation proof under its current key: a server-made key with a forged or missing proof is ignored and logged by name (test).
-- [ ] Approve, remove and rotate leave the server holding a roster that verifies under the current vault key and lists exactly the trusted devices (test).
-- [ ] An account from before this phase gets roster v1 on the first unlock after the update (test).
-- [ ] The approval-versus-rotation race and the lost recovery are forced in tests, and each fails on the code before 09.7.
-- [ ] Decision L is recorded; the spec's threat table no longer lists A2 and A3 as open, and lists the out-of-scope collusion case.
+- [x] `packages/core` reproduces the roster MAC and rotation proof vectors; a roster or proof changed in any byte fails to verify.
+- [x] A rotation seals only to devices in the verified roster: a device the server adds directly to `devices` gets no seal, and the server's check makes the rotation fail rather than include it (test).
+- [x] A device adopts a picked-up vault key only with a valid rotation proof under its current key: a server-made key with a forged or missing proof is ignored and logged by name (test).
+- [x] Approve, remove and rotate leave the server holding a roster that verifies under the current vault key and lists exactly the trusted devices (test).
+- [x] An account from before this phase gets roster v1 on the first unlock after the update (test).
+- [x] The approval-versus-rotation race and the lost recovery are forced in tests, and each fails on the code before 09.7.
+- [x] Decision L is recorded; the spec's threat table no longer lists A2 and A3 as open, and lists the out-of-scope collusion case.
 
 Standing rules:
 
-- [ ] Crypto only in `packages/core`. No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs, emails or pushes.
-- [ ] All UI text comes from `docs/strings/en.json` keys.
-- [ ] Types check and lint pass in every package.
+- [x] Crypto only in `packages/core`. No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs, emails or pushes.
+- [x] All UI text comes from `docs/strings/en.json` keys.
+- [x] Types check and lint pass in every package.
 
 ## Steps
 
@@ -67,4 +67,4 @@ One commit each, code and its tests together, pushed after each:
 - [x] 10.2 `feat(core): add the device roster and rotation proof`
 - [x] 10.3 `feat(api): store the roster and the rotation proof`
 - [x] 10.4 `feat(web): seal rotations to the verified roster and check rotation proofs`
-- [ ] 10.5 `test(api): force the approval and recovery races` (and decision L in the docs; sets `Status: done`)
+- [x] 10.5 `test(api): force the approval and recovery races` (and decision L in the docs; sets `Status: done`)

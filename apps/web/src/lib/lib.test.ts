@@ -5,6 +5,7 @@ import {
   DecryptionError,
   base64UrlNoPad,
   deriveDeviceKeys,
+  encryptItem,
   derivePassphraseKeys,
   generateDeviceSeed,
   generateVaultKey,
@@ -126,5 +127,31 @@ describe('api and sync', () => {
     await saveEntry(db, x, null, SAMPLE);
     expect(await syncNow(db)).toBe('offline');
     expect(await db.outbox.count()).toBe(1);
+  });
+});
+
+describe('rollback guard (decision 89)', () => {
+  it('keeps an older copy, and a deleted item served again, out of the local store', async () => {
+    const db = freshDb();
+    const { record } = await device();
+    const x = await unlockWithPassphrase(record, PASSPHRASE);
+    x.token = { value: 'token', expiresAt: Date.now() / 1000 + 3600 };
+    const copy = (id: string, editedAt: string, version: number) => {
+      const sealed = encryptItem(x.s, x.vaultKey, { id, kind: 'entry', vkVersion: 1, schema: 1 }, JSON.stringify({ ...SAMPLE, editedAt }));
+      return { id, kind: 'entry' as const, vkVersion: 1, nonce: base64UrlNoPad(sealed.nonce), ciphertext: base64UrlNoPad(sealed.ciphertext), version, updatedAt: version, deleted: false };
+    };
+    const a = crypto.randomUUID();
+    const b = crypto.randomUUID();
+    const pages = [
+      [copy(a, '2026-12-01T10:00:00+07:00', 2), copy(b, '2026-12-01T09:00:00+07:00', 3)],
+      [{ ...copy(b, '2026-12-01T09:00:00+07:00', 4), nonce: null, ciphertext: null, deleted: true }],
+      [copy(a, '2026-12-01T09:00:00+07:00', 5), copy(b, '2026-12-01T09:00:00+07:00', 6)],
+    ];
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ items: pages.shift() ?? [], cursor: 9, more: false })));
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    for (let i = 0; i < 3; i++) expect(await syncNow(db)).toBe('synced');
+    expect((await db.items.get(a))?.version).toBe(2);
+    expect((await db.items.get(b))?.deleted).toBe(true);
+    expect(console.warn).toHaveBeenCalledWith('Ignored an older copy of an item');
   });
 });

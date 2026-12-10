@@ -68,7 +68,9 @@ export function track<T>(work: Promise<T>): Promise<T> {
   );
   return work;
 }
-const settled = () => Promise.allSettled([...inflight]);
+// Capped: a request that hangs must not keep the keys alive. Work still running then fails at its next network step,
+// which checks the session it started with (lib/sync.ts).
+const settled = () => Promise.race([Promise.allSettled([...inflight]), new Promise((done) => setTimeout(done, 10_000))]);
 
 /** Rebuilds the decrypted diary from local storage, merging same-day duplicates first (decision 10). */
 export function refresh() {
@@ -107,20 +109,20 @@ export function sync(): Promise<void> {
   }
   running = track(
     (async () => {
-    try {
-      do {
-        again = false;
-        const outcome = await syncNow(db);
-        set({ online: outcome !== 'offline', device: currentSession()?.device ?? state.device });
-        await refresh();
-        if (outcome === 'synced') void loadDevices();
-      } while (again);
-    } catch {
-      set({ online: true });
-    } finally {
-      running = null;
-    }
-  })(),
+      try {
+        do {
+          again = false;
+          const outcome = await syncNow(db);
+          set({ online: outcome !== 'offline', device: currentSession()?.device ?? state.device });
+          await refresh();
+          if (outcome === 'synced') void loadDevices();
+        } while (again);
+      } catch {
+        set({ online: true });
+      } finally {
+        running = null;
+      }
+    })(),
   );
   return running;
 }

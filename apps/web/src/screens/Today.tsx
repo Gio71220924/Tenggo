@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { isoWithOffset, newInstructionId } from '@tenggo/core';
-import { appState, db, queueSync, refresh, useApp } from '../app-state';
+import { db, queueSync, refresh, useApp } from '../app-state';
 import { t, type StringKey } from '../i18n';
 import { addDays, dayOfMonth, isWorkday, localDate, longDay, narrowWeekday, timeOf, weekOf } from '../lib/dates';
 import { saveAppList, saveEntry } from '../lib/diary';
@@ -45,15 +45,22 @@ function DayForm({ today }: { today: string }) {
   const [startedAt] = useState(() => Date.now());
   const idRef = useRef<string | null>(record?.id ?? null);
   const loggedRef = useRef<string | null>(record?.entry.loggedAt ?? null);
+  /** The server version the form shows; saves build on it, so a change made elsewhere meets the 409 merge (decision 75). */
+  const shownVersion = useRef(record && !record.pending ? record.baseVersion : 0);
+  /** Typing not yet saved. While true, nothing from the sync replaces the form. */
   const dirty = useRef(false);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
 
-  // Arriving straight from Unlock, the diary may load after the first render: adopt it if nothing was typed yet.
+  // Adopt the synced copy of this day whenever nothing is being typed: on arrival from Unlock, and when another
+  // device's change (or the merge of crossing edits) comes back from the server (decision 75).
   useEffect(() => {
-    if (record && !dirty.current && idRef.current === null) {
-      idRef.current = record.id;
-      loggedRef.current = record.entry.loggedAt;
-      setDraft(withRow(draftFrom(record.entry)));
-    }
+    if (!record || dirty.current || record.pending) return;
+    if (record.id === idRef.current && record.baseVersion === shownVersion.current) return;
+    idRef.current = record.id;
+    loggedRef.current = record.entry.loggedAt;
+    shownVersion.current = record.baseVersion;
+    setDraft(withRow(draftFrom(record.entry)));
   }, [record]);
 
   const save = useCallback(
@@ -62,11 +69,12 @@ function DayForm({ today }: { today: string }) {
       if (!x) return;
       const stamp = isoWithOffset(new Date());
       const loggedAt = loggedRef.current ?? stamp;
-      const base = appState().diary?.entries.find((e) => e.id === idRef.current)?.baseVersion ?? 0;
-      const id = await saveEntry(db, x, idRef.current ? { id: idRef.current, baseVersion: base } : null, toEntry(d, today, loggedAt, stamp));
+      const id = await saveEntry(db, x, idRef.current ? { id: idRef.current, baseVersion: shownVersion.current } : null, toEntry(d, today, loggedAt, stamp));
       if (!id) return;
       idRef.current = id;
       loggedRef.current = loggedAt;
+      // Saved what is on screen: the next synced version may replace the form again.
+      if (draftRef.current === d) dirty.current = false;
       setSavedAt(stamp);
       queueSync();
     },

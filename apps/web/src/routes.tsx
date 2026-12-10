@@ -1,7 +1,7 @@
 // Web routes (docs/screens.md "Navigation map"). The root sends each phase to its screen and runs auto-lock.
 import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate, type RouteObject } from 'react-router';
-import { boot, lockApp, useApp } from './app-state';
+import { boot, lockApp, sync, useApp } from './app-state';
 import { t } from './i18n';
 import { startAutoLock } from './lib/autolock';
 import styles from './routes.module.css';
@@ -35,6 +35,20 @@ function Root() {
   useEffect(() => {
     void boot();
   }, []);
+
+  // While unlocked: pull other devices' changes every 30 s with the tab visible, and on coming back to it.
+  useEffect(() => {
+    if (phase !== 'unlocked') return;
+    const pull = () => {
+      if (document.visibilityState === 'visible') void sync();
+    };
+    const timer = setInterval(pull, 30_000);
+    document.addEventListener('visibilitychange', pull);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', pull);
+    };
+  }, [phase]);
 
   useEffect(() => {
     if (phase !== 'unlocked') return;

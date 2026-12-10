@@ -56,17 +56,19 @@ git push origin v0.1.0
 
 Since 2026-12-10 the five deploy secrets exist and Vercel's Git auto-deploy is off (`git.deploymentEnabled: false` in `apps/web/vercel.json`): a push to `main` deploys nothing; a tag does.
 
+**First release:** `v0.1.0` on 2026-12-10. Web: https://tenggo-diary.vercel.app (Vercel project `tenggo`; `VITE_API_URL` is a Config variable, not a Secret, so a CLI build can read it). API: https://tenggo-api-preview.tenggo-api.workers.dev, `WEB_ORIGIN` set to the web address.
+
 ## Owner checklist (milestone 7)
 
 Do these yourself; never paste a secret into chat or a commit.
 
 1. **2FA** on GitHub, Cloudflare, Vercel and Resend.
 2. **Backup key:** move `C:\Users\stevi\Documents\tenggo-backup-identity.txt` offline (password manager or USB key), then delete that file.
-3. **GitHub secrets** (repo, Settings, Secrets and variables, Actions):
+3. ✅ (2026-12-10) **GitHub secrets** (repo, Settings, Secrets and variables, Actions):
    - `CLOUDFLARE_API_TOKEN`: a Cloudflare API token limited to this account with **Workers Scripts: Edit** and **D1: Edit**.
    - `CLOUDFLARE_ACCOUNT_ID`: from the Cloudflare dashboard (not secret, kept with the token).
    - `VERCEL_TOKEN`: a Vercel access token scoped to the project's team.
    - `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`: from `vercel link` or the project's settings.
-4. **Tell Claude when the Vercel secrets are in:** it then turns off Vercel's Git auto-deploy (`"git": { "deploymentEnabled": false }` in `apps/web/vercel.json`), so only tags deploy.
-5. **First release:** tag `v0.1.0` as above and check the Actions run.
+4. ✅ (2026-12-10) **Tell Claude when the Vercel secrets are in:** it then turns off Vercel's Git auto-deploy (`"git": { "deploymentEnabled": false }` in `apps/web/vercel.json`), so only tags deploy.
+5. ✅ (2026-12-10, `v0.1.0`) **First release:** tag `v0.1.0` as above and check the Actions run.
 6. **Later:** a custom domain for the web app and the API, and the Resend domain (SPF, DKIM), so emails reach any address, not only the Resend account's.

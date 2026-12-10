@@ -251,6 +251,9 @@ describe('device roster and rotation proof (§9, §10)', () => {
     expect(verifyRoster(s, vaultKey(), { ...roster, devices: [first, { ...second, boxPublicKey: first.boxPublicKey }] })).toBe(false);
     expect(verifyRoster(s, vaultKey(), { ...roster, devices: [first, first] })).toBe(false);
     expect(verifyRoster(s, vaultKey(), { ...roster, mac: 'not-a-mac' })).toBe(false);
+    expect(verifyRoster(s, vaultKey(), { ...roster, version: 1.5 })).toBe(false);
+    expect(verifyRoster(s, vaultKey(), { ...roster, vkVersion: '1|v=2' as unknown as number })).toBe(false);
+    expect(() => makeRoster(s, vaultKey(), { ...r(), version: 0 })).toThrow();
     // One reading only: an id with a separator, or a key that isn't 32 canonical bytes, is refused both ways.
     const odd = [{ ...first, id: `${first.id}|x` }, second];
     expect(() => makeRoster(s, vaultKey(), { ...r(), devices: odd })).toThrow();

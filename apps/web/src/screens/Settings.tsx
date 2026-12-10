@@ -24,7 +24,7 @@ import { SyncStatus } from './Shell';
 import shell from './Shell.module.css';
 
 export function Settings() {
-  const { device, devices, autoLockMinutes } = useApp();
+  const { device, devices, rosterIds, autoLockMinutes } = useApp();
   const installMode = useInstall();
   const navigate = useNavigate();
   const { requestId, deviceId } = useParams();
@@ -158,7 +158,13 @@ export function Settings() {
                 <span className={css.rowText}>
                   <span className={css.rowLabel}>{d.label}</span>
                   <span className={ui.help}>
-                    {d.current ? t('common.thisDevice') : d.lastSeenAt !== null ? t('settings.lastUnlocked', { datetime: dayTime(d.lastSeenAt) }) : null}
+                    {d.current
+                      ? t('common.thisDevice')
+                      : rosterIds && !rosterIds.includes(d.id)
+                        ? t('settings.notVerified')
+                        : d.lastSeenAt !== null
+                          ? t('settings.lastUnlocked', { datetime: dayTime(d.lastSeenAt) })
+                          : null}
                   </span>
                 </span>
                 {d.current ? null : (

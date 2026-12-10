@@ -7,6 +7,7 @@ import { TenggoDb, getDevice, getMeta, setMeta, wipeLocal, type DeviceRecord } f
 import { loadDiary, mergeDuplicateDays, type Diary } from './lib/diary';
 import { clearPrintFrame } from './lib/export';
 import { dropPushSubscription } from './lib/reminders';
+import { ensureRoster, listSelf } from './lib/roster';
 import { accessToken, currentSession, detachSession, zeroSession } from './lib/session';
 import { syncNow } from './lib/sync';
 
@@ -22,10 +23,12 @@ export interface AppState {
   syncedAt: number | null;
   /** This account's devices from the last GET /devices; kept while offline. */
   devices: DeviceInfoBody[] | null;
+  /** Ids in the verified roster (decision 95); null until one is known. */
+  rosterIds: string[] | null;
   autoLockMinutes: number;
 }
 
-let state: AppState = { phase: 'loading', device: null, diary: null, online: true, syncedAt: null, devices: null, autoLockMinutes: DEFAULT_AUTO_LOCK_MINUTES };
+let state: AppState = { phase: 'loading', device: null, diary: null, online: true, syncedAt: null, devices: null, rosterIds: null, autoLockMinutes: DEFAULT_AUTO_LOCK_MINUTES };
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<AppState>) {
@@ -135,6 +138,14 @@ export async function loadDevices() {
   } catch {
     // Informational: the last list stays.
   }
+  const x = currentSession();
+  if (!x) return;
+  try {
+    const { trusted } = await ensureRoster(db, x);
+    if (currentSession() === x) set({ rosterIds: trusted?.devices.map((d) => d.id) ?? null });
+  } catch {
+    // Offline or refused: the last list stays.
+  }
 }
 
 /** Auto-Lock is a local, unencrypted setting (decision 44). */
@@ -152,6 +163,9 @@ export async function enterUnlocked() {
   void navigator.storage?.persist?.();
   await refresh();
   void sync();
+  // Decision 95: a new account makes its first roster; a recovered browser adds itself.
+  const x = currentSession();
+  if (x) void track(listSelf(db, x).catch(() => null)).then(() => loadDevices());
 }
 
 /**
@@ -165,7 +179,7 @@ export async function wipeDevice() {
   await settled();
   await wipeLocal(db);
   // Phase last, as before: a caller that navigated first (Delete all data) lands before the guard sees `setup`.
-  set({ phase: 'setup', device: null, syncedAt: null });
+  set({ phase: 'setup', device: null, syncedAt: null, rosterIds: null });
   if (x) zeroSession(x);
   void dropPushSubscription();
 }
@@ -175,7 +189,7 @@ whenDeviceRemoved(() => void wipeDevice());
 export function lockApp() {
   const x = detachSession();
   clearPrintFrame();
-  set({ phase: state.device ? 'locked' : 'setup', diary: null, devices: null });
+  set({ phase: state.device ? 'locked' : 'setup', diary: null, devices: null, rosterIds: null });
   // Keys are overwritten once the work that holds them is done (decision 90).
   if (x) void settled().then(() => zeroSession(x));
 }

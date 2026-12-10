@@ -23,6 +23,7 @@ import { request } from './api';
 import { getDevice, setDevice, wipeLocal, type DeviceRecord, type TenggoDb } from './db';
 import { dropPushSubscription } from './reminders';
 import { openSession, sodium } from './session';
+import { markRosterBorn } from './roster';
 
 export interface Waiting {
   s: Sodium;
@@ -113,6 +114,8 @@ export async function finishApproval(db: TenggoDb, w: Waiting) {
     void dropPushSubscription();
   }
   await setDevice(db, record);
+  // Decision 96: a browser that joins now never takes the server's device list as its roster.
+  await markRosterBorn(db);
   w.kek.fill(0);
   waiting = null;
 }

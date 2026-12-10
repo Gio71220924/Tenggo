@@ -10,6 +10,7 @@ import {
   generateDeviceSeed,
   generateVaultKey,
   loadSodium,
+  rotationProof,
   sealVaultKey,
   wrapDeviceSeed,
   type Entry,
@@ -19,6 +20,7 @@ import { transport } from './api';
 import { TenggoDb, getDevice, setDevice, type DeviceRecord } from './db';
 import { deleteEntry, loadDiary, saveEntry, undoDeleteEntry } from './diary';
 import { currentSession, lock, unlockWithPassphrase } from './session';
+import { pickUpVaultKey } from './rotate';
 import { syncNow } from './sync';
 
 const PASSPHRASE = 'correct horse battery staple';
@@ -182,5 +184,27 @@ describe('rollback guard (decision 89)', () => {
     expect(puts.map((p) => p.baseVersion)).toEqual([2, 3]);
     expect(puts[1]?.ciphertext).toBe(puts[0]?.ciphertext);
     expect((await db.items.get(a))?.version).toBe(4);
+  });
+});
+
+describe('rotation proof on pick-up (decision 95)', () => {
+  it('adopts a picked-up key only with a valid proof made with the key held here', async () => {
+    const db = freshDb();
+    const { record } = await device();
+    const x = await unlockWithPassphrase(record, PASSPHRASE);
+    x.token = { value: 'token', expiresAt: Date.now() / 1000 + 3600 };
+    const newKey = generateVaultKey(x.s);
+    const vkSeal = base64UrlNoPad(sealVaultKey(x.s, newKey, x.keys.box.publicKey));
+    const valid = base64UrlNoPad(rotationProof(x.s, x.vaultKey, newKey, 2));
+    const replies = [{}, { rotationProof: base64UrlNoPad(new Uint8Array(32).fill(7)) }, { rotationProof: valid }];
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ status: 'approved', vkSeal, vkVersion: 2, ...replies.shift() })));
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(await pickUpVaultKey(db, x)).toBe(false);
+    expect(await pickUpVaultKey(db, x)).toBe(false);
+    expect(x.vkVersion).toBe(1);
+    expect(console.warn).toHaveBeenCalledWith('Ignored a vault key without a valid rotation proof');
+    expect(await pickUpVaultKey(db, x)).toBe(true);
+    expect(x.vkVersion).toBe(2);
+    expect(Array.from(x.vaultKey)).toEqual(Array.from(newKey));
   });
 });

@@ -148,8 +148,8 @@ export const StatusResponse = z.strictObject({
   rotationProof: HASH.optional(),
 });
 
-/** The approver's roster with the new device added (required once the web sends it, step 10.4). */
-export const ApproveRequest = z.strictObject({ vkSeal: SEAL, vkVersion, signature: SIGNATURE, roster: RosterBody.optional() });
+/** The approver's roster with the new device added. */
+export const ApproveRequest = z.strictObject({ vkSeal: SEAL, vkVersion, signature: SIGNATURE, roster: RosterBody });
 export const RemoveDeviceQuery = z.strictObject({ rotate: z.enum(['true', 'false']).optional() });
 /** Decision 92: removing a device needs the current passphrase's authKey too; the roster without it, if it was listed. */
 export const RemoveDeviceRequest = z.strictObject({ authKey: KEY, roster: RosterBody.optional() });
@@ -193,9 +193,9 @@ export const RotateRequest = z.strictObject({
   /** Decision 93: at most 20,000 items and 50 seals per rotation. */
   items: z.array(z.strictObject({ id: itemId, nonce: b64(24), ciphertext: b64Between(16, MAX_ITEM_BYTES), baseVersion: z.int().min(1) })).max(20_000),
   seals: z.array(z.strictObject({ deviceId, vkSeal: SEAL })).min(1).max(50),
-  /** Decision 95: the roster under the new key, and the proof made with the old one (required from step 10.4). */
-  roster: RosterBody.optional(),
-  rotationProof: HASH.optional(),
+  /** Decision 95: the roster under the new key, and the proof made with the old one. */
+  roster: RosterBody,
+  rotationProof: HASH,
   /** Decision 67: every rotation comes with a new recovery key, since no browser holds the old one. */
   recoverySalt: SALT,
   recoveryAuthHash: HASH,

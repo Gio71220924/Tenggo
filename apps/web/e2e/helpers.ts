@@ -31,8 +31,11 @@ export function d1<T>(sql: string): T[] {
   return (JSON.parse(out) as { results: T[] }[])[0]?.results ?? [];
 }
 
-/** Decision 91 allows 5 successful sign-ins an hour per network, and every test signs in from this machine. */
-export const resetLoginCounts = () => d1(`delete from auth_attempts where key like 'login-ok:%'`);
+/**
+ * Every test signs up and signs in from this machine, past the per-network limits a real network has: 5 successful
+ * sign-ins an hour (decision 91) and 20 code emails an hour. Only the local e2e database is touched.
+ */
+export const resetLimits = () => d1(`delete from auth_attempts where key like 'login-ok:%' or key like 'code:%'`);
 
 export const apiLog = () => readFileSync(`${apiDir}.wrangler/e2e/api.log`, 'utf8');
 
@@ -72,7 +75,7 @@ export const outboxSize = (page: Page) =>
 export async function setUpAccount(page: Page, email: string, passphrase: string): Promise<string> {
   const visible = (key: string) => page.getByRole('button', { name: exact(key) }).filter({ visible: true });
   const body = () => d1<{ body: string }>(`select body from dev_outbox where to_addr = '${email}' order by id desc limit 1`)[0]?.body ?? '';
-  resetLoginCounts();
+  resetLimits();
   await page.goto('/');
   await page.getByLabel(s('common.email')).fill(email);
   await page.getByLabel(s('common.passphrase'), { exact: true }).fill(passphrase);
@@ -96,7 +99,7 @@ export async function setUpAccount(page: Page, email: string, passphrase: string
  */
 export async function approveNewBrowser(browser: Browser, owner: Page, email: string, passphrase: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
-  resetLoginCounts();
+  resetLimits();
   await page.goto('/unlock');
   await page.getByLabel(s('common.email')).fill(email);
   await page.getByLabel(s('common.passphrase')).fill(passphrase);

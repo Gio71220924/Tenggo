@@ -337,8 +337,9 @@ const isKey = (k: string) => {
   }
 };
 
-/** Keeps the encoding unambiguous: plain ids, canonical 32-byte keys, no device twice (crypto-spec §9). */
-const wellFormed = (devices: RosterDevice[]) =>
+/** Keeps the encoding unambiguous: whole-number versions, plain ids, canonical 32-byte keys, no device twice (crypto-spec §9). */
+const wellFormed = ({ version, vkVersion, devices }: Omit<Roster, 'mac'>) =>
+  [version, vkVersion].every((n) => Number.isSafeInteger(n) && n >= 1) &&
   devices.every((d) => /^[A-Za-z0-9_-]{1,64}$/.test(d.id) && isKey(d.boxPublicKey) && isKey(d.signPublicKey)) && new Set(devices.map((d) => d.id)).size === devices.length;
 
 function vaultSubkeyHash(s: Sodium, vaultKey: Uint8Array, id: 1 | 2, message: Uint8Array): Uint8Array {
@@ -358,14 +359,14 @@ ${d.id}|${d.boxPublicKey}|${d.signPublicKey}`).join('');
 const rosterMac = (s: Sodium, vaultKey: Uint8Array, r: Omit<Roster, 'mac'>) => vaultSubkeyHash(s, vaultKey, 1, utf8(rosterEncoding(r)));
 
 export function makeRoster(s: Sodium, vaultKey: Uint8Array, r: Omit<Roster, 'mac'>): Roster {
-  if (!wellFormed(r.devices)) throw new Error('Malformed roster');
+  if (!wellFormed(r)) throw new Error('Malformed roster');
   const devices = [...r.devices].sort(byId);
   return { version: r.version, vkVersion: r.vkVersion, devices, mac: base64UrlNoPad(rosterMac(s, vaultKey, { ...r, devices })) };
 }
 
 /** True only for a well-formed roster made under this vault key. */
 export function verifyRoster(s: Sodium, vaultKey: Uint8Array, r: Roster): boolean {
-  if (!wellFormed(r.devices)) return false;
+  if (!wellFormed(r)) return false;
   try {
     const mac = fromBase64Url(r.mac);
     return mac.length === KEY_BYTES && s.memcmp(mac, rosterMac(s, vaultKey, r));

@@ -2,7 +2,7 @@
 // /settings/approve/:requestId. No location row (decision 54); no Change Passphrase after a deny yet (decision 55).
 import { useEffect, useRef, useState } from 'react';
 import { DecryptionError, formatKeyCheck, type DeviceInfoBody } from '@tenggo/core';
-import { loadDevices, useApp } from '../app-state';
+import { db, loadDevices, useApp } from '../app-state';
 import { t } from '../i18n';
 import { ApiError, OfflineError } from '../lib/api';
 import { approveDevice, denyDevice, requestCode } from '../lib/approve';
@@ -43,7 +43,7 @@ export function ApproveDevice({ request, onClose }: { request: DeviceInfoBody | 
     setBusy(true);
     setFailed(null);
     try {
-      if (kind === 'approve') setCheck(await approveDevice(x, request, passphrase));
+      if (kind === 'approve') setCheck(await approveDevice(db, x, request, passphrase));
       else await denyDevice(request.id);
       setPassphrase('');
       setResult(kind === 'approve' ? 'approved' : 'denied');

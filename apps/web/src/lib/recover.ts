@@ -3,7 +3,6 @@
 // recovery key (decision 59: a device this browser held before is removed; decision 60: it keeps the new key's copy).
 import {
   DEFAULT_KDF_PARAMS,
-  Ok,
   PreloginResponse,
   RecoveryCompleteResponse,
   RecoveryStartResponse,
@@ -29,7 +28,8 @@ import {
 } from '@tenggo/core';
 import { ApiError, request } from './api';
 import { setDevice, wipeLocal, type DeviceRecord, type TenggoDb } from './db';
-import { accessToken, checkPassphrase, lock, openSession, sodium, type Session } from './session';
+import { markRosterBorn, removeDevice } from './roster';
+import { checkPassphrase, lock, openSession, sodium, type Session } from './session';
 
 /** Thrown when the text isn't a recovery key at all; the API answers 401 for a key that doesn't match. */
 export class BadRecoveryKey extends Error {}
@@ -103,10 +103,12 @@ async function recoverWith(db: TenggoDb, s: Sodium, email: string, oldKey: Uint8
     recoveryKeySavedAt: Date.now(),
   };
   await setDevice(db, record);
-  openSession(s, record, seed);
+  // Decision 96: a browser that joins now never takes the server's device list as its roster.
+  await markRosterBorn(db);
+  const x = openSession(s, record, seed);
   if (sameAccount) {
     // Decision 59. Best effort: a failure leaves an unused row the owner can remove in Settings.
-    await request(Ok, 'DELETE', `/v1/devices/${previous.deviceId}`, { token: await accessToken(), body: { authKey: b64(authKey) } }).catch(() => undefined);
+    await removeDevice(db, x, previous.deviceId, false, authKey).catch(() => undefined);
   }
   return formatRecoveryKey(recoveryKeyText(newKey));
 }

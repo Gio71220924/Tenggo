@@ -2,12 +2,12 @@
 // "Someone else used it" also rotates the vault key, which shows the new recovery key once (decision 67).
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { DecryptionError, Ok, base64UrlNoPad, type DeviceInfoBody } from '@tenggo/core';
-import { loadDevices, useApp } from '../app-state';
+import { DecryptionError, type DeviceInfoBody } from '@tenggo/core';
+import { db, loadDevices, useApp } from '../app-state';
 import { t } from '../i18n';
-import { request } from '../lib/api';
 import { dayTime } from '../lib/dates';
-import { accessToken, currentSession, stepUpKey } from '../lib/session';
+import { removeDevice } from '../lib/roster';
+import { currentSession, stepUpKey } from '../lib/session';
 import { Field } from '../ui';
 import ui from '../ui.module.css';
 import css from './ApproveDevice.module.css';
@@ -37,7 +37,7 @@ export function RemoveDevice({ device, onClose }: { device: DeviceInfoBody; onCl
       // Decision 92: the passphrase, checked here first so a typo doesn't count on the server.
       const authKey = stepUpKey(x, passphrase);
       try {
-        await request(Ok, 'DELETE', `/v1/devices/${device.id}?rotate=${someoneElse}`, { token: await accessToken(), body: { authKey: base64UrlNoPad(authKey) } });
+        await removeDevice(db, x, device.id, someoneElse, authKey);
       } finally {
         authKey.fill(0);
       }

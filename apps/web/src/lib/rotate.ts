@@ -7,6 +7,7 @@ import {
   StatusResponse,
   authHash,
   base64UrlNoPad,
+  checkRotationProof,
   decryptItem,
   deriveRecoveryKeys,
   encryptItem,
@@ -16,6 +17,7 @@ import {
   generateVaultKey,
   openVaultKey,
   recoveryKeyText,
+  rotationProof,
   sealVaultKey,
   signStatus,
   wrapRecovery,
@@ -24,6 +26,7 @@ import {
 } from '@tenggo/core';
 import { request } from './api';
 import { setDevice, setMeta, syncStore, type DeviceRecord, type TenggoDb } from './db';
+import { ensureRoster, keepRoster, nextRoster, ownEntry } from './roster';
 import { accessToken, adoptVaultKey, currentSession, type Session } from './session';
 
 /** Changes are still queued after a sync, so a rotation would race them (decision 61). */
@@ -44,13 +47,19 @@ export async function rotateVault(db: TenggoDb, x: Session, authKey: Uint8Array)
   const { s } = x;
   const b64 = base64UrlNoPad;
   const token = await accessToken();
-  const active = (await request(DevicesResponse, 'GET', '/v1/devices', { token })).devices.filter((d) => d.status === 'active');
+  const listed = (await request(DevicesResponse, 'GET', '/v1/devices', { token })).devices;
+  // Decision 95: only devices in the verified roster get the new key, with the keys the roster holds. A device the
+  // server lists as active but the roster doesn't is left out, and the server then refuses the rotation.
+  const activeIds = new Set(listed.filter((d) => d.status === 'active').map((d) => d.id));
+  const { trusted } = await ensureRoster(db, x);
+  const targets = [...(trusted?.devices ?? []).filter((d) => activeIds.has(d.id) && d.id !== x.device.deviceId), ownEntry(x)];
   const vkVersion = x.vkVersion + 1;
   const vaultKey = generateVaultKey(s);
   const items = (await db.items.toArray())
     .filter((i) => !i.deleted && i.nonce && i.ciphertext)
     .map((i) => ({ id: i.id, baseVersion: i.version, ...reseal(x, vaultKey, i, i.nonce ?? '', i.ciphertext ?? '', vkVersion) }));
-  const seals = active.map((d) => ({ deviceId: d.id, vkSeal: b64(sealVaultKey(s, vaultKey, fromBase64Url(d.boxPublicKey))) }));
+  const seals = targets.map((d) => ({ deviceId: d.id, vkSeal: b64(sealVaultKey(s, vaultKey, fromBase64Url(d.boxPublicKey))) }));
+  const roster = await nextRoster(db, x, () => targets, { key: vaultKey, vkVersion, devices: listed });
   const recoveryKey = generateRecoveryKey(s);
   const recoverySalt = s.randombytes_buf(16);
   const recovery = deriveRecoveryKeys(s, recoveryKey, recoverySalt);
@@ -65,6 +74,8 @@ export async function rotateVault(db: TenggoDb, x: Session, authKey: Uint8Array)
         recoverySalt: b64(recoverySalt),
         recoveryAuthHash: b64(authHash(s, recovery.authKey)),
         recoveryWrap: b64(wrapRecovery(s, recovery.wrapKey, vaultKey, vkVersion)),
+        roster,
+        rotationProof: b64(rotationProof(s, x.vaultKey, vaultKey, vkVersion)),
       },
     });
   } catch (err) {
@@ -75,6 +86,7 @@ export async function rotateVault(db: TenggoDb, x: Session, authKey: Uint8Array)
     for (const k of [recovery.master, recovery.wrapKey, recovery.authKey]) k.fill(0);
   }
 
+  await keepRoster(db, roster);
   const own = seals.find((d) => d.deviceId === x.device.deviceId)?.vkSeal ?? b64(sealVaultKey(s, vaultKey, x.keys.box.publicKey));
   const record: DeviceRecord = { ...x.device, vkSeal: own, vkVersion, recoveryKeyWrap: b64(wrapRecoveryKeyLocal(s, x.seed, recoveryKey, x.device.deviceId)), recoveryKeySavedAt: Date.now() };
   await setDevice(db, record);
@@ -104,6 +116,12 @@ export async function pickUpVaultKey(db: TenggoDb, x: Session): Promise<boolean>
     return false;
   }
   const vaultKey = openVaultKey(x.s, fromBase64Url(r.vkSeal), x.keys.box);
+  // Decision 95: the rotating device proved this key with the one held here; a key of the server's own has no proof.
+  if (!r.rotationProof || !checkRotationProof(x.s, x.vaultKey, vaultKey, r.vkVersion, fromBase64Url(r.rotationProof))) {
+    vaultKey.fill(0);
+    console.warn('Ignored a vault key without a valid rotation proof');
+    return false;
+  }
   const store = syncStore(db);
   for (const op of await store.outbox()) {
     if (op.vkVersion >= r.vkVersion) continue;

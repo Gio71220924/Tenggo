@@ -92,7 +92,7 @@ The list of devices the account trusts (decision 95). Only holders of the vault 
 | Encoding | UTF-8 `tenggo/roster/v1|vk=<vkVersion>|v=<version>`, then for each device, sorted by id in byte order, `
 <id>|<X25519 public key>|<Ed25519 public key>` with both keys base64url without padding |
 | MAC | BLAKE2b-256 (`crypto_generichash`), message = the encoding, key = the roster key. Compared in constant time |
-| Fields | A device id is 1 to 64 characters of `A-Z a-z 0-9 _ -`; each key is the canonical base64url of exactly 32 bytes; no id appears twice. A roster breaking any of these is not made and does not verify, so the encoding has one reading |
+| Fields | `version` and `vkVersion` are whole numbers from 1; a device id is 1 to 64 characters of `A-Z a-z 0-9 _ -`; each key is the canonical base64url of exactly 32 bytes; no id appears twice. A roster breaking any of these is not made and does not verify, so the encoding has one reading |
 | Version | Starts at 1 and goes up by one with every change (approval, removal, rotation). A device keeps the highest version it verified and ignores a lower one |
 | Key version | A roster is made under one vault key version; after a rotation the next roster is made under the new key |
 

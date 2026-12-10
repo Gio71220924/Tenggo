@@ -20,6 +20,7 @@ import {
 } from '@tenggo/core';
 import { setDevice, type DeviceRecord, type TenggoDb } from './db';
 import { openSession, sodium } from './session';
+import { markRosterBorn } from './roster';
 
 /** Keys made in step 1, kept in memory until the account exists. */
 export interface PendingAccount {
@@ -87,6 +88,8 @@ export async function finishAccount(db: TenggoDb, p: PendingAccount, accountId: 
     recoveryKeySavedAt: Date.now(),
   };
   await setDevice(db, record);
+  // Decision 96: a browser that joins now never takes the server's device list as its roster.
+  await markRosterBorn(db);
   openSession(s, record, p.seed);
   const shown = formatRecoveryKey(recoveryKeyText(p.recoveryKey));
   p.kek.fill(0);

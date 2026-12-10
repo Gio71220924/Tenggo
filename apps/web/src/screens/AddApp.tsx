@@ -20,6 +20,13 @@ export function AddApp({
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [query, setQuery] = useState('');
+  /** Apps added while the dialog is open: marked "Added by you" (decision 78). */
+  const [added, setAdded] = useState<string[]>([]);
+  const add = (name: string) => {
+    onAdd(name);
+    setAdded((a) => [...a, name]);
+    setQuery('');
+  };
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
@@ -44,8 +51,7 @@ export function AddApp({
         onKeyDown={(e) => {
           if (e.key === 'Enter' && name && !duplicate) {
             e.preventDefault();
-            onAdd(name);
-            setQuery('');
+            add(name);
           }
         }}
       />
@@ -53,10 +59,7 @@ export function AddApp({
         <button
           type="button"
           className={css.addRow}
-          onClick={() => {
-            onAdd(name);
-            setQuery('');
-          }}
+          onClick={() => add(name)}
         >
           {t('addApp.addWeb', { name })}
         </button>
@@ -69,6 +72,7 @@ export function AddApp({
               <label className={css.appRow}>
                 <input type="checkbox" checked={picked.includes(app)} onChange={() => onToggle(app)} />
                 {app}
+                {added.includes(app) ? <span className={`${ui.help} ${css.addedTag}`}>{t('addApp.addedByYou')}</span> : null}
               </label>
             </li>
           ))}

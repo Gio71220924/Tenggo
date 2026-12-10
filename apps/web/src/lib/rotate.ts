@@ -74,7 +74,7 @@ export async function rotateVault(db: TenggoDb, x: Session): Promise<string> {
   }
 
   const own = seals.find((d) => d.deviceId === x.device.deviceId)?.vkSeal ?? b64(sealVaultKey(s, vaultKey, x.keys.box.publicKey));
-  const record: DeviceRecord = { ...x.device, vkSeal: own, vkVersion, recoveryKeyWrap: b64(wrapRecoveryKeyLocal(s, x.seed, recoveryKey, x.device.deviceId)) };
+  const record: DeviceRecord = { ...x.device, vkSeal: own, vkVersion, recoveryKeyWrap: b64(wrapRecoveryKeyLocal(s, x.seed, recoveryKey, x.device.deviceId)), recoveryKeySavedAt: Date.now() };
   await setDevice(db, record);
   adoptVaultKey(x, record, vaultKey);
   // The server renumbered every item: start the local copy over from the server's.
@@ -101,7 +101,7 @@ export async function pickUpVaultKey(db: TenggoDb, x: Session): Promise<boolean>
     const moved = op.op === 'put' && op.nonce && op.ciphertext ? reseal(x, vaultKey, op, op.nonce, op.ciphertext, r.vkVersion) : {};
     await store.saveOp({ ...op, ...moved, vkVersion: r.vkVersion });
   }
-  const record: DeviceRecord = { ...x.device, vkSeal: r.vkSeal, vkVersion: r.vkVersion, recoveryKeyWrap: null };
+  const record: DeviceRecord = { ...x.device, vkSeal: r.vkSeal, vkVersion: r.vkVersion, recoveryKeyWrap: null, recoveryKeySavedAt: null };
   await setDevice(db, record);
   adoptVaultKey(x, record, vaultKey);
   return true;

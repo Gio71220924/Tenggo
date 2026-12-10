@@ -351,3 +351,8 @@
   height: 20px;
   accent-color: var(--color-accent);
 }
+
+/* "Added by you" at the end of a row the user just added (decision 78). */
+.addedTag {
+  margin-left: auto;
+}

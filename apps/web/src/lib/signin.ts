@@ -17,7 +17,7 @@ import {
   type Sodium,
 } from '@tenggo/core';
 import { request } from './api';
-import { setDevice, type DeviceRecord, type TenggoDb } from './db';
+import { getDevice, setDevice, wipeLocal, type DeviceRecord, type TenggoDb } from './db';
 import { openSession, sodium } from './session';
 
 export interface Waiting {
@@ -85,6 +85,8 @@ export async function finishApproval(db: TenggoDb, w: Waiting, vkSeal: string, v
   };
   // The session now owns the seed and device keys; only kek is left to clear.
   openSession(w.s, record, w.seed);
+  // Switch (decision 77): another account's device and data on this browser go before the new one is stored.
+  if (await getDevice(db)) await wipeLocal(db);
   await setDevice(db, record);
   w.kek.fill(0);
   waiting = null;

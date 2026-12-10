@@ -21,6 +21,8 @@ export interface DeviceRecord {
   vkVersion: number;
   /** The recovery key copy kept by the setup browser (decision 39). */
   recoveryKeyWrap: string | null;
+  /** When that copy was made (unix ms), for "Saved {date}" in Settings (decision 79). Absent on older records. */
+  recoveryKeySavedAt?: number | null;
 }
 
 interface Meta {

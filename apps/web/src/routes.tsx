@@ -61,7 +61,7 @@ function Root() {
   if (phase === 'loading') return null;
   // A browser with no device: Setup, or sign in as a new browser and wait for approval (milestone 5).
   if (phase === 'setup' && !['/setup', '/unlock', '/approve', '/recover', '/deleted'].includes(pathname)) return <Navigate to="/setup" replace />;
-  if (phase === 'locked' && !['/unlock', '/recover'].includes(pathname)) return <Navigate to="/unlock" replace />;
+  if (phase === 'locked' && !['/unlock', '/recover', '/approve'].includes(pathname)) return <Navigate to="/unlock" replace />;
   if ((phase === 'locked' || phase === 'setup') && pathname === '/unlock') return <Unlock autoLockMinutes={minutes} />;
   if (phase === 'unlocked' && ['/unlock', '/setup', '/recover', '/'].includes(pathname)) return <Navigate to="/today" replace />;
   return <Outlet />;

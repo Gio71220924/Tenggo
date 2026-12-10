@@ -8,6 +8,8 @@ import { db, loadDevices, setAutoLockMinutes, setDeviceState, useApp } from '../
 import { t } from '../i18n';
 import { AUTO_LOCK_CHOICES } from '../lib/autolock';
 import { ago, dayTime } from '../lib/dates';
+
+const dayMonth = (ms: number) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(ms));
 import { setDevice } from '../lib/db';
 import { install, useInstall } from '../lib/install';
 import { addPasskey, passkeysAvailable } from '../lib/passkey';
@@ -125,7 +127,12 @@ export function Settings() {
             </span>
           </Link>
           <Link to="/settings/recovery-key" className={`${css.row} ${css.link}`}>
-            <span className={css.rowLabel}>{t('settings.recoveryKey')}</span>
+            <span className={css.rowText}>
+              <span className={css.rowLabel}>{t('settings.recoveryKey')}</span>
+              {device.recoveryKeyWrap && device.recoveryKeySavedAt ? (
+                <span className={ui.help}>{t('settings.savedOn', { date: dayMonth(device.recoveryKeySavedAt) })}</span>
+              ) : null}
+            </span>
             <span className={css.chevron} aria-hidden="true">
               ›
             </span>

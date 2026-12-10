@@ -15,7 +15,10 @@ import ui from '../ui.module.css';
 import css from './Unlock.module.css';
 
 export function Unlock({ autoLockMinutes }: { autoLockMinutes: number }) {
-  const { device } = useApp();
+  const { device: stored } = useApp();
+  /** Switch (decision 77): this browser's account steps aside for the new-browser form until another device approves. */
+  const [switching, setSwitching] = useState(false);
+  const device = switching ? null : stored;
   const navigate = useNavigate();
   const expiredNote = (useLocation().state as { expired?: boolean } | null)?.expired === true;
   const now = useNow();
@@ -112,6 +115,9 @@ export function Unlock({ autoLockMinutes }: { autoLockMinutes: number }) {
                 <span className={ui.help}>{t('lock.web.signedInAs', { email: '' }).trim()}</span>
                 <span className={css.email}>{device.email}</span>
               </span>
+              <button type="button" className={ui.text} onClick={() => setSwitching(true)}>
+                {t('lock.web.switch')}
+              </button>
             </div>
           ) : (
             <Field
@@ -153,6 +159,11 @@ export function Unlock({ autoLockMinutes }: { autoLockMinutes: number }) {
           <button type="submit" className={hasPasskey ? ui.secondary : ui.primary} disabled={!passphrase || (!device && !email.trim()) || waiting || busy}>
             {t('lock.web.unlock')}
           </button>
+          {switching ? (
+            <button type="button" className={ui.secondary} onClick={() => setSwitching(false)}>
+              {t('common.cancel')}
+            </button>
+          ) : null}
         </form>
 
         <ul className={`${ui.card} ${css.notes}`}>

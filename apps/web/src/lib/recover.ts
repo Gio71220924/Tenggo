@@ -87,6 +87,7 @@ export async function recover(db: TenggoDb, email: string, keyText: string, pass
     vkSeal,
     vkVersion: start.vkVersion,
     recoveryKeyWrap: b64(wrapRecoveryKeyLocal(s, seed, newKey, deviceId)),
+    recoveryKeySavedAt: Date.now(),
   };
   await setDevice(db, record);
   openSession(s, record, seed);
@@ -115,7 +116,7 @@ export async function revealRecoveryKey(db: TenggoDb, x: Session, passphrase: st
       await request(RecoveryStartResponse, 'POST', '/v1/recovery/start', { body: { email: device.email, recoveryAuthKey: base64UrlNoPad(r.authKey) } });
     } catch (err) {
       if (!(err instanceof ApiError && err.status === 401)) throw err;
-      x.device = { ...device, recoveryKeyWrap: null };
+      x.device = { ...device, recoveryKeyWrap: null, recoveryKeySavedAt: null };
       await setDevice(db, x.device);
       return null;
     } finally {

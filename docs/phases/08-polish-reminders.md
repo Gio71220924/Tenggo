@@ -68,7 +68,7 @@ One commit each, code and its tests together, pushed after each:
 
 - [x] 08.1 `docs: plan pre-uat polish and web reminders` (decisions A to K, `en.json` keys, decision B in `docs/deploy.md`)
 - [x] 08.2 `fix(web): keep today in step with other devices`
-- [ ] 08.3 `feat(web): add switch account, added-by-you and the recovery key date`
+- [x] 08.3 `feat(web): add switch account, added-by-you and the recovery key date`
 - [ ] 08.4 `feat(api): store reminder subscriptions and sign web pushes`
 - [ ] 08.5 `feat(api): send due reminders from a 15-minute cron`
 - [ ] 08.6 `feat(web): turn on daily reminders in settings` (sets `Status: done`)

@@ -84,6 +84,7 @@ export async function finishAccount(db: TenggoDb, p: PendingAccount, accountId: 
     vkSeal: p.body.device.vkSeal,
     vkVersion: 1,
     recoveryKeyWrap: base64UrlNoPad(wrapRecoveryKeyLocal(s, p.seed, p.recoveryKey, deviceId)),
+    recoveryKeySavedAt: Date.now(),
   };
   await setDevice(db, record);
   openSession(s, record, p.seed);

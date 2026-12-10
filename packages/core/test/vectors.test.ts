@@ -14,6 +14,12 @@ import {
   formatApprovalCode,
   formatKeyCheck,
   keyCheck,
+  fromBase64Url,
+  checkRotationProof,
+  makeRoster,
+  rosterEncoding,
+  rotationProof,
+  verifyRoster,
   formatRecoveryKey,
   loadSodium,
   loginMessage,
@@ -217,5 +223,53 @@ describe('server-side secrets', () => {
 
   it('email code hash', () => {
     expect(hex(emailCodeHash(s, b(c.secret), c.email, c.code))).toBe(c.hash);
+  });
+});
+
+describe('device roster and rotation proof (§9, §10)', () => {
+  const vaultKey = () => b(V.itemEncryption.vaultKey);
+  const r = () => ({ version: V.roster.version, vkVersion: V.roster.vkVersion, devices: [...V.roster.devices].reverse() });
+
+  it('makes the roster MAC from the vector, devices sorted by id', () => {
+    expect(rosterEncoding(r())).toBe(V.roster.encoding);
+    const roster = makeRoster(s, vaultKey(), r());
+    expect(roster.devices.map((d) => d.id)).toEqual(V.roster.devices.map((d) => d.id));
+    expect(Buffer.from(fromBase64Url(roster.mac)).toString('hex')).toBe(V.roster.mac.value);
+    expect(verifyRoster(s, vaultKey(), roster)).toBe(true);
+  });
+
+  it('rejects a roster changed anywhere, made under another key, or with a device twice', () => {
+    const roster = makeRoster(s, vaultKey(), r());
+    const other = vaultKey();
+    other[0] = (other[0] ?? 0) ^ 1;
+    expect(verifyRoster(s, other, roster)).toBe(false);
+    expect(verifyRoster(s, vaultKey(), { ...roster, version: roster.version + 1 })).toBe(false);
+    expect(verifyRoster(s, vaultKey(), { ...roster, vkVersion: roster.vkVersion + 1 })).toBe(false);
+    expect(verifyRoster(s, vaultKey(), { ...roster, devices: roster.devices.slice(1) })).toBe(false);
+    const [first, second] = roster.devices;
+    if (!first || !second) throw new Error('vector');
+    expect(verifyRoster(s, vaultKey(), { ...roster, devices: [first, { ...second, boxPublicKey: first.boxPublicKey }] })).toBe(false);
+    expect(verifyRoster(s, vaultKey(), { ...roster, devices: [first, first] })).toBe(false);
+    expect(verifyRoster(s, vaultKey(), { ...roster, mac: 'not-a-mac' })).toBe(false);
+    // One reading only: an id with a separator, or a key that isn't 32 canonical bytes, is refused both ways.
+    const odd = [{ ...first, id: `${first.id}|x` }, second];
+    expect(() => makeRoster(s, vaultKey(), { ...r(), devices: odd })).toThrow();
+    expect(verifyRoster(s, vaultKey(), { ...roster, devices: odd })).toBe(false);
+    expect(() => makeRoster(s, vaultKey(), { ...r(), devices: [{ ...first, signPublicKey: `${first.signPublicKey}
+x` }, second] })).toThrow();
+    expect(() => makeRoster(s, vaultKey(), { ...r(), devices: [{ ...first, boxPublicKey: first.boxPublicKey.slice(1) }, second] })).toThrow();
+  });
+
+  it('makes and checks the rotation proof from the vector', () => {
+    const newKey = b(V.rotationProof.newVaultKey);
+    const proof = rotationProof(s, vaultKey(), newKey, V.rotationProof.newVkVersion);
+    expect(Buffer.from(proof).toString('hex')).toBe(V.rotationProof.proof.value);
+    expect(checkRotationProof(s, vaultKey(), newKey, 2, proof)).toBe(true);
+    expect(checkRotationProof(s, vaultKey(), newKey, 3, proof)).toBe(false);
+    const forged = new Uint8Array(newKey);
+    forged[0] = (forged[0] ?? 0) ^ 1;
+    expect(checkRotationProof(s, vaultKey(), forged, 2, proof)).toBe(false);
+    expect(checkRotationProof(s, forged, newKey, 2, proof)).toBe(false);
+    expect(checkRotationProof(s, vaultKey(), newKey, 2, proof.slice(1))).toBe(false);
   });
 });

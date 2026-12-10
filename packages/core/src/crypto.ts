@@ -1,5 +1,5 @@
 // Every rule here is pinned by docs/crypto/crypto-spec.md (v1). Section numbers match it.
-import { base64UrlNoPad, concatBytes, utf8 } from './bytes';
+import { base64UrlNoPad, concatBytes, fromBase64Url, utf8 } from './bytes';
 import type { KeyPair, Sodium } from './sodium';
 
 const KEY_BYTES = 32;
@@ -307,6 +307,79 @@ export function keyCheck(s: Sodium, vaultKey: Uint8Array, vkVersion: number, req
 }
 
 export const formatKeyCheck = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
+
+// 9. Device roster and 10. rotation proof (decision 95): keyed BLAKE2b under subkeys of the vault key, so only the
+// vault key's holders can make them and a server can't add a device or hand out a key of its own.
+
+/** A trusted device; keys are base64url without padding. */
+export interface RosterDevice {
+  id: string;
+  boxPublicKey: string;
+  signPublicKey: string;
+}
+
+export interface Roster {
+  version: number;
+  vkVersion: number;
+  devices: RosterDevice[];
+  /** base64url, no padding. */
+  mac: string;
+}
+
+const byId = (a: RosterDevice, b: RosterDevice) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+const isKey = (k: string) => {
+  try {
+    const raw = fromBase64Url(k);
+    return raw.length === KEY_BYTES && base64UrlNoPad(raw) === k;
+  } catch {
+    return false;
+  }
+};
+
+/** Keeps the encoding unambiguous: plain ids, canonical 32-byte keys, no device twice (crypto-spec §9). */
+const wellFormed = (devices: RosterDevice[]) =>
+  devices.every((d) => /^[A-Za-z0-9_-]{1,64}$/.test(d.id) && isKey(d.boxPublicKey) && isKey(d.signPublicKey)) && new Set(devices.map((d) => d.id)).size === devices.length;
+
+function vaultSubkeyHash(s: Sodium, vaultKey: Uint8Array, id: 1 | 2, message: Uint8Array): Uint8Array {
+  const key = s.crypto_kdf_derive_from_key(KEY_BYTES, id, 'tenggoVK', vaultKey);
+  try {
+    return s.crypto_generichash(KEY_BYTES, message, key);
+  } finally {
+    key.fill(0);
+  }
+}
+
+/** crypto-spec §9: the bytes the MAC covers. Devices sorted by id. */
+export const rosterEncoding = (r: Omit<Roster, 'mac'>) =>
+  `tenggo/roster/v1|vk=${r.vkVersion}|v=${r.version}` + [...r.devices].sort(byId).map((d) => `
+${d.id}|${d.boxPublicKey}|${d.signPublicKey}`).join('');
+
+const rosterMac = (s: Sodium, vaultKey: Uint8Array, r: Omit<Roster, 'mac'>) => vaultSubkeyHash(s, vaultKey, 1, utf8(rosterEncoding(r)));
+
+export function makeRoster(s: Sodium, vaultKey: Uint8Array, r: Omit<Roster, 'mac'>): Roster {
+  if (!wellFormed(r.devices)) throw new Error('Malformed roster');
+  const devices = [...r.devices].sort(byId);
+  return { version: r.version, vkVersion: r.vkVersion, devices, mac: base64UrlNoPad(rosterMac(s, vaultKey, { ...r, devices })) };
+}
+
+/** True only for a well-formed roster made under this vault key. */
+export function verifyRoster(s: Sodium, vaultKey: Uint8Array, r: Roster): boolean {
+  if (!wellFormed(r.devices)) return false;
+  try {
+    const mac = fromBase64Url(r.mac);
+    return mac.length === KEY_BYTES && s.memcmp(mac, rosterMac(s, vaultKey, r));
+  } catch {
+    return false;
+  }
+}
+
+/** crypto-spec §10, made with the old vault key. */
+export const rotationProof = (s: Sodium, oldVaultKey: Uint8Array, newVaultKey: Uint8Array, newVkVersion: number) =>
+  vaultSubkeyHash(s, oldVaultKey, 2, concatBytes(utf8(`tenggo/rotation/v1|vk=${newVkVersion}|`), s.crypto_generichash(KEY_BYTES, newVaultKey, null)));
+
+export const checkRotationProof = (s: Sodium, oldVaultKey: Uint8Array, newVaultKey: Uint8Array, newVkVersion: number, proof: Uint8Array) =>
+  proof.length === KEY_BYTES && s.memcmp(proof, rotationProof(s, oldVaultKey, newVaultKey, newVkVersion));
 
 // 7. Signatures
 

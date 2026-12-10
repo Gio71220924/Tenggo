@@ -64,7 +64,7 @@ Standing rules:
 One commit each, code and its tests together, pushed after each:
 
 - [x] 10.1 `docs: specify the device roster and rotation proof` (crypto-spec §9 and §10, vectors, decisions J to M)
-- [ ] 10.2 `feat(core): add the device roster and rotation proof`
+- [x] 10.2 `feat(core): add the device roster and rotation proof`
 - [ ] 10.3 `feat(api): store the roster and the rotation proof`
 - [ ] 10.4 `feat(web): seal rotations to the verified roster and check rotation proofs`
 - [ ] 10.5 `test(api): force the approval and recovery races` (and decision L in the docs; sets `Status: done`)

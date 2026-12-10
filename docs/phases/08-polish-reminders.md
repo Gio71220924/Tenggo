@@ -1,6 +1,6 @@
 # Phase 08 — Pre-UAT polish and web reminders (`apps/web`, `apps/api`)
 
-Status: in-progress
+Status: done
 
 ## Goal
 
@@ -48,19 +48,21 @@ All approved by the owner as recommended (2026-12-10); recorded in `docs/decisio
 
 ## Acceptance criteria
 
-- [ ] Today open on one browser shows an entry changed on another after the next sync, when nothing is being typed; two browsers editing the same day end with a merged entry, not one overwriting the other.
-- [ ] Switch on Unlock signs in to another account after approval and leaves none of the first account's data in this browser.
-- [ ] Add app marks apps just added with "Added by you"; Settings shows "Saved {date}" on the browser that holds the recovery key copy.
-- [ ] Turning Daily Reminder on subscribes this browser and stores its schedule; off removes it; a browser that can't subscribe says why.
-- [ ] The cron sends a reminder only on a chosen day, within 15 minutes after the chosen local time, once per day, not after an entry was written that day, and drops endpoints the push service reports gone; tested with a fake clock and a fake push service.
-- [ ] The push request is signed with VAPID and carries no body; the API accepts only known push service endpoints.
-- [ ] Removing a device or deleting the account removes its reminder rows.
+- [x] Today open on one browser shows an entry changed on another after the next sync, when nothing is being typed; two browsers editing the same day end with a merged entry, not one overwriting the other.
+- [x] Switch on Unlock signs in to another account after approval and leaves none of the first account's data in this browser.
+- [x] Add app marks apps just added with "Added by you"; Settings shows "Saved {date}" on the browser that holds the recovery key copy.
+- [x] Turning Daily Reminder on subscribes this browser and stores its schedule; off removes it; a browser that can't subscribe says why.
+- [x] The cron sends a reminder only on a chosen day, within 15 minutes after the chosen local time, once per day, not after an entry was written that day, and drops endpoints the push service reports gone; tested with a fake clock and a fake push service.
+- [x] The push request is signed with VAPID and carries no body; the API accepts only known push service endpoints.
+- [x] Removing a device or deleting the account removes its reminder rows.
 
 Standing rules:
 
-- [ ] No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs, emails or pushes.
-- [ ] All UI text comes from `docs/strings/en.json` keys.
-- [ ] Types check and lint pass in every package.
+- [x] No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs, emails or pushes.
+- [x] All UI text comes from `docs/strings/en.json` keys.
+- [x] Types check and lint pass in every package.
+
+Verified 2026-12-10: `e2e/today-sync.spec.ts`, `polish.spec.ts`, `reminders.spec.ts` (a stand-in push service; the full Chromium build, since the headless shell refuses notifications), `apps/api/test/reminders.test.ts` and `reminders-cron.test.ts` (fake clock and push service), `packages/core/test/push.test.ts`, plus `pnpm test`, `pnpm typecheck` and `pnpm lint`. A real notification on a phone is part of the owner's UAT.
 
 ## Steps
 
@@ -71,4 +73,4 @@ One commit each, code and its tests together, pushed after each:
 - [x] 08.3 `feat(web): add switch account, added-by-you and the recovery key date`
 - [x] 08.4 `feat(api): store reminder subscriptions and sign web pushes`
 - [x] 08.5 `feat(api): send due reminders from a 15-minute cron`
-- [ ] 08.6 `feat(web): turn on daily reminders in settings` (sets `Status: done`)
+- [x] 08.6 `feat(web): turn on daily reminders in settings` (sets `Status: done`)

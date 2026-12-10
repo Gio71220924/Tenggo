@@ -111,7 +111,8 @@ const serviceWorker = (): Plugin => ({
     const version = createHash('sha256').update(String(html.source)).digest('hex').slice(0, 16);
     const source = readFileSync(new URL('./sw.js', import.meta.url), 'utf8')
       .replace('/* __SHELL__ */ []', JSON.stringify(shell))
-      .replace('__VERSION__', version);
+      .replace('__VERSION__', version)
+      .replace("/* __REMINDER__ */ { title: '', body: '' }", JSON.stringify({ title: en.notifications.reminderTitle, body: en.notifications.reminderBody }));
     this.emitFile({ type: 'asset', fileName: 'sw.js', source });
   },
 });

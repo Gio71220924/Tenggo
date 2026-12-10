@@ -17,6 +17,7 @@ import { currentSession } from '../lib/session';
 import { useNow } from '../ui';
 import ui from '../ui.module.css';
 import { ApproveDevice } from './ApproveDevice';
+import { RemindersGroup } from './Reminders';
 import { RemoveDevice } from './RemoveDevice';
 import css from './Settings.module.css';
 import { SyncStatus } from './Shell';
@@ -171,6 +172,8 @@ export function Settings() {
         ) : null}
         <p className={`${ui.help} ${css.footer}`}>{t('settings.devicesFooterWeb')}</p>
       </section>
+
+      <RemindersGroup />
 
       {installMode ? (
         <section className={css.group} aria-labelledby="app">

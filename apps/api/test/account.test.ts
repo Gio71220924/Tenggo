@@ -2,7 +2,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { ItemVersionResponse, LoginResponse, PreloginResponse, RecoveryCompleteResponse, RecoveryStartResponse, RotateResponse, approvalMessage, fromBase64Url, randomBytes, sha256 } from '@tenggo/core/server';
-import { b64, errorOf, harness, kdfParams, login, newDevice, parse, rand, signUp, tokenFor, type Harness, type TestAccount } from './helpers';
+import { b64, errorOf, harness, nextRoster, kdfParams, login, newDevice, parse, rand, signUp, tokenFor, type Harness, type TestAccount } from './helpers';
 
 const uuid4 = () => crypto.randomUUID();
 const put = (h: Harness, token: string, id: string, baseVersion: number, vkVersion = 1) =>
@@ -11,7 +11,7 @@ const put = (h: Harness, token: string, id: string, baseVersion: number, vkVersi
 async function approve(h: Harness, token: string, approver: TestAccount, requestId: string) {
   const vkSeal = rand(80);
   const signature = b64(await approver.device.sign(approvalMessage(requestId, 1, fromBase64Url(vkSeal))));
-  expect((await h.call('POST', `/v1/devices/${requestId}/approve`, { vkSeal, vkVersion: 1, signature }, { token })).status).toBe(200);
+  expect((await h.call('POST', `/v1/devices/${requestId}/approve`, { vkSeal, vkVersion: 1, signature, roster: await nextRoster(requestId) }, { token })).status).toBe(200);
 }
 
 /** A user with two active browsers and items a (v1), b (v2) and a tombstone c (v4). */
@@ -28,8 +28,10 @@ async function setup(h: Harness) {
   return { user, token, second, a, b, c };
 }
 
-const rotateBody = (user: { authKey: Uint8Array }, items: [string, number][], deviceIds: string[], vkVersion = 2) => ({
+const rotateBody = async (user: { authKey: Uint8Array; deviceId: string }, items: [string, number][], deviceIds: string[], vkVersion = 2) => ({
   authKey: b64(user.authKey),
+  roster: await nextRoster(user.deviceId, vkVersion),
+  rotationProof: rand(32),
   vkVersion,
   items: items.map(([id, baseVersion]) => ({ id, nonce: rand(24), ciphertext: rand(64), baseVersion })),
   seals: deviceIds.map((deviceId) => ({ deviceId, vkSeal: rand(80) })),
@@ -51,7 +53,7 @@ describe('vault rotation', () => {
   it('moves every live item and every active device to the new key in one go', async () => {
     const h = harness();
     const { user, token, second, a, b, c } = await setup(h);
-    const body = rotateBody(
+    const body = await rotateBody(
       user,
       [
         [a, 1],
@@ -76,7 +78,7 @@ describe('vault rotation', () => {
     const h = harness();
     const { user, token, second, a, b } = await setup(h);
     const before = await snapshot(user.accountId);
-    const body = { ...rotateBody(user, [[a, 1], [b, 2]], [user.deviceId, second.deviceId]), authKey: rand(32) };
+    const body = { ...(await rotateBody(user, [[a, 1], [b, 2]], [user.deviceId, second.deviceId])), authKey: rand(32) };
     expect(errorOf(await h.call('POST', '/v1/vault/rotate', body, { token }))).toEqual({ error: 'unauthorized' });
     expect(await snapshot(user.accountId)).toEqual(before);
   });
@@ -86,7 +88,7 @@ describe('vault rotation', () => {
     const { user, token, second, a, b } = await setup(h);
     const before = await snapshot(user.accountId);
     const devices = [user.deviceId, second.deviceId];
-    const stale = rotateBody(
+    const stale = await rotateBody(
       user,
       [
         [a, 1],
@@ -96,7 +98,7 @@ describe('vault rotation', () => {
     );
     expect(errorOf(await h.call('POST', '/v1/vault/rotate', stale, { token }))).toEqual({ error: 'conflict' });
     expect(await snapshot(user.accountId)).toEqual(before);
-    expect(errorOf(await h.call('POST', '/v1/vault/rotate', rotateBody(user, [[a, 1]], devices), { token }))).toEqual({ error: 'conflict' });
+    expect(errorOf(await h.call('POST', '/v1/vault/rotate', await rotateBody(user, [[a, 1]], devices), { token }))).toEqual({ error: 'conflict' });
     expect(await snapshot(user.accountId)).toEqual(before);
   });
 
@@ -108,15 +110,15 @@ describe('vault rotation', () => {
       [a, 1],
       [b, 2],
     ];
-    expect(errorOf(await h.call('POST', '/v1/vault/rotate', rotateBody(user, items, [user.deviceId]), { token }))).toEqual({ error: 'conflict' });
-    expect(errorOf(await h.call('POST', '/v1/vault/rotate', rotateBody(user, items, [user.deviceId, second.deviceId], 3), { token }))).toEqual({ error: 'conflict' });
+    expect(errorOf(await h.call('POST', '/v1/vault/rotate', await rotateBody(user, items, [user.deviceId]), { token }))).toEqual({ error: 'conflict' });
+    expect(errorOf(await h.call('POST', '/v1/vault/rotate', await rotateBody(user, items, [user.deviceId, second.deviceId], 3), { token }))).toEqual({ error: 'conflict' });
     expect(await snapshot(user.accountId)).toEqual(before);
   });
 
   it('never leaves items on two keys when a write races the rotation', async () => {
     const h = harness();
     const { user, token, second, a, b } = await setup(h);
-    const body = rotateBody(
+    const body = await rotateBody(
       user,
       [
         [a, 1],
@@ -136,7 +138,7 @@ describe('vault rotation', () => {
     const pending = await login(h, user, { ip: '198.51.100.9' });
     const vkSeal = rand(80);
     const signature = b64(await user.device.sign(approvalMessage(pending.deviceId, 1, fromBase64Url(vkSeal))));
-    const body = rotateBody(
+    const body = await rotateBody(
       user,
       [
         [a, 1],
@@ -144,7 +146,7 @@ describe('vault rotation', () => {
       ],
       [user.deviceId, second.deviceId],
     );
-    await Promise.all([h.call('POST', '/v1/vault/rotate', body, { token }), h.call('POST', `/v1/devices/${pending.deviceId}/approve`, { vkSeal, vkVersion: 1, signature }, { token })]);
+    await Promise.all([h.call('POST', '/v1/vault/rotate', body, { token }), h.call('POST', `/v1/devices/${pending.deviceId}/approve`, { vkSeal, vkVersion: 1, signature, roster: await nextRoster(pending.deviceId) }, { token })]);
     const vk = (await snapshot(user.accountId)).account?.[0]?.vk_version;
     const stale = await env.DB.prepare(`select count(*) as n from devices where account_id = ? and status = 'active' and vk_version != ?`).bind(user.accountId, vk).first<{ n: number }>();
     expect(stale?.n).toBe(0);

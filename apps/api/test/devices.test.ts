@@ -2,7 +2,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { DevicesResponse, StatusResponse, approvalMessage, fromBase64Url, statusMessage } from '@tenggo/core/server';
-import { START, b64, errorOf, harness, login, parse, rand, signUp, tokenFor, type Harness, type TestDevice } from './helpers';
+import { START, b64, errorOf, harness, nextRoster, login, parse, rand, signUp, tokenFor, type Harness, type TestDevice } from './helpers';
 
 const MINUTE = 60_000;
 
@@ -14,7 +14,7 @@ async function status(h: Harness, deviceId: string, device: TestDevice, t = Math
 async function approveBody(approver: TestDevice, requestId: string, vkVersion = 1) {
   const vkSeal = rand(80);
   const signature = b64(await approver.sign(approvalMessage(requestId, vkVersion, fromBase64Url(vkSeal))));
-  return { vkSeal, vkVersion, signature };
+  return { roster: await nextRoster(requestId, vkVersion), vkSeal, vkVersion, signature };
 }
 
 describe('sessions', () => {

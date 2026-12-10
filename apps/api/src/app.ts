@@ -8,6 +8,7 @@ import { authRoutes } from './auth';
 import { deviceRoutes } from './devices';
 import { itemRoutes } from './items';
 import { reminderRoutes } from './reminders';
+import { rosterRoutes } from './roster';
 import { MAX_ITEM_BYTES } from '@tenggo/core/server';
 import { HttpError, type AppEnv, type Deps } from './http';
 
@@ -36,6 +37,7 @@ export function createApp(deps: Deps) {
   app.route('/', itemRoutes(deps));
   app.route('/', accountRoutes(deps));
   app.route('/', reminderRoutes(deps));
+  app.route('/', rosterRoutes(deps));
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404));
   app.onError((err, c) => {

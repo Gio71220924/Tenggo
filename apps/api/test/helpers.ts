@@ -110,3 +110,12 @@ export async function tokenFor(h: Harness, deviceId: string, device: TestDevice)
   const signature = b64(await device.sign(loginMessage(deviceId, fromBase64Url(challenge))));
   return parse(TokenResponse, await h.call('POST', '/v1/auth/token', { deviceId, challenge, signature })).accessToken;
 }
+
+/**
+ * A roster the server takes next for the account of `deviceId` (decision 95). Its MAC is random: the server can't check
+ * one, only the version (stored + 1) and the key version.
+ */
+export async function nextRoster(deviceId: string, vkVersion = 1) {
+  const row = await env.DB.prepare('select a.roster_version as v from accounts a join devices d on d.account_id = a.id where d.id = ?').bind(deviceId).first<{ v: number }>();
+  return { version: (row?.v ?? 0) + 1, vkVersion, devices: [{ id: deviceId, boxPublicKey: rand(32), signPublicKey: rand(32) }], mac: rand(32) };
+}

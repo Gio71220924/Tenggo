@@ -127,16 +127,32 @@ export const DevicesResponse = z.strictObject({ devices: z.array(DeviceInfo) });
 
 /** Decision 22: query of GET /devices/:id/status. */
 export const StatusQuery = z.strictObject({ t: z.coerce.number().pipe(unix), sig: SIGNATURE });
+/**
+ * Decision 95: the device roster. The server stores it as is and only checks that each change moves its version up by
+ * one; devices check its MAC with the vault key (crypto-spec §9).
+ */
+export const RosterBody = z.strictObject({
+  version: z.int().min(1),
+  vkVersion,
+  devices: z.array(z.strictObject({ id: deviceId, boxPublicKey: KEY, signPublicKey: KEY })).min(1).max(50),
+  mac: HASH,
+});
+export const RosterResponse = z.strictObject({ roster: RosterBody.nullable() });
+export const PutRosterRequest = z.strictObject({ roster: RosterBody });
+
 export const StatusResponse = z.strictObject({
   status: z.enum(['pending', 'approved', 'denied', 'expired']),
   vkSeal: SEAL.optional(),
   vkVersion: vkVersion.optional(),
+  /** Decision 95: the proof of the rotation to `vkVersion`, when there was one (crypto-spec §10). */
+  rotationProof: HASH.optional(),
 });
 
-export const ApproveRequest = z.strictObject({ vkSeal: SEAL, vkVersion, signature: SIGNATURE });
+/** The approver's roster with the new device added (required once the web sends it, step 10.4). */
+export const ApproveRequest = z.strictObject({ vkSeal: SEAL, vkVersion, signature: SIGNATURE, roster: RosterBody.optional() });
 export const RemoveDeviceQuery = z.strictObject({ rotate: z.enum(['true', 'false']).optional() });
-/** Decision 92: removing a device needs the current passphrase's authKey too. */
-export const RemoveDeviceRequest = z.strictObject({ authKey: KEY });
+/** Decision 92: removing a device needs the current passphrase's authKey too; the roster without it, if it was listed. */
+export const RemoveDeviceRequest = z.strictObject({ authKey: KEY, roster: RosterBody.optional() });
 
 // Items
 
@@ -177,6 +193,9 @@ export const RotateRequest = z.strictObject({
   /** Decision 93: at most 20,000 items and 50 seals per rotation. */
   items: z.array(z.strictObject({ id: itemId, nonce: b64(24), ciphertext: b64Between(16, MAX_ITEM_BYTES), baseVersion: z.int().min(1) })).max(20_000),
   seals: z.array(z.strictObject({ deviceId, vkSeal: SEAL })).min(1).max(50),
+  /** Decision 95: the roster under the new key, and the proof made with the old one (required from step 10.4). */
+  roster: RosterBody.optional(),
+  rotationProof: HASH.optional(),
   /** Decision 67: every rotation comes with a new recovery key, since no browser holds the old one. */
   recoverySalt: SALT,
   recoveryAuthHash: HASH,

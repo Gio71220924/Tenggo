@@ -65,7 +65,7 @@ export function accountRoutes(deps: Deps) {
     const oldVk = account.vk_version;
     const newVk = body.vkVersion;
     await checkLimited(c, deps, 'stepup', accountId, body.authKey, account.auth_hash);
-    if (newVk !== oldVk + 1) throw fail(409, 'conflict');
+    if (newVk !== oldVk + 1 || (body.roster && body.roster.vkVersion !== newVk)) throw fail(409, 'conflict');
     const base = account.items_version;
     const now = deps.now();
     const db = c.env.DB;
@@ -89,14 +89,29 @@ export function accountRoutes(deps: Deps) {
              recovery_salt = ?7,
              recovery_auth_hash = ?8,
              items_version = ?2,
+             roster = coalesce(?9, roster),
+             roster_version = coalesce(?10, roster_version),
+             rotation_proof = ?11,
              vk_version = case when
-               items_version = ?3 and vk_version = ?4
+               items_version = ?3 and vk_version = ?4 and (?10 is null or roster_version = ?10 - 1)
                and (select count(*) from items where account_id = ?5 and deleted = 0 and vk_version != ?6) = 0
                and (select count(*) from devices where account_id = ?5 and status = 'active' and (vk_version is null or vk_version != ?6)) = 0
              then ?6 else null end
            where id = ?5`,
         )
-        .bind(body.recoveryWrap, base + body.items.length, base, oldVk, accountId, newVk, body.recoverySalt, body.recoveryAuthHash),
+        .bind(
+          body.recoveryWrap,
+          base + body.items.length,
+          base,
+          oldVk,
+          accountId,
+          newVk,
+          body.recoverySalt,
+          body.recoveryAuthHash,
+          body.roster ? JSON.stringify(body.roster) : null,
+          body.roster?.version ?? null,
+          body.rotationProof ?? null,
+        ),
     ];
     try {
       await db.batch(statements);

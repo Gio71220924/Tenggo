@@ -155,14 +155,15 @@ Eighteen endpoints under `/v1`, all JSON over HTTPS. "Session" means a valid acc
 | POST | `/auth/login` | `authKey` | Register a new device as pending, or re-login a known one |
 | POST | `/auth/token` | Device signature | Exchange a signed challenge for a 15-minute token |
 | GET | `/devices` | Session | List devices and pending requests |
-| GET | `/devices/:id/status` | Pending device signature | Poll approval; returns the vault key seal once approved |
-| POST | `/devices/:id/approve` | Session | Upload the vault key sealed to the new device, signed by the approver |
+| GET | `/devices/:id/status` | Pending device signature | Poll approval; returns the vault key seal once approved, and the last rotation's proof (decision 95) |
+| POST | `/devices/:id/approve` | Session | Upload the vault key sealed to the new device, signed by the approver, with the roster that adds it (decision 95) |
 | POST | `/devices/:id/deny` | Session | Reject a pending request |
-| DELETE | `/devices/:id` | Session + current `authKey` (decision 92) | Remove a device; optional `rotate` flag |
+| DELETE | `/devices/:id` | Session + current `authKey` (decision 92) | Remove a device; optional `rotate` flag; the roster without it (decision 95) |
+| GET, PUT | `/roster` | Session | The device roster (decision 95): opaque to the server, which only takes the stored version + 1 under the current key version |
 | GET | `/items?since=<version>` | Session | Pull changes after a cursor |
 | PUT | `/items/:id` | Session | Create or update with `baseVersion`; 409 on conflict |
 | DELETE | `/items/:id` | Session | Tombstone an item |
-| POST | `/vault/rotate` | Session + current `authKey` (decision 92) | Atomic batch: re-encrypted items, new seals, new recovery wrap with the new recovery key's salt and auth hash (decision 67) |
+| POST | `/vault/rotate` | Session + current `authKey` (decision 92) | Atomic batch: re-encrypted items, new seals, new recovery wrap with the new recovery key's salt and auth hash (decision 67), the new roster and the rotation proof (decision 95) |
 | PUT | `/account/passphrase` | Session + old `authKey` | New salt and auth hash |
 | POST | `/recovery/start`, `/recovery/complete` | Recovery auth key | Release the recovery wrap, then set a new passphrase and recovery wrap |
 | DELETE | `/account` | Session + fresh `authKey` | Delete everything |

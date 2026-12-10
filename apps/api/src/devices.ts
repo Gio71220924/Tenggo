@@ -15,6 +15,7 @@ import {
 } from '@tenggo/core/server';
 import { checkLimited } from './account';
 import { securityEmail } from './alerts';
+import { rosterUpdate } from './roster';
 import { securityEvent } from './auth';
 import { fail, readJson, readQuery, seconds, send, type AppEnv, type Deps } from './http';
 import { requireSession } from './session';
@@ -82,7 +83,9 @@ export function deviceRoutes(deps: Deps) {
     if (!d || !(await checkStatusSignature(fromBase64Url(d.ed25519_pub), id, t, fromBase64Url(sig)))) throw fail(401, 'unauthorized');
     if (d.status === 'removed') throw fail(401, 'device_removed');
     if (d.status === 'active' && d.vk_seal !== null && d.vk_version !== null) {
-      return send(c, StatusResponse, { status: 'approved', vkSeal: d.vk_seal, vkVersion: d.vk_version });
+      const account = await c.env.DB.prepare('select vk_version, rotation_proof from accounts where id = ?').bind(d.account_id).first<{ vk_version: number; rotation_proof: string | null }>();
+      const proof = account?.vk_version === d.vk_version && account.rotation_proof ? { rotationProof: account.rotation_proof } : {};
+      return send(c, StatusResponse, { status: 'approved', vkSeal: d.vk_seal, vkVersion: d.vk_version, ...proof });
     }
     if (d.status === 'denied') return send(c, StatusResponse, { status: 'denied' });
     return send(c, StatusResponse, { status: (d.expires_at ?? 0) > now ? 'pending' : 'expired' });
@@ -105,7 +108,10 @@ export function deviceRoutes(deps: Deps) {
     if (!signed) throw fail(400, 'bad_signature');
     // Decision 93: commits only while the account is still at the key version checked above, so a rotation that lands
     // in between can't leave this device active with a stale seal.
-    const [update] = await c.env.DB.batch([
+    if (body.roster && body.roster.vkVersion !== body.vkVersion) throw fail(400, 'bad_request');
+    let update: D1Result | undefined;
+    try {
+      [update] = await c.env.DB.batch([
       c.env.DB.prepare(
         `update devices set status = 'active', vk_seal = ?, vk_version = ?, expires_at = null
          where id = ? and status = 'pending' and (select vk_version from accounts where id = ?) = ?`,
@@ -116,7 +122,12 @@ export function deviceRoutes(deps: Deps) {
         id,
         now,
       ),
+      // Decision 95: the approver's roster with this device, in the same batch.
+      ...(body.roster ? [rosterUpdate(c.env.DB, accountId, body.roster)] : []),
     ]);
+    } catch {
+      throw fail(409, 'conflict');
+    }
     if (update?.meta.changes !== 1) {
       const current = await c.env.DB.prepare('select vk_version from accounts where id = ?').bind(accountId).first<{ vk_version: number }>();
       throw fail(409, current?.vk_version !== body.vkVersion ? 'vault_rotated' : 'conflict');
@@ -145,14 +156,21 @@ export function deviceRoutes(deps: Deps) {
     await checkLimited(c, deps, 'stepup', accountId, body.authKey, account.auth_hash);
     const target = await ownDevice(c.env.DB, accountId, id);
     if (!target) throw fail(404, 'not_found');
+    if (body.roster && body.roster.devices.some((d) => d.id === id)) throw fail(400, 'bad_request');
     if (target.status !== 'removed') {
-      await c.env.DB.batch([
+      const roster = body.roster ? [rosterUpdate(c.env.DB, accountId, body.roster)] : [];
+      try {
+        await c.env.DB.batch([
+        ...roster,
         c.env.DB.prepare('delete from reminders where device_id = ?').bind(id),
         c.env.DB.prepare(
           `update devices set status = 'removed', vk_seal = null, challenge = null, challenge_expires_at = null, push_token = null, expires_at = null where id = ?`,
         ).bind(id),
         securityEvent(c.env.DB, accountId, rotate === 'true' ? 'device_removed_rotate' : 'device_removed', id, deps.now()),
       ]);
+      } catch {
+        throw fail(409, 'conflict');
+      }
     }
     return send(c, Ok, { ok: true });
   });

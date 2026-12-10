@@ -19,7 +19,7 @@ import {
 import V from '../../../docs/crypto/test-vectors.json';
 import en from '../../../docs/strings/en.json';
 import { createApp, type EmailMessage } from '../src/app';
-import { b64, codeFrom, harness, kdfParams, login, newDevice, parse, rand, signUp, tokenFor } from './helpers';
+import { b64, codeFrom, harness, nextRoster, kdfParams, login, newDevice, parse, rand, signUp, tokenFor } from './helpers';
 
 const ALERTS = ['newDevice', 'deviceApproved', 'passphraseChanged', 'recoveryUsed', 'accountDeleted'] as const;
 
@@ -81,7 +81,7 @@ describe('end-to-end', () => {
       const statusUrl = `/v1/devices/${second.deviceId}/status?t=${t}&sig=${b64(await second.device.sign(statusMessage(second.deviceId, t)))}`;
       hit('GET /devices/:id/status', (await h.call('GET', statusUrl)).status, 200);
       const vkSeal = rand(80);
-      const approval = { vkSeal, vkVersion: 1, signature: b64(await user.device.sign(approvalMessage(second.deviceId, 1, fromBase64Url(vkSeal)))) };
+      const approval = { vkSeal, vkVersion: 1, signature: b64(await user.device.sign(approvalMessage(second.deviceId, 1, fromBase64Url(vkSeal)))), roster: await nextRoster(second.deviceId) };
       hit('POST /devices/:id/approve', (await h.call('POST', `/v1/devices/${second.deviceId}/approve`, approval, { token })).status, 200);
       expect(parse(StatusResponse, await h.call('GET', statusUrl)).status).toBe('approved');
       const third = await login(h, user);
@@ -101,6 +101,8 @@ describe('end-to-end', () => {
       const devices = parse(DevicesResponse, await h.call('GET', '/v1/devices', undefined, { token })).devices.filter((d) => d.status === 'active');
       const rotate = {
         authKey: b64(user.authKey),
+        roster: await nextRoster(user.deviceId, 2),
+        rotationProof: rand(32),
         vkVersion: 2,
         items: [{ id: entryId, nonce: rand(24), ciphertext: rand(200), baseVersion: parse(ItemVersionResponse, put).version }],
         seals: devices.map((d) => ({ deviceId: d.id, vkSeal: rand(80) })),

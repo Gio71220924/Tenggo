@@ -131,7 +131,7 @@ describe('api and sync', () => {
 });
 
 describe('rollback guard (decision 89)', () => {
-  it('keeps an older copy, and a deleted item served again, out of the local store', async () => {
+  async function setUp() {
     const db = freshDb();
     const { record } = await device();
     const x = await unlockWithPassphrase(record, PASSPHRASE);
@@ -140,18 +140,47 @@ describe('rollback guard (decision 89)', () => {
       const sealed = encryptItem(x.s, x.vaultKey, { id, kind: 'entry', vkVersion: 1, schema: 1 }, JSON.stringify({ ...SAMPLE, editedAt }));
       return { id, kind: 'entry' as const, vkVersion: 1, nonce: base64UrlNoPad(sealed.nonce), ciphertext: base64UrlNoPad(sealed.ciphertext), version, updatedAt: version, deleted: false };
     };
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    return { db, x, copy };
+  }
+
+  it('keeps an older copy, a deleted item served again, and an unreadable copy out of the local store', async () => {
+    const { db, copy } = await setUp();
     const a = crypto.randomUUID();
     const b = crypto.randomUUID();
+    const c = crypto.randomUUID();
     const pages = [
       [copy(a, '2026-12-01T10:00:00+07:00', 2), copy(b, '2026-12-01T09:00:00+07:00', 3)],
       [{ ...copy(b, '2026-12-01T09:00:00+07:00', 4), nonce: null, ciphertext: null, deleted: true }],
-      [copy(a, '2026-12-01T09:00:00+07:00', 5), copy(b, '2026-12-01T09:00:00+07:00', 6)],
+      [copy(a, '2026-12-01T09:00:00+07:00', 5), copy(b, '2026-12-01T09:00:00+07:00', 6), { ...copy(c, '2026-12-01T09:00:00+07:00', 7), ciphertext: base64UrlNoPad(new Uint8Array(64)) }],
     ];
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ items: pages.shift() ?? [], cursor: 9, more: false })));
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     for (let i = 0; i < 3; i++) expect(await syncNow(db)).toBe('synced');
     expect((await db.items.get(a))?.version).toBe(2);
     expect((await db.items.get(b))?.deleted).toBe(true);
-    expect(console.warn).toHaveBeenCalledWith('Ignored an older copy of an item');
+    expect(await db.items.get(c)).toBeUndefined();
+    expect(console.warn).toHaveBeenCalledWith('Ignored an older or unreadable copy of an item');
+  });
+
+  it('puts a local change on top of a stale copy that a conflict brings, without merging it', async () => {
+    const { db, x, copy } = await setUp();
+    const a = crypto.randomUUID();
+    const pages = [[copy(a, '2026-12-01T10:00:00+07:00', 2)]];
+    const puts: { baseVersion: number; ciphertext: string }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        if (init?.method !== 'PUT') return Response.json({ items: pages.shift() ?? [], cursor: 9, more: false });
+        puts.push(JSON.parse(String(init.body)) as { baseVersion: number; ciphertext: string });
+        return puts.length === 1 ? Response.json({ error: 'conflict', current: copy(a, '2026-12-01T09:00:00+07:00', 3) }, { status: 409 }) : Response.json({ version: 4 });
+      }),
+    );
+    expect(await syncNow(db)).toBe('synced');
+    await saveEntry(db, x, { id: a, baseVersion: 2 }, { ...SAMPLE, editedAt: '2026-12-01T11:00:00+07:00' });
+    expect(await syncNow(db)).toBe('synced');
+    expect(await syncNow(db)).toBe('synced');
+    expect(puts.map((p) => p.baseVersion)).toEqual([2, 3]);
+    expect(puts[1]?.ciphertext).toBe(puts[0]?.ciphertext);
+    expect((await db.items.get(a))?.version).toBe(4);
   });
 });

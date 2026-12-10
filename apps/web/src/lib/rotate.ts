@@ -24,7 +24,7 @@ import {
 } from '@tenggo/core';
 import { request } from './api';
 import { setDevice, setMeta, syncStore, type DeviceRecord, type TenggoDb } from './db';
-import { accessToken, adoptVaultKey, type Session } from './session';
+import { accessToken, adoptVaultKey, currentSession, type Session } from './session';
 
 /** Changes are still queued after a sync, so a rotation would race them (decision 61). */
 export class OutboxNotEmpty extends Error {}
@@ -94,6 +94,8 @@ export async function pickUpVaultKey(db: TenggoDb, x: Session): Promise<boolean>
   const t = Math.floor(Date.now() / 1000);
   const sig = base64UrlNoPad(signStatus(x.s, x.keys.sign.privateKey, x.device.deviceId, t));
   const r = await request(StatusResponse, 'GET', `/v1/devices/${x.device.deviceId}/status?t=${t}&sig=${sig}`);
+  // Locked or wiped while asking (decision 90): nothing is written for a session that is gone.
+  if (currentSession() !== x) return false;
   if (r.status !== 'approved' || !r.vkSeal || !r.vkVersion || r.vkVersion <= x.vkVersion) return false;
   if (r.vkVersion !== x.vkVersion + 1) {
     // Decision 88: a rotation moves one version at a time; anything else is not adopted.

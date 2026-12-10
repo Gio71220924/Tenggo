@@ -58,6 +58,8 @@ Since 2026-12-10 the five deploy secrets exist and Vercel's Git auto-deploy is o
 
 **First release:** `v0.1.0` on 2026-12-10. Web: https://tenggo-diary.vercel.app (Vercel project `tenggo`; `VITE_API_URL` is a Config variable, not a Secret, so a CLI build can read it). API: https://tenggo-api-preview.tenggo-api.workers.dev, `WEB_ORIGIN` set to the web address.
 
+**Email to any address (decision 76):** while `EMAIL_FROM` is `onboarding@resend.dev`, Resend delivers codes and security emails only to the Resend account's own address, so sign up with that address. To reach any address: add your domain in Resend, add its SPF and DKIM records in Cloudflare DNS, wait for "Verified", then set `EMAIL_FROM` in `[env.preview.vars]` (for example `Tenggo <security@your-domain>`) and release.
+
 ## Owner checklist (milestone 7)
 
 Do these yourself; never paste a secret into chat or a commit.

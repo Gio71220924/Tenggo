@@ -82,6 +82,14 @@ Reworded by the owner on 2026-12-08 (decision 69); the iPhone release items are 
 - [ ] D1 backups scheduled; a restore has been tested once.
 - [ ] Deploys only from tagged commits on `main`; 2FA on GitHub, Vercel, Cloudflare and Resend.
 
+## 8. Pre-UAT polish and web reminders
+
+Added by the owner on 2026-12-10 (decisions 75 to 85).
+
+- [ ] Today follows changes from other devices; crossing edits merge.
+- [ ] Switch account on Unlock, "Added by you" in Add app, "Saved {date}" for the recovery key.
+- [ ] Daily reminders on the web through Web Push, with no entry content in the push.
+
 ## Deferred: iPhone native (`apps/ios`)
 
 Postponed by the owner on 2026-12-06 (decision 46) until the Apple Developer Program is joined. Contract draft: `docs/phases/deferred-ios.md`.

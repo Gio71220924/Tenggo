@@ -238,7 +238,13 @@
     "step3Browser": "Check the code matches, then approve with your passphrase.",
     "approvedTitleBrowser": "Approved from your other browser",
     "lostDeviceBrowser": "Can't reach your other browser?",
-    "expired": "That request expired. Sign in again to send a new one."
+    "expired": "That request expired. Sign in again to send a new one.",
+    "keyCheckTitle": "Check one more code",
+    "keyCheckBody": "Your other browser shows a code too. Continue only if they are the same.",
+    "keyCheckMatches": "They Match",
+    "keyCheckDiffers": "They Don't Match",
+    "keyCheckFailedTitle": "Not approved",
+    "keyCheckFailedBody": "The codes didn't match, so nothing was kept in this browser. On your other browser, remove this device and change your passphrase."
   },
   "approveDevice": {
     "ios": {
@@ -267,6 +273,7 @@
       "workWarning": "Only approve a computer you own. Work laptops are often monitored by IT."
     },
     "expired": "This request expired. Nothing was shared.",
+    "keyCheckLabel": "The new browser should show this code",
     "locationLabel": "Approximate location",
     "requestedAgo": "Requested {ago}",
     "approvedTitle": "{device} approved",
@@ -530,6 +537,7 @@
     "doneBodyWeb": "It can no longer open your diary.",
     "changeNowIos": "If someone else used it, they may know your passphrase. Change it now.",
     "changeNowWeb": "If someone else had it, they may also know your passphrase. Change it now so a new device can't be approved with it.",
+    "passphrasePrompt": "Enter your passphrase to remove it",
     "changePassphrase": "Change Passphrase"
   },
   "export": {

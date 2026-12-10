@@ -90,7 +90,7 @@ A new device gets the vault key only from a device you already use, sealed to th
 
 _(Diagram: device approval · 6 steps across 3 parties)_
 
-- **The code binds the keys.** The 6 digits are the first digits of BLAKE2b over the new device's X25519 and Ed25519 public keys and the request id. Both sides compute them from the keys, so a server that swaps in its own key shows a different code.
+- **The code binds the keys.** 12 characters (60 bits) of BLAKE2b over the new device's X25519 and Ed25519 public keys and the request id (decision 86). Both sides compute them from the keys, so a server that swaps in its own key shows a different code, and can't find a request id that hides the swap. After approval a 6-digit key check, from the vault key, shows the new device got the account's key (decision 87).
 - **Approval needs presence.** Face ID on iPhone; passphrase or passkey on web.
 - **Expiry:** a pending request lives 5 minutes, matching the countdown in the design.
 - **No device at hand:** the recovery key path in Recovery, rotation and revocation.
@@ -245,6 +245,7 @@ All four decisions are settled, so nothing here blocks the build. The risks belo
 | `react-native-libsodium` has a single maintainer | Pin the version; the core package wraps it, so a swap stays local |
 | D1 free tier errors once daily limits are hit | One user stays far below 5M reads and 100k writes a day; alert on usage |
 | Losing both passphrase and recovery key loses everything | By design; Setup forces the recovery key to be saved before continuing |
+| A malicious server adds a device of its own to the list a rotation seals to, or hands an approved device a rotated key of its own | Not covered yet (security audit A2, A3): needs a device roster signed by approving devices, planned as hardening stage 2. Until then a rotation trusts the server's device list |
 | Installing on a personal iPhone beyond 7-day builds and sending push | Paid Apple Developer Program membership |
 
 ## Build order

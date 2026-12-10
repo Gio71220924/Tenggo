@@ -57,7 +57,11 @@ Decryption failure is never shown as an empty entry. It is logged locally (witho
 
 ## 6. Approval code
 
-BLAKE2b-256 (`crypto_generichash`, no key) over: UTF-8 `tenggo/approval-code/v1|`, then the new device's X25519 public key (32 bytes), its Ed25519 public key (32 bytes), and the UTF-8 request id. Take the first 4 bytes as an unsigned big-endian integer, mod 1,000,000, left-pad to 6 digits, show as `123 456`. Both devices compute it from the keys they hold, never from a code the server sends.
+Version 2 (decision 86; version 1, 6 digits, is withdrawn: a server choosing the request id could try about a million ids until a key pair of its own matched). BLAKE2b-256 (`crypto_generichash`, no key) over: UTF-8 `tenggo/approval-code/v2|`, then the new device's X25519 public key (32 bytes), its Ed25519 public key (32 bytes), and the UTF-8 request id. Take the first 60 bits of the hash as 12 Crockford base32 characters (`0123456789ABCDEFGHJKMNPQRSTVWXYZ`, most significant bit first, the same bit order as the recovery key) and show them as `YJEQ-PDYW-DCW1`. Both devices compute it from the keys they hold, never from a code the server sends. Matching it by trying request ids takes about 2^60 hashes.
+
+### 6a. Key check
+
+After an approval both devices show a 6-digit key check (decision 87): BLAKE2b-256 over UTF-8 `tenggo/key-check/v1|`, the vault key (32 bytes), then UTF-8 `|<vkVersion>|<requestId>`. Take the first 4 bytes as an unsigned big-endian integer, mod 1,000,000, left-pad to 6 digits, show as `063 440`. The approver computes it from the key it sealed, the new device from the key it opened, so a server that sealed a key of its own can't make the two match without knowing the account's vault key.
 
 ## 7. Signatures
 

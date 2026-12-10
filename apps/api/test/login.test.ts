@@ -78,6 +78,16 @@ describe('login', () => {
   });
 });
 
+describe('body limits (decision 93)', () => {
+  it('takes 16 KB on auth routes and the item size on item writes', async () => {
+    const h = harness();
+    expect((await h.call('POST', '/v1/auth/prelogin', { email: 'gio@example.com', pad: 'x'.repeat(17 * 1024) })).status).toBe(413);
+    expect((await h.call('POST', '/v1/auth/prelogin', { email: 'gio@example.com', pad: 'x'.repeat(8 * 1024) })).status).toBe(400);
+    expect((await h.call('PUT', `/v1/items/${crypto.randomUUID()}`, { ciphertext: 'x'.repeat(400 * 1024) })).status).toBe(413);
+    expect((await h.call('PUT', `/v1/items/${crypto.randomUUID()}`, { ciphertext: 'x'.repeat(300 * 1024) })).status).toBe(401);
+  });
+});
+
 describe('login limits (decision 91)', () => {
   it('caps the lockout at 60 minutes, for this email on this network only', async () => {
     const h = harness();

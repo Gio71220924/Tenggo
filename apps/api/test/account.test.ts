@@ -129,6 +129,26 @@ describe('vault rotation', () => {
     const live = await env.DB.prepare('select distinct vk_version from items where account_id = ? and deleted = 0').bind(user.accountId).all();
     expect(live.results).toEqual([{ vk_version: vk }]);
   });
+
+  it('never leaves a device active on an old key when an approval races the rotation (decision 93)', async () => {
+    const h = harness();
+    const { user, token, second, a, b } = await setup(h);
+    const pending = await login(h, user, { ip: '198.51.100.9' });
+    const vkSeal = rand(80);
+    const signature = b64(await user.device.sign(approvalMessage(pending.deviceId, 1, fromBase64Url(vkSeal))));
+    const body = rotateBody(
+      user,
+      [
+        [a, 1],
+        [b, 2],
+      ],
+      [user.deviceId, second.deviceId],
+    );
+    await Promise.all([h.call('POST', '/v1/vault/rotate', body, { token }), h.call('POST', `/v1/devices/${pending.deviceId}/approve`, { vkSeal, vkVersion: 1, signature }, { token })]);
+    const vk = (await snapshot(user.accountId)).account?.[0]?.vk_version;
+    const stale = await env.DB.prepare(`select count(*) as n from devices where account_id = ? and status = 'active' and vk_version != ?`).bind(user.accountId, vk).first<{ n: number }>();
+    expect(stale?.n).toBe(0);
+  });
 });
 
 describe('passphrase change', () => {
@@ -227,6 +247,18 @@ describe('recovery', () => {
     expect((await complete(h, user, user.recoveryAuthKey)).reply.status).toBe(201);
     expect(await tokenFor(h, second.deviceId, second.device)).toBeTruthy();
     expect((await env.DB.prepare('select status from devices where id = ?').bind(waiting.deviceId).first())?.status).toBe('denied');
+  });
+
+  it('adds one device at most when the same recovery is sent twice at once (decision 93)', async () => {
+    const h = harness();
+    const user = await signUp(h);
+    const first = await complete(h, user, user.recoveryAuthKey);
+    expect(first.reply.status).toBe(201);
+    // The same body again, as a retry that lost the race would send it: the old key no longer matches.
+    const [again] = await Promise.all([h.call('POST', '/v1/recovery/complete', first.body), h.call('POST', '/v1/recovery/complete', first.body)]);
+    expect(again.status).not.toBe(201);
+    const active = await env.DB.prepare(`select count(*) as n from devices where account_id = ? and status = 'active'`).bind(user.accountId).first<{ n: number }>();
+    expect(active?.n).toBe(2);
   });
 
   it('locks after 3 wrong recovery keys', async () => {

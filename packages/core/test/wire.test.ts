@@ -82,6 +82,9 @@ describe('wire schemas', () => {
     expect(RotateRequest.safeParse(rotate).success).toBe(true);
     expect(RotateRequest.safeParse({ ...rotate, items: [{ ...rotate.items[0], id: 'b1f4' }] }).success).toBe(false);
     expect(RotateRequest.safeParse({ ...rotate, seals: [] }).success).toBe(false);
+    // Decision 93: at most 50 seals and 20,000 items.
+    expect(RotateRequest.safeParse({ ...rotate, seals: Array.from({ length: 51 }, () => rotate.seals[0]) }).success).toBe(false);
+    expect(RotateRequest.safeParse({ ...rotate, items: Array.from({ length: 20_001 }, () => rotate.items[0]) }).success).toBe(false);
   });
 
   it('coerce query strings', () => {

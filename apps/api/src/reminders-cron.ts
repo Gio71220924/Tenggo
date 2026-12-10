@@ -50,31 +50,41 @@ export async function sendDueReminders(env: Cloudflare.Env, now: number, sendPus
   ).all<Row>();
 
   for (const r of results) {
-    const local = localClock(now, r.time_zone);
-    const [hh, mm] = r.time.split(':').map(Number);
-    const since = local.minutes - ((hh ?? 0) * 60 + (mm ?? 0));
-    if (since < 0 || since >= WINDOW_MINUTES) continue;
-    if (!(r.days & (1 << local.weekday)) || r.last_sent === local.date) continue;
-    if ((r.last_entry ?? 0) >= local.midnight) {
-      // Already written today: nothing to remind, and nothing to check again today.
-      await env.DB.prepare('update reminders set last_sent = ? where device_id = ?').bind(local.date, r.device_id).run();
-      continue;
-    }
-    const authorization = await vapidAuthorization(r.endpoint, env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY, env.WEB_ORIGIN, Math.floor(now / 1000));
-    let status = 0;
     try {
-      status = (await sendPush(r.endpoint, { method: 'POST', headers: { Authorization: authorization, TTL: '3600', Urgency: 'normal' } })).status;
-    } catch {
-      // Network trouble: logged below; that day's reminder is skipped.
+      await sendOne(env, now, sendPush, r);
+    } catch (err) {
+      // Decision 94: one bad row doesn't stop the run. Name only.
+      console.error('Reminder failed:', err instanceof Error ? err.name : 'unknown');
     }
-    if (status === 404 || status === 410) {
-      // The browser unsubscribed or the subscription expired (decision 80).
-      await env.DB.prepare('delete from reminders where device_id = ?').bind(r.device_id).run();
-    } else if (status >= 200 && status < 300) {
-      await env.DB.prepare('update reminders set last_sent = ? where device_id = ?').bind(local.date, r.device_id).run();
-    } else {
-      // Status only: never the endpoint, which identifies the browser.
-      console.error('Reminder push failed:', status || 'network');
-    }
+  }
+}
+
+async function sendOne(env: Cloudflare.Env, now: number, sendPush: PushSender, r: Row) {
+  const local = localClock(now, r.time_zone);
+  const [hh, mm] = r.time.split(':').map(Number);
+  const since = local.minutes - ((hh ?? 0) * 60 + (mm ?? 0));
+  if (since < 0 || since >= WINDOW_MINUTES) return;
+  if (!(r.days & (1 << local.weekday)) || r.last_sent === local.date) return;
+  if ((r.last_entry ?? 0) >= local.midnight) {
+    // Already written today: nothing to remind, and nothing to check again today.
+    await env.DB.prepare('update reminders set last_sent = ? where device_id = ?').bind(local.date, r.device_id).run();
+    return;
+  }
+  const authorization = await vapidAuthorization(r.endpoint, env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY, env.WEB_ORIGIN, Math.floor(now / 1000));
+  let status = 0;
+  try {
+    // Decision 94: a redirect is not followed; it counts as a failure.
+    status = (await sendPush(r.endpoint, { method: 'POST', redirect: 'manual', headers: { Authorization: authorization, TTL: '3600', Urgency: 'normal' } })).status;
+  } catch {
+    // Network trouble: logged below; that day's reminder is skipped.
+  }
+  if (status === 404 || status === 410) {
+    // The browser unsubscribed or the subscription expired (decision 80).
+    await env.DB.prepare('delete from reminders where device_id = ?').bind(r.device_id).run();
+  } else if (status >= 200 && status < 300) {
+    await env.DB.prepare('update reminders set last_sent = ? where device_id = ?').bind(local.date, r.device_id).run();
+  } else {
+    // Status only: never the endpoint, which identifies the browser.
+    console.error('Reminder push failed:', status || 'network');
   }
 }

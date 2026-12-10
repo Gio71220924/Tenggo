@@ -174,8 +174,9 @@ export const RotateRequest = z.strictObject({
   /** Decision 92: the current passphrase's authKey, not only a session. */
   authKey: KEY,
   vkVersion,
-  items: z.array(z.strictObject({ id: itemId, nonce: b64(24), ciphertext: b64Between(16, MAX_ITEM_BYTES), baseVersion: z.int().min(1) })),
-  seals: z.array(z.strictObject({ deviceId, vkSeal: SEAL })).min(1),
+  /** Decision 93: at most 20,000 items and 50 seals per rotation. */
+  items: z.array(z.strictObject({ id: itemId, nonce: b64(24), ciphertext: b64Between(16, MAX_ITEM_BYTES), baseVersion: z.int().min(1) })).max(20_000),
+  seals: z.array(z.strictObject({ deviceId, vkSeal: SEAL })).min(1).max(50),
   /** Decision 67: every rotation comes with a new recovery key, since no browser holds the old one. */
   recoverySalt: SALT,
   recoveryAuthHash: HASH,

@@ -8,6 +8,7 @@ import { authRoutes } from './auth';
 import { deviceRoutes } from './devices';
 import { itemRoutes } from './items';
 import { reminderRoutes } from './reminders';
+import { MAX_ITEM_BYTES } from '@tenggo/core/server';
 import { HttpError, type AppEnv, type Deps } from './http';
 
 export type { Deps, EmailMessage } from './http';
@@ -19,7 +20,9 @@ export function createApp(deps: Deps) {
   app.use('/v1/*', (c, next) =>
     cors({ origin: c.env.WEB_ORIGIN, allowHeaders: ['Authorization', 'Content-Type'], allowMethods: ['GET', 'POST', 'PUT', 'DELETE'], maxAge: 600 })(c, next),
   );
-  app.use('/v1/*', bodyLimit({ maxSize: 10 * 1024 * 1024, onError: (c) => c.json({ error: 'bad_request' }, 413) }));
+  // Decision 93: 10 MB only for a rotation, an item's size (as base64, plus the fields) for item writes, 16 KB elsewhere.
+  const maxSize = (path: string) => (path === '/v1/vault/rotate' ? 10 * 1024 * 1024 : path.startsWith('/v1/items/') ? Math.ceil((MAX_ITEM_BYTES * 4) / 3) + 1024 : 16 * 1024);
+  app.use('/v1/*', (c, next) => bodyLimit({ maxSize: maxSize(c.req.path), onError: (c) => c.json({ error: 'bad_request' }, 413) })(c, next));
   app.use('/v1/*', async (c, next) => {
     await next();
     c.header('Cache-Control', 'no-store');

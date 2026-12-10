@@ -1,6 +1,6 @@
 # Phase 09 — Security hardening, stage 1 (`packages/core`, `apps/web`, `apps/api`)
 
-Status: in-progress
+Status: done
 
 ## Goal
 
@@ -45,19 +45,19 @@ All approved by the owner as recommended (2026-12-10); recorded in `docs/decisio
 
 ## Acceptance criteria
 
-- [ ] The approval code is 12 characters from 60 bits; a test shows the server can't pick a request id to match another key pair's code at any useful rate (code space and vectors).
-- [ ] Both devices show the same key check after an honest approval; a test where the server seals a key of its own shows different checks, and "Doesn't match" wipes the new browser.
-- [ ] A seal for any version other than current + 1 is ignored; an older copy of an item, or a deleted item served live again, stays out of the local store.
-- [ ] After Lock, auto-lock, wipe or Switch, no decrypted text remains in the page or state, no write uses a zeroed key, and no sync writes into a wiped store.
-- [ ] Successful logins, live requests and new-device emails are limited; a stranger can lock new-device login for at most 60 minutes; IPv6 /64 shares one budget.
-- [ ] Rotation and device removal refuse a request without the right `authKey`.
-- [ ] The races, body limits, input caps and cron changes have tests.
+- [x] The approval code is 12 characters from 60 bits; a test shows the server can't pick a request id to match another key pair's code at any useful rate (code space and vectors).
+- [x] Both devices show the same key check after an honest approval; a test where the server seals a key of its own shows different checks, and "Doesn't match" wipes the new browser.
+- [x] A seal for any version other than current + 1 is ignored; an older copy of an item, or a deleted item served live again, stays out of the local store.
+- [x] After Lock, auto-lock, wipe or Switch, no decrypted text remains in the page or state, no write uses a zeroed key, and no sync writes into a wiped store.
+- [x] Successful logins, live requests and new-device emails are limited; a stranger can lock new-device login for at most 60 minutes; IPv6 /64 shares one budget.
+- [x] Rotation and device removal refuse a request without the right `authKey`.
+- [x] The races, body limits, input caps and cron changes have tests.
 
 Standing rules:
 
-- [ ] No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs, emails or pushes.
-- [ ] All UI text comes from `docs/strings/en.json` keys.
-- [ ] Types check and lint pass in every package.
+- [x] No plaintext entry content, passphrase, key or recovery key in logs, caches, URLs, emails or pushes.
+- [x] All UI text comes from `docs/strings/en.json` keys.
+- [x] Types check and lint pass in every package.
 
 ## Steps
 
@@ -69,4 +69,4 @@ One commit each, code and its tests together, pushed after each:
 - [x] 09.4 `fix(web): keep rolled-back items out of the local store`
 - [x] 09.5 `fix(api): count successful logins and bound lockouts`
 - [x] 09.6 `feat(api,web): ask for the passphrase to rotate or remove a device`
-- [ ] 09.7 `fix(api): close approval and recovery races, cap input, harden the reminder cron` (sets `Status: done`)
+- [x] 09.7 `fix(api): close approval and recovery races, cap input, harden the reminder cron` (sets `Status: done`)

@@ -1,7 +1,7 @@
 // The reminder cron (decisions 80 to 82), with a fake clock and a fake push service: due only in the 15 minutes after
 // the local time, on a chosen day, once per day, not after an entry that day; gone endpoints are dropped.
 import { env } from 'cloudflare:workers';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { onCron } from '../src/index';
 
 const DAY = 24 * 60 * 60_000;
@@ -36,6 +36,18 @@ beforeEach(() => {
 });
 
 describe('reminder cron', () => {
+  it('follows no redirect, and one bad row does not stop the others (decision 94)', async () => {
+    await seed();
+    await run(`insert into devices (id, account_id, label, platform, x25519_pub, ed25519_pub, status, created_at) values ('bad', 'acc', 'l', 'web', 'x', 'e', 'active', 0)`);
+    await run(`insert into reminders (device_id, account_id, endpoint, time, days, time_zone, created_at) values ('bad', 'acc', ?, '17:00', 127, 'Not/AZone', 0)`, `${ENDPOINT}-bad`);
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await onCron(env, MONDAY_1705_WIB, fakePush);
+    const logged = errors.mock.calls;
+    errors.mockRestore();
+    expect(sent.map((s) => [s.url, s.init.redirect])).toEqual([[ENDPOINT, 'manual']]);
+    expect(logged).toEqual([['Reminder failed:', 'RangeError']]);
+  });
+
   it('sends a signed, empty push once in the 15 minutes after the local time', async () => {
     await seed();
     await onCron(env, MONDAY_1705_WIB, fakePush);

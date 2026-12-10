@@ -167,10 +167,11 @@ export function accountRoutes(deps: Deps) {
         `update accounts set kdf_salt = ?, kdf_params = ?, auth_hash = ?, recovery_salt = ?, recovery_auth_hash = ?, recovery_wrap = ?
          where id = ? and recovery_auth_hash = ?`,
       ).bind(body.kdfSalt, JSON.stringify(body.kdfParams), body.authHash, body.recoverySalt, body.recoveryAuthHash, body.recoveryWrap, account.id, account.recovery_auth_hash),
-      denyPending(c.env.DB, account.id),
+      // Decision 93: right after the update, and only if it changed the row: a lost race (even one that sent the same
+      // new hash) adds no device.
       c.env.DB.prepare(
         `insert into devices (id, account_id, label, platform, x25519_pub, ed25519_pub, status, vk_seal, vk_version, push_token, created_at, last_seen_at)
-         select ?, ?, ?, ?, ?, ?, 'active', ?, vk_version, ?, ?, ? from accounts where id = ? and recovery_auth_hash = ?`,
+         select ?, ?, ?, ?, ?, ?, 'active', ?, vk_version, ?, ?, ? from accounts where id = ? and recovery_auth_hash = ? and changes() = 1`,
       ).bind(
         deviceId,
         account.id,
@@ -185,6 +186,7 @@ export function accountRoutes(deps: Deps) {
         account.id,
         body.recoveryAuthHash,
       ),
+      denyPending(c.env.DB, account.id),
       securityEvent(c.env.DB, account.id, 'recovery_used', deviceId, now),
     ]);
     if (updated?.meta.changes !== 1) throw fail(409, 'conflict');

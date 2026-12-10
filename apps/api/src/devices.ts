@@ -103,15 +103,24 @@ export function deviceRoutes(deps: Deps) {
     if (body.vkVersion !== account.vk_version) throw fail(409, 'vault_rotated');
     const signed = await checkApprovalSignature(fromBase64Url(approver.ed25519_pub), id, body.vkVersion, fromBase64Url(body.vkSeal), fromBase64Url(body.signature));
     if (!signed) throw fail(400, 'bad_signature');
+    // Decision 93: commits only while the account is still at the key version checked above, so a rotation that lands
+    // in between can't leave this device active with a stale seal.
     const [update] = await c.env.DB.batch([
-      c.env.DB.prepare(`update devices set status = 'active', vk_seal = ?, vk_version = ?, expires_at = null where id = ? and status = 'pending'`).bind(
-        body.vkSeal,
-        body.vkVersion,
+      c.env.DB.prepare(
+        `update devices set status = 'active', vk_seal = ?, vk_version = ?, expires_at = null
+         where id = ? and status = 'pending' and (select vk_version from accounts where id = ?) = ?`,
+      ).bind(body.vkSeal, body.vkVersion, id, accountId, body.vkVersion),
+      c.env.DB.prepare(`insert into security_events (id, account_id, type, device_id, created_at) select ?, ?, 'device_approved', ?, ? where changes() = 1`).bind(
+        crypto.randomUUID(),
+        accountId,
         id,
+        now,
       ),
-      securityEvent(c.env.DB, accountId, 'device_approved', id, now),
     ]);
-    if (update?.meta.changes !== 1) throw fail(409, 'conflict');
+    if (update?.meta.changes !== 1) {
+      const current = await c.env.DB.prepare('select vk_version from accounts where id = ?').bind(accountId).first<{ vk_version: number }>();
+      throw fail(409, current?.vk_version !== body.vkVersion ? 'vault_rotated' : 'conflict');
+    }
     await securityEmail(c, deps, account.email_norm, 'deviceApproved', target.label);
     return send(c, Ok, { ok: true });
   });

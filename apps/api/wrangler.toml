@@ -1,4 +1,5 @@
-name = "tenggo-api"
+# Decision 94: not the deployed name, so a deploy without `--env` cannot touch the preview Worker.
+name = "tenggo-api-local"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 

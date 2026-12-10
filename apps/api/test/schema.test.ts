@@ -16,6 +16,11 @@ describe('schema', () => {
     expect((await columns('devices')).map((c) => c.name)).toEqual(expect.arrayContaining(['challenge', 'challenge_expires_at', 'expires_at', 'vk_seal']));
   });
 
+  it('indexes items for the reminder cron (decision 94)', async () => {
+    const { results } = await env.DB.prepare(`select name from pragma_index_list('items')`).all<{ name: string }>();
+    expect(results.map((r) => r.name)).toContain('items_account_kind_updated');
+  });
+
   it('scopes item ids to their account', async () => {
     const pk = (await columns('items')).filter((c) => c.pk > 0).sort((a, b) => a.pk - b.pk);
     expect(pk.map((c) => c.name)).toEqual(['account_id', 'id']);
